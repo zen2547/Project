@@ -51,4 +51,12 @@ export class RefreshTokenRepository {
     });
     return count === 1;
   }
+
+  /** Sign out, or detected reuse: end every token of one Sign in. */
+  async revokeFamily(familyId: string, now: Date): Promise<void> {
+    await this.prisma.refreshToken.updateMany({
+      where: { familyId, revokedAt: null },
+      data: { revokedAt: now },
+    });
+  }
 }

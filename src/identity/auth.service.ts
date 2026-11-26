@@ -84,19 +84,46 @@ export class AuthService {
     return this.issueTokenPair(user, randomUUID(), new Date());
   }
 
+  // SPEC-refresh-tokens.md rule 3.
   async refresh(refreshToken: string): Promise<TokenPair> {
     const now = new Date();
     const token = await this.findUsableToken(refreshToken, now);
 
-    // Not rotated yet: the conditional update decides the race.
-    const rotated =
-      token.rotatedAt === null &&
-      (await this.refreshTokens.markRotated(token.id, now));
-    if (!rotated) {
-      throw new UnauthorizedException(INVALID_REFRESH_TOKEN);
+    if (token.rotatedAt === null) {
+      // The conditional update decides the race. Losing it (false) means
+      // another request rotated this token a moment ago: treat it like the
+      // grace case below and issue a sibling pair, so two tabs refreshing at
+      // once both stay signed in.
+      await this.refreshTokens.markRotated(token.id, now);
+      return this.issueForUser(token, now);
     }
 
-    return this.issueForUser(token, now);
+    const graceMs =
+      this.config.get('REFRESH_REUSE_GRACE_SECONDS', { infer: true }) * 1000;
+    if (now.getTime() - token.rotatedAt.getTime() <= graceMs) {
+      // Reused within the grace window: two tabs racing, not theft. We store
+      // only hashes, so we can't re-send the first new pair; a sibling in the
+      // same family it is. Nothing is revoked.
+      return this.issueForUser(token, now);
+    }
+
+    // Reused after the grace window: someone holds a copy of this token.
+    // End the whole Sign in, so the thief's and the Member's newer tokens
+    // both stop working.
+    await this.refreshTokens.revokeFamily(token.familyId, now);
+    throw new UnauthorizedException(INVALID_REFRESH_TOKEN);
+  }
+
+  // Rule 5: revoke the presented token's family; other devices keep working.
+  // No error for an unknown, expired or already revoked token, so the
+  // endpoint reveals nothing and a double click is harmless.
+  async logout(refreshToken: string): Promise<void> {
+    const token = await this.refreshTokens.findByHash(
+      hashRefreshToken(refreshToken),
+    );
+    if (token) {
+      await this.refreshTokens.revokeFamily(token.familyId, new Date());
+    }
   }
 
   async getProfile(userId: number): Promise<Profile> {

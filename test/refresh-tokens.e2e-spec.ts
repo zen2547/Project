@@ -222,3 +222,151 @@ describe('refresh tokens: issue and rotate (e2e)', () => {
     expect(JSON.stringify(unknown.body)).not.toContain('my-secret-token-value');
   });
 });
+
+describe('refresh tokens: reuse detection, grace window and Sign out (e2e)', () => {
+  let ctx: TestContext;
+
+  beforeAll(async () => {
+    ctx = await createTestApp();
+  });
+
+  afterAll(async () => {
+    await closeTestApp(ctx);
+  });
+
+  const refresh = (refreshToken: unknown) =>
+    request(ctx.http).post('/auth/refresh').send({ refreshToken });
+  const logout = (refreshToken: unknown) =>
+    request(ctx.http).post('/auth/logout').send({ refreshToken });
+
+  const familyOf = async (token: string) =>
+    (
+      await ctx.prisma.refreshToken.findUniqueOrThrow({
+        where: { tokenHash: sha256(token) },
+      })
+    ).familyId;
+  const revokedCount = (familyId: string) =>
+    ctx.prisma.refreshToken.count({
+      where: { familyId, revokedAt: { not: null } },
+    });
+  // Move rotatedAt back instead of sleeping past the 10 s grace window.
+  const rotatedSecondsAgo = (token: string, seconds: number) =>
+    ctx.prisma.refreshToken.update({
+      where: { tokenHash: sha256(token) },
+      data: { rotatedAt: new Date(Date.now() - seconds * 1000) },
+    });
+
+  it('[criterion 4] a rotated token used again within 10 s → 200 and a new pair; nothing is revoked', async () => {
+    const member = await signUpMember(ctx.http);
+    const family = await familyOf(member.refreshToken);
+
+    const first = await refresh(member.refreshToken).expect(200);
+    await rotatedSecondsAgo(member.refreshToken, 9);
+    const second = await refresh(member.refreshToken).expect(200);
+
+    expect(second.body.refreshToken).not.toBe(first.body.refreshToken);
+    expect(await familyOf(second.body.refreshToken)).toBe(family);
+    expect(await revokedCount(family)).toBe(0);
+
+    // Both siblings stay valid until they are used.
+    await refresh(first.body.refreshToken).expect(200);
+    await refresh(second.body.refreshToken).expect(200);
+  });
+
+  it('[criterion 5] a rotated token used again after 10 s → 401, and the newest token in that family also gets 401', async () => {
+    const member = await signUpMember(ctx.http);
+    const family = await familyOf(member.refreshToken);
+    const newest = await refresh(member.refreshToken).expect(200);
+    await rotatedSecondsAgo(member.refreshToken, 11);
+
+    const stolen = await refresh(member.refreshToken).expect(401);
+    expect(stolen.body).toEqual(INVALID);
+
+    const res = await refresh(newest.body.refreshToken).expect(401);
+    expect(res.body).toEqual(INVALID);
+    const rows = await ctx.prisma.refreshToken.findMany({
+      where: { familyId: family },
+    });
+    expect(rows.every((r) => r.revokedAt !== null)).toBe(true);
+  });
+
+  it('[criterion 5] theft in one family leaves the Member’s other devices signed in', async () => {
+    const member = await signUpMember(ctx.http);
+    const otherDevice = await request(ctx.http)
+      .post('/auth/login')
+      .send({ email: member.email, password: member.password })
+      .expect(200);
+
+    await refresh(member.refreshToken).expect(200);
+    await rotatedSecondsAgo(member.refreshToken, 60);
+    await refresh(member.refreshToken).expect(401);
+
+    await refresh(otherDevice.body.refreshToken).expect(200);
+  });
+
+  it('[criterion 6] two refreshes with the same token at the same moment → both 200', async () => {
+    // Repeat a few times: the race only happens when both requests read the
+    // row before either rotates it.
+    for (let i = 0; i < 5; i += 1) {
+      const member = await signUpMember(ctx.http);
+      const family = await familyOf(member.refreshToken);
+
+      const [a, b] = await Promise.all([
+        refresh(member.refreshToken),
+        refresh(member.refreshToken),
+      ]);
+
+      expect([a.status, b.status]).toEqual([200, 200]);
+      expect(a.body.refreshToken).not.toBe(b.body.refreshToken);
+      expect(await revokedCount(family)).toBe(0);
+      await request(ctx.http)
+        .get('/auth/me')
+        .set(bearer(a.body.accessToken))
+        .expect(200);
+      await request(ctx.http)
+        .get('/auth/me')
+        .set(bearer(b.body.accessToken))
+        .expect(200);
+    }
+  });
+
+  it('[criterion 7] logout → 204; the family’s refresh token then gets 401; another family still refreshes', async () => {
+    const member = await signUpMember(ctx.http);
+    const otherDevice = await request(ctx.http)
+      .post('/auth/login')
+      .send({ email: member.email, password: member.password })
+      .expect(200);
+    const rotated = await refresh(member.refreshToken).expect(200);
+
+    // No Authorization header needed: the access token may have expired.
+    const res = await logout(rotated.body.refreshToken).expect(204);
+    expect(res.text).toBe('');
+
+    const afterLogout = await refresh(rotated.body.refreshToken).expect(401);
+    expect(afterLogout.body).toEqual(INVALID);
+    // Even within the grace window, the older token of that family is dead too.
+    await refresh(member.refreshToken).expect(401);
+
+    await refresh(otherDevice.body.refreshToken).expect(200);
+  });
+
+  it('[criterion 7] logging out twice (double click) → 204 both times', async () => {
+    const member = await signUpMember(ctx.http);
+
+    await logout(member.refreshToken).expect(204);
+    await logout(member.refreshToken).expect(204);
+  });
+
+  it('[criterion 8] logout with a made-up token → 204', async () => {
+    const res = await logout('made-up-token').expect(204);
+    expect(res.text).toBe('');
+  });
+
+  it.each([
+    ['missing refreshToken', {}],
+    ['refreshToken over 200 chars', { refreshToken: 'a'.repeat(201) }],
+    ['unknown extra key', { refreshToken: 'abc', all: true }],
+  ])('logout 400: %s', async (_case, body) => {
+    await request(ctx.http).post('/auth/logout').send(body).expect(400);
+  });
+});

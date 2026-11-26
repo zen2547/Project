@@ -44,6 +44,16 @@ export class AuthController {
     return this.auth.refresh(dto.refreshToken);
   }
 
+  // Sign out. Always 204, even for an unknown token (nothing to reveal).
+  @Public()
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @Post('logout')
+  async logout(
+    @Body({ schema: refreshTokenSchema }) dto: RefreshTokenDto,
+  ): Promise<void> {
+    await this.auth.logout(dto.refreshToken);
+  }
+
   @Get('me')
   me(@CurrentUser('id') userId: number) {
     return this.auth.getProfile(userId);

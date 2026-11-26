@@ -274,6 +274,106 @@ describe('AuthService', () => {
     });
   });
 
+  describe('refresh: reuse of a rotated token (clock mocked)', () => {
+    const rotatedSecondsAgo = (seconds: number): RefreshTokenRecord => ({
+      ...unrotatedToken,
+      rotatedAt: new Date(NOW.getTime() - seconds * 1000),
+    });
+
+    beforeEach(() => {
+      users.findById.mockResolvedValue(savedUser);
+    });
+
+    it('lost race (conditional update matched 0 rows) → a sibling pair, nothing revoked', async () => {
+      refreshTokens.findByHash.mockResolvedValue(unrotatedToken);
+      refreshTokens.markRotated.mockResolvedValue(false);
+
+      const result = await service.refresh('old-token');
+
+      expect(result.refreshToken).toEqual(expect.any(String));
+      expect(refreshTokens.create).toHaveBeenCalledWith(
+        expect.objectContaining({ familyId }),
+      );
+      expect(refreshTokens.revokeFamily).not.toHaveBeenCalled();
+    });
+
+    it.each([0, 5, 10])(
+      'rotated %s s ago (within 10 s) → a sibling pair in the same family, nothing revoked',
+      async (seconds) => {
+        refreshTokens.findByHash.mockResolvedValue(rotatedSecondsAgo(seconds));
+
+        const result = await service.refresh('old-token');
+
+        expect(result).toEqual({
+          accessToken: 'signed.jwt.token',
+          refreshToken: expect.any(String),
+          expiresIn: 900,
+        });
+        expect(refreshTokens.create).toHaveBeenCalledWith(
+          expect.objectContaining({ familyId, userId: 1 }),
+        );
+        // Already rotated: no second rotation, no revocation.
+        expect(refreshTokens.markRotated).not.toHaveBeenCalled();
+        expect(refreshTokens.revokeFamily).not.toHaveBeenCalled();
+      },
+    );
+
+    it.each([10.001, 11, 3600])(
+      'rotated %s s ago (after 10 s) → revokes the whole family and 401s with the same message',
+      async (seconds) => {
+        refreshTokens.findByHash.mockResolvedValue(rotatedSecondsAgo(seconds));
+
+        const error = await service
+          .refresh('old-token')
+          .catch((e: unknown) => e);
+
+        expect(error).toBeInstanceOf(UnauthorizedException);
+        expect((error as Error).message).toBe('Invalid refresh token');
+        expect(refreshTokens.revokeFamily).toHaveBeenCalledWith(familyId, NOW);
+        expect(refreshTokens.create).not.toHaveBeenCalled();
+        expect(jwt.signAsync).not.toHaveBeenCalled();
+      },
+    );
+
+    it('the window moves with the clock: the same token is fine at +10 s, theft at +11 s', async () => {
+      const rotatedAt = new Date(NOW.getTime());
+      refreshTokens.findByHash.mockResolvedValue({
+        ...unrotatedToken,
+        rotatedAt,
+      });
+
+      vi.setSystemTime(NOW.getTime() + 10_000);
+      await expect(service.refresh('old-token')).resolves.toBeDefined();
+      expect(refreshTokens.revokeFamily).not.toHaveBeenCalled();
+
+      vi.setSystemTime(NOW.getTime() + 11_000);
+      await expect(service.refresh('old-token')).rejects.toBeInstanceOf(
+        UnauthorizedException,
+      );
+      expect(refreshTokens.revokeFamily).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('logout', () => {
+    it('revokes the family of a known token', async () => {
+      refreshTokens.findByHash.mockResolvedValue(unrotatedToken);
+
+      await service.logout('some-token');
+
+      expect(refreshTokens.findByHash).toHaveBeenCalledWith(
+        hashRefreshToken('some-token'),
+      );
+      expect(refreshTokens.revokeFamily).toHaveBeenCalledWith(familyId, NOW);
+    });
+
+    it('resolves without revoking anything for an unknown token', async () => {
+      refreshTokens.findByHash.mockResolvedValue(null);
+
+      await expect(service.logout('made-up')).resolves.toBeUndefined();
+      expect(refreshTokens.revokeFamily).not.toHaveBeenCalled();
+    });
+  });
+
   describe('getProfile', () => {
     it('returns the profile with createdAt and without passwordHash', async () => {
       users.findById.mockResolvedValue(savedUser);
