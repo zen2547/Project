@@ -1,0 +1,16 @@
+import Link from "next/link";
+
+// TMDB's terms require this notice (ADR 0003). The badge stands in for TMDB's official logo file.
+export function SiteFooter() {
+  return (
+    <footer className="mt-16 border-t border-border">
+      <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-3 px-4 py-6 text-xs text-muted-foreground md:flex-row md:items-center md:px-8">
+        <span className="w-fit rounded-sm bg-secondary px-2 py-1 font-semibold text-foreground">TMDB</span>
+        <p className="md:flex-1">This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
+        <Link href="/about" className="text-sm text-gold-text hover:underline">
+          About ReelRate
+        </Link>
+      </div>
+    </footer>
+  );
+}

@@ -163,12 +163,12 @@ From here on, file paths in web tasks are relative to `web/`.
 **Verification:** `pnpm test && pnpm build`
 **Dependencies:** T12, T13 · **Files:** `src/lib/api/schema.d.ts`, `src/lib/api/client.ts`, `src/lib/api/errors.ts`, tests · **Scope:** S
 
-### T15: App shell
+### T15: App shell ✅
 **Description:** Root layout: Header (logo, nav, search entry, Sign in or the Member menu), Footer with the TMDB logo + notice, theme toggle, `not-found.tsx`, `error.tsx`, and a Skeleton primitive.
 **Acceptance criteria:**
-- [ ] At 390 px the nav collapses into a menu that works by keyboard
-- [ ] An unknown route shows the designed 404
-- [ ] The theme choice persists across reloads
+- [x] At 390 px the nav collapses into a menu that works by keyboard
+- [x] An unknown route shows the designed 404
+- [x] The theme choice persists across reloads
 **Verification:** `pnpm test`; Palm checks at 390 and 1440
 **Dependencies:** T13 · **Files:** `src/app/layout.tsx`, `src/components/header/*`, `src/components/footer.tsx`, `src/app/not-found.tsx`, `src/app/error.tsx` · **Scope:** M
 

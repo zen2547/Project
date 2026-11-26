@@ -1,0 +1,17 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { buttonVariants } from "@/components/ui/button";
+import { signInHref } from "@/lib/return-to";
+import { cn } from "@/lib/utils";
+
+// "Sign in" from any page brings the Guest back to that page afterwards.
+export function SignInLink({ className }: { className?: string }) {
+  const pathname = usePathname();
+  return (
+    <Link href={signInHref(pathname)} className={cn(buttonVariants({ variant: "secondary" }), className)}>
+      Sign in
+    </Link>
+  );
+}

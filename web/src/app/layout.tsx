@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { Archivo, Inter } from "next/font/google";
+import { SiteFooter } from "@/components/site-footer";
+import { SiteHeader } from "@/components/site-header";
 import { ThemeProvider } from "@/components/theme-provider";
+import { Toaster } from "@/components/ui/sonner";
 import "./globals.css";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
@@ -16,7 +19,20 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     // suppressHydrationWarning: next-themes sets the class before React hydrates.
     <html lang="en" className={`${inter.variable} ${archivo.variable} dark`} suppressHydrationWarning>
       <body className="flex min-h-dvh flex-col">
-        <ThemeProvider>{children}</ThemeProvider>
+        <ThemeProvider>
+          <a
+            href="#main"
+            className="sr-only z-50 rounded-md bg-primary px-4 py-2 text-primary-foreground focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
+          >
+            Skip to content
+          </a>
+          <SiteHeader />
+          <main id="main" className="flex-1">
+            {children}
+          </main>
+          <SiteFooter />
+          <Toaster position="bottom-center" />
+        </ThemeProvider>
       </body>
     </html>
   );

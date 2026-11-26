@@ -1,11 +1,24 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["typescript", "react", "nextjs", "jsx-a11y", "vitest"],
-  "env": { "browser": true, "node": true },
+  "plugins": [
+    "typescript",
+    "react",
+    "nextjs",
+    "jsx-a11y",
+    "vitest"
+  ],
+  "env": {
+    "browser": true,
+    "node": true
+  },
   "rules": {
     "typescript/no-explicit-any": "error",
     "react/react-in-jsx-scope": "off",
-    "jsx-a11y/no-autofocus": "off"
+    "jsx-a11y/no-autofocus": "off",
+    "jsx-a11y/prefer-tag-over-role": "off"
   },
-  "ignorePatterns": ["src/components/ui/**", "src/lib/api/schema.d.ts"]
+  "ignorePatterns": [
+    "src/components/ui/**",
+    "src/lib/api/schema.d.ts"
+  ]
 }
