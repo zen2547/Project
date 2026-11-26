@@ -1,0 +1,141 @@
+import Image from "next/image";
+import Link from "next/link";
+import { Poster } from "@/components/movie/poster";
+import type { FilmographyEntry, PersonPage } from "@/lib/api/types";
+import { formatLongDate } from "@/lib/format";
+import { groupFilmography, initialsOf } from "@/lib/data/people";
+import { PersonBio } from "./person-bio";
+
+// The Person page body (docs/web/SPEC-web-people.md → Layout). Presentational: the route loads
+// the data, this only renders it.
+
+export function PersonView({ person }: { person: PersonPage }) {
+  const sections = groupFilmography(person.filmography);
+  return (
+    <article className="flex flex-col gap-10">
+      <header className="flex items-center gap-4 md:gap-6">
+        <PersonPhoto name={person.name} photoUrl={person.photoUrl} />
+        <div className="flex min-w-0 flex-col gap-1">
+          <h1 className="text-[28px] leading-8 font-bold md:text-[40px] md:leading-[44px]">{person.name}</h1>
+          {person.birthDate && (
+            <p className="text-sm text-muted-foreground">Born {formatLongDate(person.birthDate)}</p>
+          )}
+        </div>
+      </header>
+
+      {person.bio && (
+        <section aria-labelledby="bio-heading" className="flex max-w-[70ch] flex-col gap-2">
+          <h2 id="bio-heading" className="sr-only">
+            Biography
+          </h2>
+          <PersonBio text={person.bio} />
+        </section>
+      )}
+
+      {sections.length === 0 ? (
+        <p role="status" className="text-muted-foreground">
+          No Movies in the catalogue yet
+        </p>
+      ) : (
+        sections.map((section) => (
+          <section
+            key={section.role}
+            aria-labelledby={`films-${section.role}`}
+            className="flex flex-col gap-3"
+          >
+            <h2
+              id={`films-${section.role}`}
+              className="text-[22px] leading-7 font-semibold md:text-[28px] md:leading-[34px]"
+            >
+              {section.heading}
+            </h2>
+            <ul className="flex flex-col">
+              {section.entries.map((entry) => (
+                <FilmographyItem key={entry.creditId} entry={entry} />
+              ))}
+            </ul>
+          </section>
+        ))
+      )}
+    </article>
+  );
+}
+
+/** The photo, or the initials on a coloured disc. Decorative either way: the name is the h1 next to it. */
+export function PersonPhoto({ name, photoUrl }: { name: string; photoUrl: string | null }) {
+  const frame = "relative size-20 shrink-0 overflow-hidden rounded-full md:size-32";
+  if (photoUrl) {
+    return (
+      <div className={`${frame} bg-secondary`}>
+        <Image
+          src={photoUrl}
+          alt=""
+          fill
+          sizes="(min-width: 768px) 128px, 80px"
+          className="object-cover"
+          priority
+        />
+      </div>
+    );
+  }
+  return (
+    <div
+      className={`${frame} flex items-center justify-center bg-secondary font-heading text-2xl font-bold text-muted-foreground md:text-4xl`}
+      aria-hidden="true"
+      data-testid="person-initials"
+    >
+      {initialsOf(name)}
+    </div>
+  );
+}
+
+/** FilmographyItem (design-tokens): poster thumbnail, title (link), year, "as …" for Cast. */
+function FilmographyItem({ entry }: { entry: FilmographyEntry }) {
+  const { movie } = entry;
+  return (
+    <li className="border-b border-border last:border-b-0">
+      <Link
+        href={`/movies/${movie.id}`}
+        prefetch={false}
+        className="group flex min-h-11 items-center gap-3 rounded-sm py-2 hover:bg-secondary/60"
+      >
+        <div className="w-12 shrink-0">
+          <Poster title={movie.title} posterUrl={movie.posterUrl} size="sm" />
+        </div>
+        <div className="flex min-w-0 flex-col">
+          <span className="font-semibold group-hover:text-gold-text">{movie.title}</span>
+          <span className="text-sm text-muted-foreground">
+            {movie.releaseYear}
+            {entry.role === "CAST" && entry.character && <> · as {entry.character}</>}
+          </span>
+        </div>
+      </Link>
+    </li>
+  );
+}
+
+export function PersonSkeleton() {
+  return (
+    <div className="flex flex-col gap-10" aria-hidden="true" data-testid="person-skeleton">
+      <div className="flex items-center gap-4 md:gap-6">
+        <div className="size-20 animate-pulse rounded-full bg-secondary md:size-32" />
+        <div className="flex flex-1 flex-col gap-2">
+          <div className="h-8 w-2/3 max-w-80 animate-pulse rounded-sm bg-secondary" />
+          <div className="h-4 w-40 animate-pulse rounded-sm bg-secondary" />
+        </div>
+      </div>
+      <div className="flex flex-col gap-3">
+        <div className="h-7 w-32 animate-pulse rounded-sm bg-secondary" />
+        {Array.from({ length: 5 }, (_, i) => (
+          <div key={i} className="flex items-center gap-3 py-2">
+            <div className="aspect-[2/3] w-12 animate-pulse rounded-sm bg-secondary" />
+            <div className="flex flex-1 flex-col gap-2">
+              <div className="h-4 w-1/2 animate-pulse rounded-sm bg-secondary" />
+              <div className="h-3 w-24 animate-pulse rounded-sm bg-secondary" />
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
