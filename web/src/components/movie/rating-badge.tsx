@@ -1,0 +1,39 @@
+import { StarIcon } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+export type CommunityRating = { average: number; count: number } | null;
+
+/**
+ * The Community Rating: ReelRate Members' Scores only. "No ratings yet" when there are none,
+ * never 0. The star is decorative; screen readers hear "8.7 out of 10".
+ */
+export function RatingBadge({ rating, size = "sm", className }: { rating: CommunityRating; size?: "sm" | "lg"; className?: string }) {
+  if (!rating) {
+    return <span className={cn("text-muted-foreground", size === "sm" ? "text-xs" : "text-sm", className)}>No ratings yet</span>;
+  }
+  const value = rating.average.toFixed(1);
+  if (size === "sm") {
+    return (
+      <span className={cn("inline-flex items-center gap-1 text-xs font-semibold tabular-nums", className)}>
+        <StarIcon className="size-3 fill-gold text-gold" aria-hidden="true" />
+        <span aria-hidden="true">{value}</span>
+        <span className="sr-only">Community Rating {value} out of 10</span>
+      </span>
+    );
+  }
+  const reviews = `${rating.count} ${rating.count === 1 ? "Review" : "Reviews"}`;
+  return (
+    <span className={cn("inline-flex items-center gap-2", className)}>
+      <StarIcon className="size-5 fill-gold text-gold" aria-hidden="true" />
+      <span className="font-heading text-xl font-bold tabular-nums" aria-hidden="true">
+        {value}
+      </span>
+      <span className="text-sm text-muted-foreground" aria-hidden="true">
+        / 10 · {reviews}
+      </span>
+      <span className="sr-only">
+        Community Rating {value} out of 10 from {reviews}
+      </span>
+    </span>
+  );
+}
