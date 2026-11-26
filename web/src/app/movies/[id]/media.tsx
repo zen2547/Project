@@ -1,0 +1,91 @@
+"use client";
+
+import { ExternalLinkIcon, PlayIcon } from "lucide-react";
+import Link from "next/link";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { youtubeId } from "@/lib/format";
+
+type Trailer = { id: number; title: string; youtubeUrl: string };
+
+/**
+ * Click-to-play (SPEC-web-movie rule 5): nothing from YouTube loads until the play button is
+ * pressed, then a youtube-nocookie iframe replaces it. Links that can't be embedded open YouTube.
+ */
+export function TrailerPlayer({ trailer, movieTitle }: { trailer: Trailer; movieTitle: string }) {
+  const [playing, setPlaying] = useState(false);
+  const id = youtubeId(trailer.youtubeUrl);
+
+  if (!id) {
+    return (
+      <a href={trailer.youtubeUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-gold-text hover:underline">
+        Watch “{trailer.title}” on YouTube <ExternalLinkIcon className="size-4" aria-hidden="true" />
+      </a>
+    );
+  }
+  if (playing) {
+    return (
+      <iframe
+        src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1`}
+        title={`${movieTitle}: ${trailer.title}`}
+        allow="autoplay; encrypted-media; picture-in-picture"
+        allowFullScreen
+        className="aspect-video w-full rounded-md border-0"
+      />
+    );
+  }
+  return (
+    <button
+      type="button"
+      onClick={() => setPlaying(true)}
+      aria-label={`Play trailer: ${movieTitle}, ${trailer.title}`}
+      className="group flex aspect-video w-full flex-col items-center justify-center gap-3 rounded-md bg-secondary"
+    >
+      <span className="flex size-16 items-center justify-center rounded-full bg-primary text-primary-foreground transition-transform group-hover:scale-105">
+        <PlayIcon className="ml-1 size-7 fill-current" aria-hidden="true" />
+      </span>
+      <span className="font-semibold">Play trailer</span>
+    </button>
+  );
+}
+
+type CastMember = { creditId: number; personId: number; name: string; character: string | null };
+
+/** Billing order; the first 10, then "Show all". */
+export function CastList({ cast }: { cast: CastMember[] }) {
+  const [all, setAll] = useState(false);
+  const shown = all ? cast : cast.slice(0, 10);
+  return (
+    <>
+      <ul className="grid gap-3 sm:grid-cols-2">
+        {shown.map((c) => (
+          <li key={c.creditId}>
+            <Link href={`/people/${c.personId}`} className="flex items-center gap-3 rounded-md p-1 hover:bg-secondary" prefetch={false}>
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-secondary text-sm font-semibold text-muted-foreground" aria-hidden="true">
+                {initials(c.name)}
+              </span>
+              <span className="min-w-0">
+                <span className="block truncate font-semibold">{c.name}</span>
+                {c.character && <span className="block truncate text-sm text-muted-foreground">{c.character}</span>}
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+      {cast.length > 10 && (
+        <Button variant="ghost" className="mt-2 w-fit" aria-expanded={all} onClick={() => setAll((a) => !a)}>
+          {all ? "Show fewer" : `Show all ${cast.length}`}
+        </Button>
+      )}
+    </>
+  );
+}
+
+export function initials(name: string) {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase())
+    .join("");
+}

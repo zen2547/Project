@@ -1,5 +1,8 @@
+import { MenuIcon } from "lucide-react";
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { Logo } from "@/components/logo";
 import { MobileMenu } from "@/components/mobile-menu";
 import { SignInLink } from "@/components/sign-in-link";
@@ -11,6 +14,18 @@ import { ThemeToggle } from "@/components/theme-toggle";
  * (Cache Components): the rest of the header is part of the static shell.
  */
 export function SiteHeader({ account }: { account?: ReactNode }) {
+  // Shown until the account area streams in. It must not read the URL (it sits outside Suspense),
+  // so it's a plain Sign in link and an inert menu button of the same size.
+  const placeholder = (
+    <>
+      <Link href="/sign-in" className={cn(buttonVariants({ variant: "secondary" }), "hidden md:inline-flex")}>
+        Sign in
+      </Link>
+      <span className={cn(buttonVariants({ variant: "secondary", size: "icon" }), "opacity-60 md:hidden")} aria-hidden="true">
+        <MenuIcon />
+      </span>
+    </>
+  );
   const guest = (
     <>
       <SignInLink className="hidden md:inline-flex" />
@@ -36,7 +51,7 @@ export function SiteHeader({ account }: { account?: ReactNode }) {
             <SearchGlyph />
           </Link>
           <ThemeToggle />
-          <Suspense fallback={guest}>{account ?? guest}</Suspense>
+          <Suspense fallback={placeholder}>{account ?? guest}</Suspense>
         </div>
       </div>
     </header>

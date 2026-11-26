@@ -217,23 +217,23 @@ From here on, file paths in web tasks are relative to `web/`.
 **Verification:** `pnpm test`; manual check
 **Dependencies:** T18 · **Files:** `src/app/movies/filters.tsx`, `src/lib/movie-query.ts`, tests · **Scope:** S
 
-### T20: Movie page
+### T20: Movie page ✅
 **Description:** `/movies/[id]`: header (poster, title, year, Certification, runtime, Genres), Community Rating, synopsis, Keywords, Credits (directors, writers, Cast with characters, links to People), Trailers (YouTube embed), Photos, and the public Review list (paginated). `revalidate: 60`.
 **Acceptance criteria:**
-- [ ] An unknown id → the designed 404
-- [ ] The page renders the same for Guests and Members (no `/me` call in this task)
-- [ ] Cast is shown in billing order
+- [x] An unknown id → the designed 404
+- [x] The page renders the same for Guests and Members (no `/me` call in this task)
+- [x] Cast is shown in billing order
 **Verification:** `pnpm test`; Palm checks with an imported Movie and a seed Movie
 **Dependencies:** T18 · **Files:** `src/app/movies/[id]/page.tsx`, `src/components/credit-row.tsx`, `src/components/review-list.tsx`, `src/components/trailer.tsx`, tests · **Scope:** M
 
 ### Checkpoint after T20
-- [ ] A Guest can browse, search and open any Movie; review with Palm
+- [x] A Guest can browse, search and open any Movie; review with Palm
 
-### T21: Watchlist / Watched buttons
+### T21: Watchlist / Watched buttons ✅
 **Description:** On the Movie page, a Client Component reads `GET /me/movies/:id` through a Next route handler and shows the Watchlist and Watched toggles (optimistic, rolled back on error). A Guest who presses one goes to `/sign-in?returnTo=/movies/[id]`.
 **Acceptance criteria:**
-- [ ] A double click leaves the state correct (the API is idempotent)
-- [ ] A Guest is sent to Sign in and comes back to the same Movie, with nothing added
+- [x] A double click leaves the state correct (the API is idempotent)
+- [x] A Guest is sent to Sign in and comes back to the same Movie, with nothing added
 **Verification:** `pnpm test`; manual check as a Guest and as a Member
 **Dependencies:** T17, T20 · **Files:** `src/app/api/me/movies/[id]/route.ts`, `src/app/api/me/watchlist/[id]/route.ts`, `src/app/api/me/watched/[id]/route.ts`, `src/components/library-buttons.tsx`, tests · **Scope:** M
 
@@ -246,12 +246,12 @@ From here on, file paths in web tasks are relative to `web/`.
 **Verification:** `pnpm test`; manual check
 **Dependencies:** T21 · **Files:** `src/app/me/watchlist/page.tsx`, `src/app/me/watched/page.tsx`, `src/components/library-list.tsx`, tests · **Scope:** S
 
-### T23: Review form
+### T23: Review form ✅
 **Description:** A "Your Review" section on the Movie page: ScorePicker 1–10 (radio group, keyboard-friendly), optional Comment, save (`PUT`), delete (`DELETE`) with confirmation, and the Member's existing Review pre-filled. After saving: `revalidatePath`, the Movie is shown as Watched, and the Community Rating updates.
 **Acceptance criteria:**
-- [ ] The ScorePicker works with arrow keys and screen readers announce "Score 7 of 10"
-- [ ] After saving, the Community Rating and count change straight away
-- [ ] A 400 from the API (Comment too long) shows on the field
+- [x] The ScorePicker works with arrow keys and screen readers announce "Score 7 of 10"
+- [x] After saving, the Community Rating and count change straight away
+- [x] A 400 from the API (Comment too long) shows on the field
 **Verification:** `pnpm test`; manual check
 **Dependencies:** T21 · **Files:** `src/components/score-picker.tsx`, `src/components/review-form.tsx`, `src/app/movies/[id]/actions.ts`, tests · **Scope:** M
 

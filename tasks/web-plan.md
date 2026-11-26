@@ -81,10 +81,10 @@ Parallel work: the Figma tasks (T5–T7, Palm) and the API tasks (T8–T12, Clau
 - [x] T17: Silent session refresh + expiry
 - [x] T18: Browse: list + pagination
 - [x] T19: Browse: search, filters, sort
-- [ ] T20: Movie page
-- [ ] T21: Watchlist / Watched buttons on the Movie page
+- [x] T20: Movie page
+- [x] T21: Watchlist / Watched buttons on the Movie page
 - [ ] T22: My Watchlist + My Watched pages
-- [ ] T23: Review form on the Movie page
+- [x] T23: Review form on the Movie page
 - [ ] T24: My Reviews page
 - [ ] T25: Person page
 - [ ] T26: Home page rows
