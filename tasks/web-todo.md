@@ -200,20 +200,20 @@ From here on, file paths in web tasks are relative to `web/`.
 ### Checkpoint after T17
 - [x] The riskiest part (sessions) works end to end; review with Palm
 
-### T18: Browse: list + pagination
+### T18: Browse: list + pagination ✅
 **Description:** `/movies` Server Component: `GET /movies` → MovieCard grid (poster or PosterPlaceholder, title, year, CommunityRatingBadge), Pagination driven by `meta`, plus loading and empty states.
 **Acceptance criteria:**
-- [ ] `?page=2` shows the second page, and Back returns to page 1
-- [ ] A Movie with no Reviews shows "No ratings yet", not 0
-- [ ] A missing poster shows the placeholder (generated from the title and Genre)
+- [x] `?page=2` shows the second page, and Back returns to page 1
+- [x] A Movie with no Reviews shows "No ratings yet", not 0
+- [x] A missing poster shows the placeholder (generated from the title and Genre)
 **Verification:** `pnpm test`; Palm checks at both widths
 **Dependencies:** T15 · **Files:** `src/app/movies/page.tsx`, `src/components/movie-card.tsx`, `src/components/poster-placeholder.tsx`, `src/components/pagination.tsx`, tests · **Scope:** M
 
-### T19: Browse: search, filters, sort
+### T19: Browse: search, filters, sort ✅
 **Description:** Search box (`q`), Genre and year filters, and sort (rating / year / newest + order), all stored in the URL. Changing a filter resets `page` to 1.
 **Acceptance criteria:**
-- [ ] Copying the URL into a new tab shows the same results
-- [ ] No results → an EmptyState with a "clear filters" action
+- [x] Copying the URL into a new tab shows the same results
+- [x] No results → an EmptyState with a "clear filters" action
 **Verification:** `pnpm test`; manual check
 **Dependencies:** T18 · **Files:** `src/app/movies/filters.tsx`, `src/lib/movie-query.ts`, tests · **Scope:** S
 

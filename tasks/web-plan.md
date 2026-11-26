@@ -79,8 +79,8 @@ Parallel work: the Figma tasks (T5–T7, Palm) and the API tasks (T8–T12, Clau
 ### Phase D: Vertical slices
 - [x] T16: Sign up, Sign in, Sign out (BFF + cookies + returnTo)
 - [x] T17: Silent session refresh + expiry
-- [ ] T18: Browse: list + pagination
-- [ ] T19: Browse: search, filters, sort
+- [x] T18: Browse: list + pagination
+- [x] T19: Browse: search, filters, sort
 - [ ] T20: Movie page
 - [ ] T21: Watchlist / Watched buttons on the Movie page
 - [ ] T22: My Watchlist + My Watched pages
