@@ -70,7 +70,7 @@ Parallel work: the Figma tasks (T5–T7, Palm) and the API tasks (T8–T12, Clau
 ### Checkpoint B: API green, openapi.json lists every route
 
 ### Phase C: Web foundation
-- [ ] T13: Scaffold `web/` + workspace + theme from the tokens
+- [x] T13: Scaffold `web/` + workspace + theme from the tokens
 - [ ] T14: Typed API client (server-only)
 - [ ] T15: App shell: header, footer (TMDB credit), 404/error, theme toggle
 

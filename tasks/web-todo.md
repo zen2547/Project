@@ -145,12 +145,12 @@ Ownership changed on 2026-11-26: Claude builds T5–T7 with the design skills an
 
 From here on, file paths in web tasks are relative to `web/`.
 
-### T13: Scaffold `web/` + workspace + theme
+### T13: Scaffold `web/` + workspace + theme ✅
 **Description:** Create the Next.js app in `web/`: App Router, TS, Tailwind, shadcn/ui init, Vitest + Testing Library, Playwright, oxlint + prettier, `web/.env.example` (`API_URL`), dev port 3001. Add `packages: ['web']` to the root `pnpm-workspace.yaml`. Keep the API's tools away from `web/`: `exclude: ['web/**']` in the root `vitest.config.ts` (its `**/*.spec.ts` would otherwise pick up Playwright specs), `exclude: ['web']` in the root `tsconfig.json`, and `web/` out of the root lint and format globs. Put the T4/T6 tokens into the Tailwind/shadcn CSS variables (dark + light). Add the web commands to `CLAUDE.md` and the README.
 **Acceptance criteria:**
-- [ ] `pnpm --filter web dev` serves a page on `http://localhost:3001` that uses the tokens in both themes
-- [ ] `pnpm --filter web lint`, `pnpm --filter web test` (one trivial test) and `pnpm --filter web build` pass
-- [ ] The API's `pnpm test`, `pnpm lint` and `pnpm build` at the root still pass and don't touch `web/`
+- [x] `pnpm --filter web dev` serves a page on `http://localhost:3001` that uses the tokens in both themes
+- [x] `pnpm --filter web lint`, `pnpm --filter web test` (one trivial test) and `pnpm --filter web build` pass
+- [x] The API's `pnpm test`, `pnpm lint` and `pnpm build` at the root still pass and don't touch `web/`
 **Verification:** Palm runs the web commands and the API commands
 **Dependencies:** Checkpoint A (tokens), dependency approval · **Files:** `web/` scaffold, `pnpm-workspace.yaml`, `vitest.config.ts`, `tsconfig.json`, `CLAUDE.md`, `README.md` (scaffold: exempt from the 5-file rule) · **Scope:** M
 

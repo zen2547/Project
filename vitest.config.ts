@@ -8,5 +8,7 @@ export default defineConfig({
     globals: true,
     root: './',
     include: ['**/*.spec.ts'],
+    // web/ has its own Vitest config; .claude/worktrees holds agent copies of this repo.
+    exclude: ['**/node_modules/**', 'dist/**', 'web/**', '.claude/**'],
   },
 });

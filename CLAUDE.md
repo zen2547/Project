@@ -38,7 +38,16 @@ pnpm prisma migrate dev         # apply pending migrations to imdb_dev (Palm run
 pnpm prisma db seed             # Admin + 12 Movies + 3 Members + 20 Reviews (replaces the catalogue)
 pnpm import:tmdb [--limit N]    # TMDB Top Rated into imdb_dev (needs TMDB_ACCESS_TOKEN; run after the seed)
 pnpm prisma generate            # regenerate src/prisma/generated after a schema change
+
+# web app (web/, Next.js 16 + Cache Components). Needs the API running for real data.
+pnpm --filter web dev           # http://localhost:3001
+pnpm --filter web build         # type check + production build
+pnpm --filter web lint          # oxlint
+pnpm --filter web test          # Vitest + Testing Library (src/**/*.test.tsx)
+pnpm --filter web test:e2e      # Playwright main flow (T28)
 ```
+
+Web gotchas: Next 16 has breaking changes. Read `web/node_modules/next/dist/docs/` before using an API (see `web/AGENTS.md`). With Cache Components on, `cookies()` only works behind `<Suspense>`; public data uses `'use cache'` + `cacheLife` + `cacheTag`; `middleware.ts` is now `proxy.ts`.
 
 ## Gotchas
 

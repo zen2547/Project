@@ -1,0 +1,154 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/*
+ * ReelRate tokens: docs/ux/design-tokens.md (Figma: Color Dark / Color Light).
+ * Light values live on :root, dark values on .dark (next-themes puts the class on <html>,
+ * dark is the default). shadcn's names (primary, muted, …) are mapped onto ours so its
+ * primitives pick up the ReelRate look.
+ */
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  /* ReelRate semantic tokens: light */
+  --rr-bg: #faf8f4;
+  --rr-surface: #ffffff;
+  --rr-raised: #f1eee7;
+  --rr-border: #dcd6ca;
+  --rr-border-input: #8a8478;
+  --rr-text: #16171c;
+  --rr-text-muted: #5b5f6b;
+  --rr-accent: #e8a93a;
+  --rr-on-accent: #1a1306;
+  --rr-accent-text: #8a5a00;
+  --rr-focus: #8a5a00;
+  --rr-danger: #b42318;
+  --rr-success: #166534;
+
+  /* Poster placeholder bases: the same in both themes */
+  --poster-violet: #3b2f5c;
+  --poster-teal: #1f4e5a;
+  --poster-wine: #5c2e2e;
+  --poster-moss: #2f4a2b;
+  --poster-bronze: #4a3a1c;
+  --poster-navy: #233a5e;
+
+  --radius: 0.625rem; /* 10px = radius/md */
+}
+
+.dark {
+  --rr-bg: #0e0f13;
+  --rr-surface: #171920;
+  --rr-raised: #20232c;
+  --rr-border: #2e323d;
+  --rr-border-input: #6b7080;
+  --rr-text: #f3f1ec;
+  --rr-text-muted: #a3a7b3;
+  --rr-accent: #f2b544;
+  --rr-on-accent: #1a1306;
+  --rr-accent-text: #f2b544;
+  --rr-focus: #f2b544;
+  --rr-danger: #f87171;
+  --rr-success: #4ade80;
+  color-scheme: dark;
+}
+
+/* shadcn variables, mapped onto the ReelRate tokens (one set for both themes) */
+:root,
+.dark {
+  --background: var(--rr-bg);
+  --foreground: var(--rr-text);
+  --card: var(--rr-surface);
+  --card-foreground: var(--rr-text);
+  --popover: var(--rr-surface);
+  --popover-foreground: var(--rr-text);
+  --primary: var(--rr-accent);
+  --primary-foreground: var(--rr-on-accent);
+  --secondary: var(--rr-raised);
+  --secondary-foreground: var(--rr-text);
+  --muted: var(--rr-raised);
+  --muted-foreground: var(--rr-text-muted);
+  --accent: var(--rr-raised);
+  --accent-foreground: var(--rr-text);
+  --destructive: var(--rr-danger);
+  --border: var(--rr-border);
+  --input: var(--rr-border-input);
+  --ring: var(--rr-focus);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* ReelRate names, for classes like bg-surface or text-gold */
+  --color-surface: var(--rr-surface);
+  --color-raised: var(--rr-raised);
+  --color-gold: var(--rr-accent);
+  --color-on-gold: var(--rr-on-accent);
+  --color-gold-text: var(--rr-accent-text);
+  --color-success: var(--rr-success);
+  --color-poster-violet: var(--poster-violet);
+  --color-poster-teal: var(--poster-teal);
+  --color-poster-wine: var(--poster-wine);
+  --color-poster-moss: var(--poster-moss);
+  --color-poster-bronze: var(--poster-bronze);
+  --color-poster-navy: var(--poster-navy);
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-archivo), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 16px;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-heading;
+    text-wrap: balance;
+  }
+  :focus-visible {
+    outline: 2px solid var(--rr-focus);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
