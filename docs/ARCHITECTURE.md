@@ -127,7 +127,9 @@ Access: **G** = Guest (public), **M** = any signed-in Member (an Admin is one to
 | | `GET /me/watched`, `PUT`/`DELETE /me/watched/:movieId` | M |
 | | `GET /me/movies/:movieId` → `{ inWatchlist, watched, myReview }` | M |
 
-The exact request and response shapes are in each `SPEC-*.md` (Swagger docs come in V2).
+Plus `POST /auth/refresh` and `POST /auth/logout` (G, [SPEC-refresh-tokens.md](../SPEC-refresh-tokens.md)).
+
+The rules behind each route are in its `SPEC-*.md`. The exact request and response shapes are in the OpenAPI document: Swagger UI at `/docs`, JSON at `/docs-json`, and a committed copy in `openapi.json` (`pnpm openapi:export`, no database needed). The web app generates its API types from that file. See [SPEC-swagger.md](../SPEC-swagger.md).
 
 ## 8. Testing
 

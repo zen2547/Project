@@ -22,30 +22,47 @@ import {
   type ListPeopleQuery,
   type UpdatePersonDto,
 } from './dto/person.dto.js';
+import {
+  ApiConflictResponse,
+  ApiCreatedResponse,
+  ApiNoContentResponse,
+  ApiOkResponse,
+  ApiTags,
+} from '@nestjs/swagger';
+import {
+  personDetailsResponse,
+  personListResponse,
+  personPageResponse,
+} from '../catalogue.responses.js';
 
+@ApiTags('People')
 @Controller('people')
 export class PeopleController {
   constructor(private readonly people: PeopleService) {}
 
   @Public()
+  @ApiOkResponse({ standardSchema: personListResponse })
   @Get()
   list(@Query({ schema: listPeopleSchema }) query: ListPeopleQuery) {
     return this.people.list(query);
   }
 
   @Public()
+  @ApiOkResponse({ standardSchema: personPageResponse })
   @Get(':id')
   getPage(@Param('id', { schema: idParamSchema }) id: number) {
     return this.people.getPage(id);
   }
 
   @Role('ADMIN')
+  @ApiCreatedResponse({ standardSchema: personDetailsResponse })
   @Post()
   create(@Body({ schema: createPersonSchema }) dto: CreatePersonDto) {
     return this.people.create(dto);
   }
 
   @Role('ADMIN')
+  @ApiOkResponse({ standardSchema: personDetailsResponse })
   @Patch(':id')
   update(
     @Param('id', { schema: idParamSchema }) id: number,
@@ -56,6 +73,10 @@ export class PeopleController {
 
   @Role('ADMIN')
   @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiNoContentResponse()
+  @ApiConflictResponse({
+    description: 'This Person still has Credits; remove them first',
+  })
   @Delete(':id')
   delete(@Param('id', { schema: idParamSchema }) id: number) {
     return this.people.delete(id);

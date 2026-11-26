@@ -30,3 +30,17 @@ export const toPage = <T>(
   total: number,
   { page, limit }: PageQuery,
 ): Page<T> => ({ data, meta: { page, limit, total } });
+
+// ─── OpenAPI (SPEC-swagger.md) ───
+
+export const pageMetaResponse = z
+  .object({
+    page: z.number().int(),
+    limit: z.number().int(),
+    total: z.number().int(),
+  })
+  .meta({ id: 'PageMeta' });
+
+/** The `{ data, meta }` envelope of a list endpoint, named `id` in the docs. */
+export const pageOf = <Item extends z.ZodType>(item: Item, id: string) =>
+  z.object({ data: z.array(item), meta: pageMetaResponse }).meta({ id });

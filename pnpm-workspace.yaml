@@ -10,3 +10,5 @@ allowBuilds:
   # Next.js image optimisation (web/). unrs-resolver is only needed by ESLint, which we don't use.
   sharp: true
   unrs-resolver: false
+  # @nestjs/swagger depends on it; its postinstall only sends usage telemetry.
+  '@scarf/scarf': false
