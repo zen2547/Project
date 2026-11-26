@@ -86,8 +86,8 @@ Parallel work: the Figma tasks (T5–T7, Palm) and the API tasks (T8–T12, Clau
 - [x] T22: My Watchlist + My Watched pages
 - [x] T23: Review form on the Movie page
 - [x] T24: My Reviews page
-- [ ] T25: Person page
-- [ ] T26: Home page rows
+- [x] T25: Person page
+- [x] T26: Home page rows
 
 ### Checkpoints after T17, T20, T24, T26
 

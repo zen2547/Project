@@ -265,7 +265,7 @@ From here on, file paths in web tasks are relative to `web/`.
 ### Checkpoint after T24
 - [x] The full Member loop works: Sign in → Watchlist → Review → My lists; review with Palm
 
-### T25: Person page
+### T25: Person page ✅
 **Description:** `/people/[id]`: photo or placeholder, name, bio, birth date, and the filmography grouped by role (Director / Writer / Cast with characters).
 **Acceptance criteria:**
 - [ ] Someone who both directed and acted in a Movie shows under both roles
@@ -273,7 +273,7 @@ From here on, file paths in web tasks are relative to `web/`.
 **Verification:** `pnpm test`; manual check
 **Dependencies:** T20 · **Files:** `src/app/people/[id]/page.tsx`, `src/components/filmography.tsx`, tests · **Scope:** S
 
-### T26: Home page
+### T26: Home page ✅
 **Description:** `/`: rows for Top rated (`sort=rating`), Recently added (`sort=newest`) and 3 Genre rows, fetched in parallel, each with a "See all" link to the matching Browse URL.
 **Acceptance criteria:**
 - [ ] One row failing doesn't break the page (that row shows an error state)
