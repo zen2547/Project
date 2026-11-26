@@ -8,7 +8,7 @@ export default function NotFound() {
         The link may be old, or the Movie was removed from the catalogue.
       </EmptyState>
       <p className="mt-4 text-center">
-        <Link href="/" className="text-gold-text hover:underline">
+        <Link href="/" className="text-gold-text underline underline-offset-2">
           Go to Home
         </Link>
       </p>

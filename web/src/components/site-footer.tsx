@@ -7,7 +7,7 @@ export function SiteFooter() {
       <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-3 px-4 py-6 text-xs text-muted-foreground md:flex-row md:items-center md:px-8">
         <span className="w-fit rounded-sm bg-secondary px-2 py-1 font-semibold text-foreground">TMDB</span>
         <p className="md:flex-1">This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
-        <Link href="/about" className="text-sm text-gold-text hover:underline">
+        <Link href="/about" className="text-sm text-gold-text underline underline-offset-2">
           About ReelRate
         </Link>
       </div>

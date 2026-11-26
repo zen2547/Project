@@ -18,7 +18,7 @@ export function TrailerPlayer({ trailer, movieTitle }: { trailer: Trailer; movie
 
   if (!id) {
     return (
-      <a href={trailer.youtubeUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-gold-text hover:underline">
+      <a href={trailer.youtubeUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-gold-text underline underline-offset-2">
         Watch “{trailer.title}” on YouTube <ExternalLinkIcon className="size-4" aria-hidden="true" />
       </a>
     );

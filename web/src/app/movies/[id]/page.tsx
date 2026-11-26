@@ -103,7 +103,7 @@ async function Movie({ params, searchParams }: { params: Params; searchParams: S
                 <ul className="mt-3 flex flex-col gap-1 text-sm">
                   {movie.trailers.slice(1).map((t) => (
                     <li key={t.id}>
-                      <a href={t.youtubeUrl} target="_blank" rel="noopener noreferrer" className="text-gold-text hover:underline">
+                      <a href={t.youtubeUrl} target="_blank" rel="noopener noreferrer" className="text-gold-text underline underline-offset-2">
                         {t.title}
                       </a>
                     </li>
@@ -260,7 +260,7 @@ function PeopleRow({ label, people }: { label: string; people: { personId: numbe
         {people.map((p, i) => (
           <span key={`${p.personId}-${i}`}>
             {i > 0 && ", "}
-            <Link href={`/people/${p.personId}`} className="text-gold-text underline-offset-2 hover:underline" prefetch={false}>
+            <Link href={`/people/${p.personId}`} className="text-gold-text underline underline-offset-2" prefetch={false}>
               {p.name}
             </Link>
           </span>

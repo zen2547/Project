@@ -100,7 +100,7 @@ export function AuthForm({ mode, action, returnTo, notice }: Props) {
 
       <p className="text-sm text-muted-foreground">
         {signUp ? "Already a Member? " : "New to ReelRate? "}
-        <Link href={otherHref} className="text-gold-text hover:underline">
+        <Link href={otherHref} className="text-gold-text underline underline-offset-2">
           {signUp ? "Sign in" : "Create an account"}
         </Link>
       </p>
@@ -129,7 +129,8 @@ function Field({
   hint?: string;
   children: (props: InputProps) => React.ReactNode;
 }) {
-  const id = `field-${name}`;
+  // useId: Next keeps the previous page (e.g. Sign in) hidden in the DOM after navigating, so fixed ids would collide.
+  const id = `${useId()}-${name}`;
   const described = [error && `${id}-error`, hint && `${id}-hint`].filter(Boolean).join(" ") || undefined;
   return (
     <div className="flex flex-col gap-1">
