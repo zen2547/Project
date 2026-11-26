@@ -17,7 +17,8 @@
     "test:watch": "vitest",
     "test:cov": "vitest run --coverage",
     "test:e2e": "vitest run --config ./vitest.config.e2e.ts",
-    "import:tmdb": "tsx prisma/import/import-tmdb.ts"
+    "import:tmdb": "tsx prisma/import/import-tmdb.ts",
+    "openapi:export": "nest build && node dist/openapi/export-openapi.js"
   },
   "dependencies": {
     "@nestjs/common": "^12.0.1",
@@ -25,6 +26,7 @@
     "@nestjs/core": "^12.0.1",
     "@nestjs/jwt": "^12.0.5",
     "@nestjs/platform-express": "^12.0.1",
+    "@nestjs/swagger": "12.1.2",
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
     "argon2": "^0.45.2",

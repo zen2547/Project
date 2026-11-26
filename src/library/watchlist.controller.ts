@@ -13,15 +13,19 @@ import { CurrentUser } from '../identity/decorators/current-user.decorator.js';
 import { idParamSchema } from '../common/id-param.schema.js';
 import { paginationShape, type PageQuery } from '../common/pagination.js';
 import { LibraryService } from './library.service.js';
+import { ApiNoContentResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
+import { watchlistResponse } from './library.responses.js';
 
 export const pageQuerySchema = z.object(paginationShape);
 
 // "Add to Watchlist". Member-only: no @Public(), so AuthGuard needs a JWT.
 // PUT/DELETE are idempotent: a double click is a 204, never an error.
+@ApiTags('Library')
 @Controller('me/watchlist')
 export class WatchlistController {
   constructor(private readonly library: LibraryService) {}
 
+  @ApiOkResponse({ standardSchema: watchlistResponse })
   @Get()
   list(
     @CurrentUser('id') userId: number,
@@ -31,6 +35,7 @@ export class WatchlistController {
   }
 
   @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiNoContentResponse()
   @Put(':movieId')
   add(
     @CurrentUser('id') userId: number,
@@ -40,6 +45,7 @@ export class WatchlistController {
   }
 
   @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiNoContentResponse()
   @Delete(':movieId')
   remove(
     @CurrentUser('id') userId: number,

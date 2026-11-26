@@ -3,3 +3,5 @@ allowBuilds:
   argon2: true
   prisma: true
   esbuild: true
+  # @nestjs/swagger depends on it; its postinstall only sends usage telemetry.
+  '@scarf/scarf': false

@@ -19,19 +19,36 @@ import {
   type CreateCreditDto,
   type UpdateCreditDto,
 } from './dto/credit.dto.js';
+import {
+  ApiConflictResponse,
+  ApiCreatedResponse,
+  ApiNoContentResponse,
+  ApiOkResponse,
+  ApiTags,
+} from '@nestjs/swagger';
+import {
+  creditResponse,
+  movieCreditsResponse,
+} from '../catalogue.responses.js';
 
 // Cast & crew of one Movie.
+@ApiTags('Credits')
 @Controller('movies/:movieId/credits')
 export class CreditsController {
   constructor(private readonly credits: CreditsService) {}
 
   @Public()
+  @ApiOkResponse({ standardSchema: movieCreditsResponse })
   @Get()
   list(@Param('movieId', { schema: idParamSchema }) movieId: number) {
     return this.credits.list(movieId);
   }
 
   @Role('ADMIN')
+  @ApiCreatedResponse({ standardSchema: creditResponse })
+  @ApiConflictResponse({
+    description: 'This Person already has that role on this Movie',
+  })
   @Post()
   create(
     @Param('movieId', { schema: idParamSchema }) movieId: number,
@@ -41,6 +58,7 @@ export class CreditsController {
   }
 
   @Role('ADMIN')
+  @ApiOkResponse({ standardSchema: creditResponse })
   @Patch(':creditId')
   update(
     @Param('movieId', { schema: idParamSchema }) movieId: number,
@@ -52,6 +70,7 @@ export class CreditsController {
 
   @Role('ADMIN')
   @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiNoContentResponse()
   @Delete(':creditId')
   delete(
     @Param('movieId', { schema: idParamSchema }) movieId: number,

@@ -19,13 +19,26 @@ import {
   type CreateTrailerDto,
   type StreamingLinkDto,
 } from './dto/media.dto.js';
+import {
+  ApiCreatedResponse,
+  ApiNoContentResponse,
+  ApiOkResponse,
+  ApiTags,
+} from '@nestjs/swagger';
+import {
+  photoResponse,
+  streamingLinkResponse,
+  trailerResponse,
+} from '../catalogue.responses.js';
 
 // Admin-only writes. Reading happens through GET /movies/:id.
 @Role('ADMIN')
+@ApiTags('Movie Media')
 @Controller('movies/:movieId')
 export class MediaController {
   constructor(private readonly media: MediaService) {}
 
+  @ApiCreatedResponse({ standardSchema: trailerResponse })
   @Post('trailers')
   addTrailer(
     @Param('movieId', { schema: idParamSchema }) movieId: number,
@@ -35,6 +48,7 @@ export class MediaController {
   }
 
   @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiNoContentResponse()
   @Delete('trailers/:trailerId')
   deleteTrailer(
     @Param('movieId', { schema: idParamSchema }) movieId: number,
@@ -43,6 +57,7 @@ export class MediaController {
     return this.media.deleteTrailer(movieId, trailerId);
   }
 
+  @ApiCreatedResponse({ standardSchema: photoResponse })
   @Post('photos')
   addPhoto(
     @Param('movieId', { schema: idParamSchema }) movieId: number,
@@ -52,6 +67,7 @@ export class MediaController {
   }
 
   @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiNoContentResponse()
   @Delete('photos/:photoId')
   deletePhoto(
     @Param('movieId', { schema: idParamSchema }) movieId: number,
@@ -61,6 +77,7 @@ export class MediaController {
   }
 
   // PUT = create or replace; 200 either way.
+  @ApiOkResponse({ standardSchema: streamingLinkResponse })
   @Put('streaming-links/:serviceId')
   putStreamingLink(
     @Param('movieId', { schema: idParamSchema }) movieId: number,
@@ -71,6 +88,7 @@ export class MediaController {
   }
 
   @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiNoContentResponse()
   @Delete('streaming-links/:serviceId')
   deleteStreamingLink(
     @Param('movieId', { schema: idParamSchema }) movieId: number,

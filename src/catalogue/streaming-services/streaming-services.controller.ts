@@ -19,18 +19,31 @@ import {
   type CreateStreamingServiceDto,
   type UpdateStreamingServiceDto,
 } from './dto/streaming-service.dto.js';
+import z from 'zod';
+import {
+  ApiConflictResponse,
+  ApiCreatedResponse,
+  ApiNoContentResponse,
+  ApiOkResponse,
+  ApiTags,
+} from '@nestjs/swagger';
+import { streamingServiceResponse } from '../catalogue.responses.js';
 
+@ApiTags('Streaming Services')
 @Controller('streaming-services')
 export class StreamingServicesController {
   constructor(private readonly services: StreamingServicesService) {}
 
   @Public()
+  @ApiOkResponse({ standardSchema: z.array(streamingServiceResponse) })
   @Get()
   list() {
     return this.services.list();
   }
 
   @Role('ADMIN')
+  @ApiCreatedResponse({ standardSchema: streamingServiceResponse })
+  @ApiConflictResponse({ description: 'Streaming Service name already exists' })
   @Post()
   create(
     @Body({ schema: createStreamingServiceSchema })
@@ -40,6 +53,8 @@ export class StreamingServicesController {
   }
 
   @Role('ADMIN')
+  @ApiOkResponse({ standardSchema: streamingServiceResponse })
+  @ApiConflictResponse({ description: 'Streaming Service name already exists' })
   @Patch(':id')
   update(
     @Param('id', { schema: idParamSchema }) id: number,
@@ -51,6 +66,7 @@ export class StreamingServicesController {
 
   @Role('ADMIN')
   @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiNoContentResponse()
   @Delete(':id')
   delete(@Param('id', { schema: idParamSchema }) id: number) {
     return this.services.delete(id);

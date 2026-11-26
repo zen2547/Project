@@ -13,13 +13,17 @@ import { idParamSchema } from '../common/id-param.schema.js';
 import type { PageQuery } from '../common/pagination.js';
 import { LibraryService } from './library.service.js';
 import { pageQuerySchema } from './watchlist.controller.js';
+import { ApiNoContentResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
+import { watchedResponse } from './library.responses.js';
 
 // "Mark as watched". Same rules as the Watchlist; the two lists are
 // independent of each other.
+@ApiTags('Library')
 @Controller('me/watched')
 export class WatchedController {
   constructor(private readonly library: LibraryService) {}
 
+  @ApiOkResponse({ standardSchema: watchedResponse })
   @Get()
   list(
     @CurrentUser('id') userId: number,
@@ -29,6 +33,7 @@ export class WatchedController {
   }
 
   @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiNoContentResponse()
   @Put(':movieId')
   mark(
     @CurrentUser('id') userId: number,
@@ -38,6 +43,7 @@ export class WatchedController {
   }
 
   @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiNoContentResponse()
   @Delete(':movieId')
   unmark(
     @CurrentUser('id') userId: number,
