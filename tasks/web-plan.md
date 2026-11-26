@@ -65,13 +65,13 @@ Parallel work: the Figma tasks (T5–T7, Palm) and the API tasks (T8–T12, Clau
 - [x] T9: Refresh tokens: reuse detection, grace window, Sign out
 - [x] T10: `tmdbId` on Movie and Person + seed ids
 - [x] T11: `pnpm import:tmdb`
-- [ ] T12: Swagger `/docs` + exported `openapi.json`
+- [x] T12: Swagger `/docs` + exported `openapi.json`
 
 ### Checkpoint B: API green, openapi.json lists every route
 
 ### Phase C: Web foundation
 - [x] T13: Scaffold `web/` + workspace + theme from the tokens
-- [ ] T14: Typed API client (server-only)
+- [x] T14: Typed API client (server-only)
 - [x] T15: App shell: header, footer (TMDB credit), 404/error, theme toggle
 
 ### Checkpoint C: empty shell runs on both themes

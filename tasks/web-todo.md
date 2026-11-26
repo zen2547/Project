@@ -126,18 +126,18 @@ Ownership changed on 2026-11-26: Claude builds T5–T7 with the design skills an
 **Verification:** `pnpm test && pnpm test:e2e -- import-tmdb`; Palm runs `pnpm import:tmdb --limit 5` against `imdb_dev`
 **Dependencies:** T10 · **Files:** `prisma/import/tmdb-client.ts`, `prisma/import/import-tmdb.ts`, `prisma/import/*.spec.ts`, `test/import-tmdb.e2e-spec.ts`, `package.json`, `.env.example` · **Scope:** M
 
-### T12: Swagger `/docs` + `openapi.json`
+### T12: Swagger `/docs` + `openapi.json` ✅
 **Description:** Run Phase 2 of the roadmap (`SPEC-swagger.md`), including the refresh routes. First check whether `@nestjs/swagger` can read the Zod schemas.
 **Acceptance criteria:**
-- [ ] `/docs` lists every route with its access level and the Bearer "Authorize" button works
-- [ ] `pnpm openapi:export` writes `openapi.json`; an e2e test checks that `/docs-json` contains every route
+- [x] `/docs` lists every route with its access level and the Bearer "Authorize" button works
+- [x] `pnpm openapi:export` writes `openapi.json`; an e2e test checks that `/docs-json` contains every route
 **Verification:** full API checks + open `/docs`
 **Dependencies:** T9, T11 · **Files:** `SPEC-swagger.md`, `src/main.ts`, `src/app.setup.ts`, controllers' decorators, `test/docs.e2e-spec.ts` · **Scope:** L (if it grows, split it per module)
 
 ### Checkpoint B
-- [ ] All API checks green
-- [ ] `openapi.json` committed and complete
-- [ ] Review with Palm
+- [x] All API checks green
+- [x] `openapi.json` committed and complete
+- [x] Review with Palm
 
 ---
 
@@ -154,12 +154,12 @@ From here on, file paths in web tasks are relative to `web/`.
 **Verification:** Palm runs the web commands and the API commands
 **Dependencies:** Checkpoint A (tokens), dependency approval · **Files:** `web/` scaffold, `pnpm-workspace.yaml`, `vitest.config.ts`, `tsconfig.json`, `CLAUDE.md`, `README.md` (scaffold: exempt from the 5-file rule) · **Scope:** M
 
-### T14: Typed API client
+### T14: Typed API client ✅
 **Description:** `openapi-typescript` turns `openapi.json` into types. A `server-only` client module adds the base URL, the Bearer token from the cookie, `revalidate` options, and maps the `{ message }` error shape to a typed error.
 **Acceptance criteria:**
-- [ ] Importing the client from a Client Component fails the build
-- [ ] A changed API response shape breaks `pnpm build`
-- [ ] 401 / 404 / 400 surface as distinct typed errors (unit tests)
+- [x] Importing the client from a Client Component fails the build
+- [x] A changed API response shape breaks `pnpm build`
+- [x] 401 / 404 / 400 surface as distinct typed errors (unit tests)
 **Verification:** `pnpm test && pnpm build`
 **Dependencies:** T12, T13 · **Files:** `src/lib/api/schema.d.ts`, `src/lib/api/client.ts`, `src/lib/api/errors.ts`, tests · **Scope:** S
 

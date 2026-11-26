@@ -37,6 +37,8 @@ pnpm test:e2e [-- <file-name>]  # e2e against imdb_test
 pnpm prisma migrate dev         # apply pending migrations to imdb_dev (Palm runs this)
 pnpm prisma db seed             # Admin + 12 Movies + 3 Members + 20 Reviews (replaces the catalogue)
 pnpm import:tmdb [--limit N]    # TMDB Top Rated into imdb_dev (needs TMDB_ACCESS_TOKEN; run after the seed)
+pnpm openapi:export             # writes openapi.json (no DB needed); commit it after any route change
+pnpm --filter web api:types     # regenerate web/src/lib/api/schema.d.ts from openapi.json
 pnpm prisma generate            # regenerate src/prisma/generated after a schema change
 
 # web app (web/, Next.js 16 + Cache Components). Needs the API running for real data.
