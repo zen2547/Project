@@ -12,6 +12,9 @@ import type { Certification } from '../../src/prisma/generated/prisma/enums.js';
 export type SeedCast = { name: string; character: string };
 
 export type SeedMovie = {
+  // TMDB's id, so `pnpm import:tmdb` updates these Movies instead of adding
+  // copies (SPEC-tmdb-import.md). Checked against GET /3/movie/{id}.
+  tmdbId: number;
   title: string;
   releaseYear: number;
   certification: Certification;
@@ -36,6 +39,7 @@ export type SeedServiceName = keyof typeof SEED_SERVICES;
 
 export const SEED_MOVIES: SeedMovie[] = [
   {
+    tmdbId: 278,
     title: 'The Shawshank Redemption',
     releaseYear: 1994,
     certification: 'R',
@@ -55,6 +59,7 @@ export const SEED_MOVIES: SeedMovie[] = [
     streamingOn: ['Netflix', 'Max'],
   },
   {
+    tmdbId: 238,
     title: 'The Godfather',
     releaseYear: 1972,
     certification: 'R',
@@ -75,6 +80,7 @@ export const SEED_MOVIES: SeedMovie[] = [
     streamingOn: ['Prime Video'],
   },
   {
+    tmdbId: 155,
     title: 'The Dark Knight',
     releaseYear: 2008,
     certification: 'PG_13',
@@ -95,6 +101,7 @@ export const SEED_MOVIES: SeedMovie[] = [
     streamingOn: ['Max'],
   },
   {
+    tmdbId: 27205,
     title: 'Inception',
     releaseYear: 2010,
     certification: 'PG_13',
@@ -114,6 +121,7 @@ export const SEED_MOVIES: SeedMovie[] = [
     streamingOn: ['Netflix', 'Prime Video'],
   },
   {
+    tmdbId: 157336,
     title: 'Interstellar',
     releaseYear: 2014,
     certification: 'PG_13',
@@ -138,6 +146,7 @@ export const SEED_MOVIES: SeedMovie[] = [
     streamingOn: ['Prime Video', 'Apple TV'],
   },
   {
+    tmdbId: 496243,
     title: 'Parasite',
     releaseYear: 2019,
     certification: 'R',
@@ -158,6 +167,7 @@ export const SEED_MOVIES: SeedMovie[] = [
     streamingOn: ['Max'],
   },
   {
+    tmdbId: 129,
     title: 'Spirited Away',
     releaseYear: 2001,
     certification: 'PG',
@@ -176,6 +186,7 @@ export const SEED_MOVIES: SeedMovie[] = [
     streamingOn: ['Netflix', 'Max'],
   },
   {
+    tmdbId: 680,
     title: 'Pulp Fiction',
     releaseYear: 1994,
     certification: 'R',
@@ -195,6 +206,7 @@ export const SEED_MOVIES: SeedMovie[] = [
     streamingOn: ['Prime Video'],
   },
   {
+    tmdbId: 550,
     title: 'Fight Club',
     releaseYear: 1999,
     certification: 'R',
@@ -214,6 +226,7 @@ export const SEED_MOVIES: SeedMovie[] = [
     streamingOn: ['Disney+'],
   },
   {
+    tmdbId: 13,
     title: 'Forrest Gump',
     releaseYear: 1994,
     certification: 'PG_13',
@@ -233,6 +246,7 @@ export const SEED_MOVIES: SeedMovie[] = [
     streamingOn: ['Netflix', 'Prime Video'],
   },
   {
+    tmdbId: 603,
     title: 'The Matrix',
     releaseYear: 1999,
     certification: 'R',
@@ -252,6 +266,7 @@ export const SEED_MOVIES: SeedMovie[] = [
     streamingOn: ['Max', 'Apple TV'],
   },
   {
+    tmdbId: 372058,
     title: 'Your Name',
     releaseYear: 2016,
     certification: 'PG',

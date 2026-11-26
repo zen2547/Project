@@ -10,6 +10,7 @@ const inception: MoviePageRow = {
   runtimeMinutes: 148,
   synopsis: null,
   posterUrl: null,
+  tmdbId: 27205,
   ratingAvg: null,
   reviewCount: 0,
   createdAt: new Date('2026-11-26T00:00:00Z'),

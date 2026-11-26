@@ -72,6 +72,7 @@ export async function seedCatalogue(
       for (const movie of SEED_MOVIES) {
         await tx.movie.create({
           data: {
+            tmdbId: movie.tmdbId,
             title: movie.title,
             releaseYear: movie.releaseYear,
             certification: movie.certification,

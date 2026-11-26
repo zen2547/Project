@@ -10,6 +10,7 @@ const base: MoviePageRow = {
   runtimeMinutes: 132,
   synopsis: null,
   posterUrl: null,
+  tmdbId: 496243,
   ratingAvg: null,
   reviewCount: 0,
   createdAt: new Date('2026-11-26T00:00:00Z'),
@@ -23,6 +24,10 @@ const base: MoviePageRow = {
 };
 
 describe('toMoviePage', () => {
+  it('never exposes tmdbId (SPEC-tmdb-import.md)', () => {
+    expect(toMoviePage(base)).not.toHaveProperty('tmdbId');
+  });
+
   it('communityRating is null when there are no Reviews', () => {
     expect(toMoviePage(base).communityRating).toBeNull();
   });

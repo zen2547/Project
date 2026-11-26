@@ -11,6 +11,7 @@ const nolan: PersonWithFilmography = {
   bio: null,
   photoUrl: null,
   birthDate: new Date('1970-07-30T00:00:00Z'),
+  tmdbId: 525,
   credits: [
     {
       id: 10,

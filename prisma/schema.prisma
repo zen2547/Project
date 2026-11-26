@@ -74,6 +74,9 @@ model Movie {
   reviewCount    Int             @default(0)
   createdAt      DateTime        @default(now())
   updatedAt      DateTime        @updatedAt
+  // TMDB's id (SPEC-tmdb-import.md). null for Movies an Admin added by hand.
+  // Unique, so the database guarantees one Movie per TMDB id. Never in API responses.
+  tmdbId         Int?            @unique
   genres         Genre[]
   keywords       Keyword[]
   credits        Credit[]
@@ -123,6 +126,9 @@ model Person {
   bio       String?
   photoUrl  String? // https only (checked by the API)
   birthDate DateTime? @db.Date
+  // TMDB's id; null for People added by hand or by the seed (the Import
+  // claims seed People by name). Never in API responses.
+  tmdbId    Int?      @unique
   credits   Credit[]
 
   @@index([name])
