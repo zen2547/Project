@@ -1,0 +1,839 @@
+<title>ReelRate Wireframes</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: a tool bar on top, a canvas below holding one device frame (390 or 1440 wide, scaled to fit).
+   Inside the frame everything is grey-box; amber marks only what the real design will make amber (rating, primary action, focus).
+   Dashed "spec" notes point at the rule in docs/web that the screen follows. */
+:root {
+  --canvas: #E9ECF0;
+  --chrome: #FFFFFF;
+  --frame: #FFFFFF;
+  --box: #D5DAE1;
+  --box-2: #E6E9EE;
+  --line: #B4BBC6;
+  --ink: #1C2028;
+  --ink-2: #576070;
+  --accent: #F2B544;
+  --accent-ink: #8A5A00;
+  --on-accent: #1A1306;
+  --note-bg: #FFF3D6;
+  --note-ink: #5A3A00;
+  --danger: #B42318;
+  --ok: #166534;
+  --scrim: rgb(20 22 28 / 0.45);
+  --display: "Archivo", "Arial Narrow", system-ui, sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --canvas: #0C0D11; --chrome: #15171D; --frame: #1A1D24; --box: #2D323C; --box-2: #23272F;
+    --line: #4A515E; --ink: #ECEDF0; --ink-2: #A5ACB8; --accent: #F2B544; --accent-ink: #F2B544;
+    --on-accent: #1A1306; --note-bg: #2C2412; --note-ink: #F3D48C; --danger: #F87171; --ok: #4ADE80;
+    --scrim: rgb(0 0 0 / 0.6); color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --canvas: #0C0D11; --chrome: #15171D; --frame: #1A1D24; --box: #2D323C; --box-2: #23272F;
+  --line: #4A515E; --ink: #ECEDF0; --ink-2: #A5ACB8; --accent: #F2B544; --accent-ink: #F2B544;
+  --on-accent: #1A1306; --note-bg: #2C2412; --note-ink: #F3D48C; --danger: #F87171; --ok: #4ADE80;
+  --scrim: rgb(0 0 0 / 0.6); color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { background: var(--canvas); color: var(--ink); font-family: var(--body); font-size: 14px; line-height: 1.45; }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* ---------- tool chrome ---------- */
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--chrome); }
+.tool { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--chrome); border-bottom: 1px solid var(--line);
+  padding-block: 10px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.tool-row { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
+.tool h1 { font-family: var(--display); font-size: 17px; font-weight: 700; margin: 0; letter-spacing: 0.01em; }
+.tool h1 small { font-family: var(--body); font-weight: 500; font-size: 12px; color: var(--ink-2); margin-left: 6px; }
+.ctl { display: flex; align-items: center; gap: 6px; }
+.ctl > span { font-size: 12px; color: var(--ink-2); }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg button { border: 0; background: transparent; padding: 5px 10px; font-size: 13px; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--chrome); }
+.tool select { border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; background: var(--chrome); font-size: 13px; }
+.tool .ghost { border: 1px solid var(--line); background: transparent; border-radius: 8px; padding: 5px 10px; font-size: 13px; cursor: pointer; }
+.spacer { flex: 1; }
+
+.canvas { padding-block: 16px 48px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.hint { max-width: 1440px; margin: 0 auto 12px; display: flex; gap: 12px; align-items: flex-start; background: var(--note-bg); color: var(--note-ink);
+  border: 1px dashed var(--accent-ink); border-radius: 10px; padding: 10px 12px; font-size: 13px; }
+.hint b { font-weight: 600; }
+.hint button { margin-left: auto; border: 0; background: transparent; color: inherit; cursor: pointer; text-decoration: underline; font-size: 12px; white-space: nowrap; }
+.stage { margin: 0 auto; position: relative; }
+.frame { position: absolute; top: 0; left: 0; transform-origin: top left; background: var(--frame); border: 1px solid var(--line);
+  border-radius: 14px; overflow: hidden; container-type: inline-size; box-shadow: 0 1px 0 var(--line); }
+.frame-label { font-size: 12px; color: var(--ink-2); margin: 0 auto 6px; max-width: 1440px; display: flex; gap: 8px; }
+.frame-label code { font-family: ui-monospace, "Cascadia Mono", monospace; font-size: 12px; color: var(--ink); }
+
+/* ---------- inside the frame: the wireframe ---------- */
+.w { --gut: 16px; }
+@container (min-width: 768px) { .w { --gut: 32px; } }
+.w .wrap { max-width: 1280px; margin: 0 auto; padding-inline: var(--gut); }
+.w h2, .w h3, .w h4 { font-family: var(--display); margin: 0; text-wrap: balance; }
+.w a { color: inherit; }
+.w .muted { color: var(--ink-2); }
+.w .box { background: var(--box); border-radius: 6px; }
+.w .line { height: 10px; background: var(--box); border-radius: 4px; }
+.w .note { display: block; margin: 8px 0; padding: 6px 8px; border: 1px dashed var(--accent-ink); background: var(--note-bg); color: var(--note-ink);
+  border-radius: 6px; font-size: 12px; line-height: 1.4; }
+.w .note b { font-weight: 600; }
+body.no-notes .w .note { display: none; }
+.w .section { padding-block: 20px; border-top: 1px solid var(--box-2); }
+.w .section:first-child { border-top: 0; }
+.w .row-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 12px; }
+.w .row-head h3 { font-size: 18px; }
+.w .row-head a { margin-left: auto; font-size: 13px; color: var(--accent-ink); }
+
+/* header */
+.w .hdr { border-bottom: 1px solid var(--box-2); }
+.w .hdr .wrap { display: flex; align-items: center; gap: 12px; height: 56px; }
+.w .logo { font-family: var(--display); font-weight: 700; font-size: 20px; text-decoration: none; letter-spacing: 0.01em; }
+.w .logo i { font-style: normal; color: var(--accent-ink); }
+.w .hdr .nav-link { text-decoration: none; font-size: 14px; display: none; }
+.w .hdr .search { flex: 1; display: none; }
+.w .hdr .icon-btn { margin-left: auto; }
+.w .hdr .icon-btn + .icon-btn { margin-left: 0; }
+@container (min-width: 768px) {
+  .w .hdr .nav-link, .w .hdr .search { display: block; }
+  .w .hdr .icon-btn { display: none; }
+  .w .hdr .acct { margin-left: auto; }
+}
+.w .hdr .acct { display: none; }
+@container (min-width: 768px) { .w .hdr .acct { display: block; } .w .hdr .btn.acct { display: inline-flex; } }
+.w input[type="search"], .w input[type="text"], .w input[type="email"], .w input[type="password"], .w select, .w textarea {
+  width: 100%; border: 1px solid var(--line); background: var(--box-2); border-radius: 6px; padding: 9px 10px; font-size: 16px; }
+.w textarea { min-height: 96px; resize: vertical; }
+.w .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 0 14px; border-radius: 10px;
+  border: 1px solid var(--line); background: var(--box-2); cursor: pointer; font-weight: 500; text-decoration: none; font-size: 14px; }
+.w .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+.w .btn.danger { color: var(--danger); border-color: var(--danger); background: transparent; }
+.w .btn.ghost { background: transparent; border-color: transparent; }
+.w .btn[disabled] { opacity: 0.55; cursor: not-allowed; }
+.w .btn[aria-pressed="true"] { background: var(--ink); color: var(--frame); border-color: var(--ink); }
+.w .icon-btn { width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--line); background: transparent; cursor: pointer; display: grid; place-items: center; }
+.w .acct summary { list-style: none; cursor: pointer; border: 1px solid var(--line); border-radius: 10px; padding: 7px 12px; }
+.w .acct summary::-webkit-details-marker { display: none; }
+.w .acct[open] .menu { display: grid; }
+.w .menu { display: none; position: absolute; right: var(--gut); margin-top: 6px; background: var(--frame); border: 1px solid var(--line); border-radius: 10px; padding: 6px; min-width: 200px; z-index: 2; }
+.w .menu button, .w .menu a { text-align: left; border: 0; background: transparent; padding: 8px 10px; border-radius: 6px; cursor: pointer; text-decoration: none; }
+.w .menu button:hover, .w .menu a:hover { background: var(--box-2); }
+
+/* cards and grids */
+.w .grid { display: grid; gap: 16px 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@container (min-width: 640px) { .w .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@container (min-width: 1024px) { .w .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@container (min-width: 1280px) { .w .grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+.w .card { display: grid; gap: 6px; text-decoration: none; cursor: pointer; border: 0; background: transparent; padding: 0; text-align: left; min-width: 0; }
+.w .poster { aspect-ratio: 2 / 3; max-width: 100%; border-radius: 6px; background: var(--box); display: grid; place-items: end start; padding: 8px; position: relative; overflow: hidden; }
+.w .poster.ph::before, .w .poster.ph::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top right, transparent calc(50% - 0.5px), var(--line) 50%, transparent calc(50% + 0.5px)); }
+.w .poster.ph::after { transform: scaleX(-1); }
+.w .poster span { position: relative; font-size: 11px; color: var(--ink-2); }
+.w .card-title { font-weight: 600; font-size: 14px; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.w .card-meta { font-size: 12px; color: var(--ink-2); display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.w .badge { display: inline-flex; align-items: center; gap: 4px; font-variant-numeric: tabular-nums; font-weight: 600; font-size: 12px; }
+.w .badge .star { width: 12px; height: 12px; background: var(--accent); clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
+.w .badge.none { font-weight: 500; color: var(--ink-2); }
+.w .row-scroll { display: grid; grid-auto-flow: column; grid-auto-columns: 42%; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; }
+.w .row-scroll > * { scroll-snap-align: start; }
+@container (min-width: 768px) { .w .row-scroll { grid-auto-columns: calc((100% - 5 * 12px) / 6); } }
+.w .skel { background: var(--box-2); border-radius: 6px; position: relative; overflow: hidden; }
+.w .skel::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, var(--box), transparent); animation: shimmer 1.4s infinite; }
+@keyframes shimmer { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+.w .chip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 6px; padding: 4px 9px; font-size: 13px; background: var(--box-2); text-decoration: none; cursor: pointer; }
+.w .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.w .empty { display: grid; justify-items: center; text-align: center; gap: 10px; padding: 40px 16px; border: 1px dashed var(--line); border-radius: 10px; }
+.w .empty .ico { width: 44px; height: 44px; border-radius: 50%; background: var(--box); }
+.w .error-box { border: 1px solid var(--danger); border-radius: 10px; padding: 14px; display: grid; gap: 8px; }
+.w .error-box p { margin: 0; }
+.w .pager { display: flex; gap: 6px; justify-content: center; align-items: center; margin-top: 24px; flex-wrap: wrap; }
+.w .pager .pg { min-width: 40px; height: 40px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 10px; font-size: 14px; background: transparent; cursor: pointer; }
+.w .pager .pg[aria-current="page"] { background: var(--ink); color: var(--frame); border-color: var(--ink); }
+.w .pager .full { display: none; }
+@container (min-width: 768px) { .w .pager .full { display: grid; } .w .pager .compact { display: none; } }
+
+/* browse */
+.w .filters { display: none; gap: 10px; align-items: end; grid-template-columns: 2fr 1fr 110px 1fr auto; }
+.w .filters label { display: grid; gap: 4px; font-size: 12px; color: var(--ink-2); }
+.w .filters-m { display: flex; gap: 8px; }
+@container (min-width: 768px) { .w .filters { display: grid; } .w .filters-m { display: none; } }
+
+/* movie page */
+.w .hero { display: grid; gap: 16px; grid-template-columns: 110px minmax(0, 1fr); padding-block: 20px; }
+@container (min-width: 768px) { .w .hero { grid-template-columns: 220px minmax(0, 1fr); gap: 32px; padding-block: 32px; } }
+.w .hero h2 { font-size: 26px; line-height: 1.1; }
+@container (min-width: 768px) { .w .hero h2 { font-size: 52px; } }
+.w .hero .meta { color: var(--ink-2); margin: 6px 0 10px; }
+.w .rating-lg { display: flex; align-items: center; gap: 10px; margin: 12px 0; }
+.w .rating-lg .num { font-family: var(--display); font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.w .rating-lg .star { width: 22px; height: 22px; background: var(--accent); clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
+.w .lib { display: flex; flex-wrap: wrap; gap: 8px; }
+.w .credits-lines { display: grid; gap: 8px; margin-top: 14px; }
+.w .credits-lines div { display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 8px; }
+.w .credits-lines dt { color: var(--ink-2); }
+.w .credits-lines dd { margin: 0; }
+.w .lnk { color: var(--accent-ink); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; background: none; border: 0; padding: 0; }
+.w .two-col { display: grid; gap: 0 32px; }
+@container (min-width: 1024px) { .w .two-col { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); } }
+.w .trailer { aspect-ratio: 16 / 9; max-width: 100%; border-radius: 10px; background: var(--box); display: grid; place-items: center; border: 0; width: 100%; cursor: pointer; }
+.w .trailer .play { width: 56px; height: 56px; border-radius: 50%; background: var(--frame); display: grid; place-items: center; }
+.w .trailer .play::before { content: ""; border-left: 16px solid var(--ink); border-top: 10px solid transparent; border-bottom: 10px solid transparent; margin-left: 4px; }
+.w .photos { display: grid; grid-auto-flow: column; grid-auto-columns: 70%; gap: 10px; overflow-x: auto; }
+@container (min-width: 768px) { .w .photos { grid-auto-columns: calc((100% - 30px) / 4); } }
+.w .photos .box { aspect-ratio: 16 / 9; }
+.w .cast { display: grid; gap: 10px; }
+@container (min-width: 640px) { .w .cast { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.w .credit { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 10px; align-items: center; }
+.w .avatar { width: 44px; height: 44px; border-radius: 50%; background: var(--box); display: grid; place-items: center; font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.w .credit .who { font-weight: 600; }
+.w .watch { display: flex; gap: 8px; flex-wrap: wrap; }
+.w .your-review { border: 1px solid var(--line); border-radius: 10px; padding: 14px; display: grid; gap: 12px; }
+.w .score { display: flex; flex-wrap: wrap; gap: 4px; border: 0; padding: 0; margin: 0; }
+.w .score legend { font-size: 13px; color: var(--ink-2); margin-bottom: 6px; padding: 0; }
+.w .score label { position: relative; }
+.w .score input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.w .score span { display: grid; place-items: center; min-width: 32px; height: 40px; border: 1px solid var(--line); border-radius: 999px; font-variant-numeric: tabular-nums; font-weight: 600; }
+@container (min-width: 380px) { .w .score span { min-width: 30px; } }
+.w .score input:checked + span { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.w .score input:focus-visible + span { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
+.w .score input:disabled + span { opacity: 0.5; }
+.w .counter { font-size: 12px; color: var(--ink-2); text-align: right; font-variant-numeric: tabular-nums; }
+.w .counter.warn { color: var(--danger); }
+.w .review { padding-block: 14px; border-top: 1px solid var(--box-2); display: grid; gap: 6px; }
+.w .review-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.w .pill { display: inline-grid; place-items: center; min-width: 32px; height: 24px; padding: 0 8px; border-radius: 999px; background: var(--box); font-weight: 600; font-size: 13px; font-variant-numeric: tabular-nums; }
+.w .pill.mine { background: var(--accent); color: var(--on-accent); }
+.w .review p { margin: 0; max-width: 65ch; }
+.w .field { display: grid; gap: 4px; }
+.w .field label { font-weight: 500; font-size: 13px; }
+.w .field .err { color: var(--danger); font-size: 13px; }
+.w .field.has-err input { border-color: var(--danger); }
+
+/* auth */
+.w .auth { max-width: 400px; margin: 0 auto; padding-block: 40px; display: grid; gap: 16px; }
+.w .auth h2 { font-size: 28px; }
+.w .form-err { border: 1px solid var(--danger); color: var(--danger); border-radius: 8px; padding: 10px; font-size: 14px; }
+
+/* person */
+.w .person-hd { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 16px; align-items: center; padding-block: 24px; }
+.w .person-hd .avatar { width: 96px; height: 96px; font-size: 26px; }
+@container (min-width: 768px) { .w .person-hd { grid-template-columns: 160px minmax(0, 1fr); } .w .person-hd .avatar { width: 160px; height: 160px; } }
+.w .person-hd h2 { font-size: 28px; }
+@container (min-width: 768px) { .w .person-hd h2 { font-size: 44px; } }
+.w .film { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding-block: 8px; border-top: 1px solid var(--box-2); cursor: pointer; background: none; border-left: 0; border-right: 0; border-bottom: 0; width: 100%; text-align: left; }
+.w .film .poster { padding: 0; }
+
+/* lists */
+.w .list-row { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 12px; padding-block: 14px; border-top: 1px solid var(--box-2); }
+.w .list-row .poster { padding: 0; }
+
+/* footer */
+.w .ftr { border-top: 1px solid var(--box-2); margin-top: 32px; }
+.w .ftr .wrap { padding-block: 20px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; font-size: 12px; color: var(--ink-2); }
+.w .tmdb { width: 64px; height: 20px; border-radius: 4px; background: var(--box); display: grid; place-items: center; font-size: 10px; font-weight: 600; color: var(--ink-2); }
+
+/* ---------- overlays (outside the frame, styled as product UI) ---------- */
+.overlay { position: fixed; inset: 0; background: var(--scrim); z-index: 20; display: grid; place-items: center; padding: max(16px, env(safe-area-inset-left, 0px)); }
+.overlay[hidden] { display: none; }
+.dialog { background: var(--frame); color: var(--ink); border-radius: 16px; padding: 20px; width: min(420px, 100%); display: grid; gap: 14px; border: 1px solid var(--line); }
+.dialog h3 { font-family: var(--display); margin: 0; font-size: 20px; }
+.dialog p { margin: 0; color: var(--ink-2); }
+.dialog .acts { display: flex; gap: 8px; justify-content: flex-end; }
+.dialog .acts button { min-height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--box-2); cursor: pointer; }
+.dialog .acts .del { background: transparent; color: var(--danger); border-color: var(--danger); font-weight: 600; }
+.sheet-wrap { place-items: end center; padding: 0; }
+.sheet { background: var(--frame); color: var(--ink); width: min(480px, 100%); border-radius: 16px 16px 0 0; padding: 20px max(16px, env(safe-area-inset-left, 0px)) calc(20px + env(safe-area-inset-bottom, 0px)); display: grid; gap: 12px; border: 1px solid var(--line); }
+.sheet h3 { font-family: var(--display); margin: 0; }
+.sheet label { display: grid; gap: 4px; font-size: 13px; color: var(--ink-2); }
+.sheet select, .sheet input { width: 100%; border: 1px solid var(--line); background: var(--box-2); border-radius: 6px; padding: 9px 10px; font-size: 16px; }
+.sheet .row { display: flex; gap: 8px; }
+.sheet button { min-height: 44px; border-radius: 10px; border: 1px solid var(--line); background: var(--box-2); cursor: pointer; flex: 1; text-align: left; padding: 0 12px; }
+.sheet .primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; text-align: center; }
+.toasts { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 30; display: grid; gap: 8px; width: min(420px, calc(100% - 32px)); }
+.toast { background: var(--ink); color: var(--chrome); border-radius: 10px; padding: 12px 14px; display: flex; gap: 10px; align-items: center; font-size: 14px; }
+.toast.err { background: var(--danger); color: #fff; }
+.toast button { margin-left: auto; background: transparent; border: 0; color: inherit; text-decoration: underline; cursor: pointer; }
+</style>
+
+<header class="tool">
+  <div class="tool-row">
+    <h1>ReelRate wireframes <small>T5 · low-fi, clickable</small></h1>
+    <div class="ctl"><span id="lbl-page">Page</span>
+      <select id="page-select" aria-labelledby="lbl-page"></select>
+    </div>
+    <div class="ctl"><span id="lbl-flow">Flow</span>
+      <select id="flow-select" aria-labelledby="lbl-flow">
+        <option value="">Free browsing</option>
+        <option value="A">A: a Guest finds a Movie</option>
+        <option value="B">B: Guest presses + Watchlist</option>
+        <option value="C">C: Member writes a Review</option>
+        <option value="D">D: the session expires</option>
+      </select>
+    </div>
+  </div>
+  <div class="tool-row" style="margin-top:8px">
+    <div class="ctl"><span>Width</span><div class="seg" role="group" aria-label="Width" id="seg-width">
+      <button type="button" data-width="390">390</button><button type="button" data-width="1440">1440</button></div></div>
+    <div class="ctl"><span>Viewer</span><div class="seg" role="group" aria-label="Viewer" id="seg-viewer">
+      <button type="button" data-viewer="guest">Guest</button><button type="button" data-viewer="member">Member</button></div></div>
+    <div class="ctl"><span>State</span><div class="seg" role="group" aria-label="Page state" id="seg-state">
+      <button type="button" data-state="filled">Filled</button><button type="button" data-state="loading">Loading</button><button type="button" data-state="empty">Empty</button><button type="button" data-state="error">Error</button></div></div>
+    <div class="spacer"></div>
+    <button type="button" class="ghost" id="btn-expire">Expire session</button>
+    <button type="button" class="ghost" id="btn-notes" aria-pressed="true">Spec notes on</button>
+  </div>
+</header>
+
+<main class="canvas">
+  <div class="hint" id="hint" hidden></div>
+  <div class="frame-label"><span>Route</span><code id="route-label">/</code><span id="viewer-label"></span></div>
+  <div class="stage" id="stage"><div class="frame w" id="frame"></div></div>
+</main>
+
+<div class="overlay" id="dialog" hidden>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-title">
+    <h3 id="dlg-title">Delete your Review?</h3>
+    <p>Your Score will be removed from the Community Rating.</p>
+    <div class="acts"><button type="button" id="dlg-cancel">Cancel</button><button type="button" class="del" id="dlg-delete">Delete</button></div>
+  </div>
+</div>
+<div class="overlay sheet-wrap" id="sheet" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" id="sheet-body"></div></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script>
+(() => {
+  const MOVIES = [
+    { id: 1, t: 'The Shawshank Redemption', y: 1994, c: 'R', r: 142, g: ['Drama'], avg: 9.1, n: 4, d: ['Frank Darabont'], w: ['Stephen King', 'Frank Darabont'], cast: [['Tim Robbins', 'Andy Dufresne'], ['Morgan Freeman', "Ellis Boyd 'Red' Redding"], ['Bob Gunton', 'Warden Norton']] },
+    { id: 2, t: 'The Godfather', y: 1972, c: 'R', r: 175, g: ['Crime', 'Drama'], avg: 8.8, n: 3, d: ['Francis Ford Coppola'], w: ['Mario Puzo', 'Francis Ford Coppola'], cast: [['Marlon Brando', 'Vito Corleone'], ['Al Pacino', 'Michael Corleone'], ['James Caan', 'Sonny Corleone']] },
+    { id: 3, t: 'The Dark Knight', y: 2008, c: 'PG-13', r: 152, g: ['Action', 'Crime', 'Drama'], avg: 8.5, n: 3, d: ['Christopher Nolan'], w: ['Jonathan Nolan', 'Christopher Nolan'], cast: [['Christian Bale', 'Bruce Wayne'], ['Heath Ledger', 'Joker'], ['Aaron Eckhart', 'Harvey Dent']] },
+    { id: 4, t: 'Inception', y: 2010, c: 'PG-13', r: 148, g: ['Action', 'Sci-Fi', 'Thriller'], avg: 8.7, n: 5, d: ['Christopher Nolan'], w: ['Christopher Nolan'],
+      cast: [['Leonardo DiCaprio', 'Cobb'], ['Joseph Gordon-Levitt', 'Arthur'], ['Elliot Page', 'Ariadne'], ['Tom Hardy', 'Eames'], ['Ken Watanabe', 'Saito'], ['Cillian Murphy', 'Robert Fischer'], ['Marion Cotillard', 'Mal'], ['Michael Caine', 'Miles'], ['Dileep Rao', 'Yusuf'], ['Tom Berenger', 'Peter Browning'], ['Pete Postlethwaite', 'Maurice Fischer'], ['Lukas Haas', 'Nash']],
+      k: ['dream', 'heist', 'subconscious', 'architecture'], syn: 'A thief who steals secrets from inside people’s dreams is offered a way home if he can do the reverse: plant an idea in a target’s mind without him noticing.' },
+    { id: 5, t: 'Interstellar', y: 2014, c: 'PG-13', r: 169, g: ['Adventure', 'Drama', 'Sci-Fi'], avg: 8.3, n: 2, d: ['Christopher Nolan'], w: ['Jonathan Nolan', 'Christopher Nolan'], cast: [['Matthew McConaughey', 'Cooper'], ['Anne Hathaway', 'Brand'], ['Jessica Chastain', 'Murph']] },
+    { id: 6, t: 'Parasite', y: 2019, c: 'R', r: 132, g: ['Drama', 'Thriller'], avg: 8.6, n: 2, d: ['Bong Joon Ho'], w: ['Bong Joon Ho', 'Han Jin-won'], cast: [['Song Kang-ho', 'Kim Ki-taek'], ['Lee Sun-kyun', 'Park Dong-ik'], ['Cho Yeo-jeong', 'Choi Yeon-gyo']] },
+    { id: 7, t: 'Spirited Away', y: 2001, c: 'PG', r: 125, g: ['Animation', 'Adventure', 'Fantasy', 'Family'], avg: 9.0, n: 1, d: ['Hayao Miyazaki'], w: ['Hayao Miyazaki'], cast: [['Rumi Hiiragi', 'Chihiro (voice)'], ['Miyu Irino', 'Haku (voice)'], ['Mari Natsuki', 'Yubaba (voice)']] },
+    { id: 8, t: 'Pulp Fiction', y: 1994, c: 'R', r: 154, g: ['Crime', 'Drama'], avg: null, n: 0, d: ['Quentin Tarantino'], w: ['Quentin Tarantino', 'Roger Avary'], cast: [['John Travolta', 'Vincent Vega'], ['Samuel L. Jackson', 'Jules Winnfield'], ['Uma Thurman', 'Mia Wallace']] },
+    { id: 9, t: 'Fight Club', y: 1999, c: 'R', r: 139, g: ['Drama'], avg: 7.9, n: 1, d: ['David Fincher'], w: ['Jim Uhls'], cast: [['Brad Pitt', 'Tyler Durden'], ['Edward Norton', 'The Narrator'], ['Helena Bonham Carter', 'Marla Singer']] },
+    { id: 10, t: 'Forrest Gump', y: 1994, c: 'PG-13', r: 142, g: ['Drama', 'Romance'], avg: null, n: 0, d: ['Robert Zemeckis'], w: ['Eric Roth'], cast: [['Tom Hanks', 'Forrest Gump'], ['Robin Wright', 'Jenny Curran'], ['Gary Sinise', 'Lt. Dan Taylor']] },
+    { id: 11, t: 'The Matrix', y: 1999, c: 'R', r: 136, g: ['Action', 'Sci-Fi'], avg: 8.4, n: 2, d: ['Lana Wachowski', 'Lilly Wachowski'], w: ['Lana Wachowski', 'Lilly Wachowski'], cast: [['Keanu Reeves', 'Neo'], ['Laurence Fishburne', 'Morpheus'], ['Carrie-Anne Moss', 'Trinity']] },
+    { id: 12, t: 'Your Name', y: 2016, c: 'PG', r: 106, g: ['Animation', 'Drama', 'Fantasy', 'Romance'], avg: 8.9, n: 1, d: ['Makoto Shinkai'], w: ['Makoto Shinkai'], cast: [['Ryunosuke Kamiki', 'Taki (voice)'], ['Mone Kamishiraishi', 'Mitsuha (voice)'], ['Masami Nagasawa', 'Okudera (voice)']] },
+  ];
+  const GENRES = ['Action', 'Adventure', 'Animation', 'Crime', 'Drama', 'Family', 'Fantasy', 'Romance', 'Sci-Fi', 'Thriller'];
+  const PUBLIC_REVIEWS = [
+    { who: 'Nok', score: 9, text: 'Rewatched it on a big screen and the hallway fight still holds up. The ending works better the second time.', date: '18 Nov 2026', edited: false },
+    { who: 'Ton', score: 8, text: 'Great idea, a bit too much explaining in the first hour.', date: '9 Nov 2026', edited: true },
+    { who: 'Mild', score: 10, text: '', date: '2 Nov 2026', edited: false },
+  ];
+
+  const PAGES = [
+    ['home', 'Home', '/'], ['browse', 'Browse', '/movies'], ['movie', 'Movie page', '/movies/4'], ['person', 'Person page', '/people/7'],
+    ['sign-in', 'Sign in', '/sign-in'], ['sign-up', 'Sign up', '/sign-up'], ['watchlist', 'My Watchlist', '/me/watchlist'],
+    ['watched', 'My Watched', '/me/watched'], ['my-reviews', 'My Reviews', '/me/reviews'], ['about', 'About', '/about'], ['not-found', '404', '/movies/999999'],
+  ];
+  const FLOWS = {
+    A: { page: 'home', viewer: 'guest', text: '<b>Flow A.</b> Search for "dark", or tap "See all" on a row, change the Genre or sort, then open a Movie and tap a name to reach the Person page. Set State to Empty on Browse for the "no matches" branch.' },
+    B: { page: 'movie', movie: 4, viewer: 'guest', text: '<b>Flow B.</b> As a Guest, tap "+ Watchlist". You land on Sign in with returnTo. Sign in (or switch to Sign up), and you come back to Inception with nothing added. Then tap "+ Watchlist" yourself. Set State to Error first to see the wrong-password branch.' },
+    C: { page: 'movie', movie: 6, viewer: 'member', text: '<b>Flow C.</b> On Parasite as a Member: pick a Score, write a Comment, Post Review. The Community Rating and count change, the Review tops the list and "✓ Watched" turns on. Then Edit, and Delete (with the confirm dialog). Set State to Error to see a failed save.' },
+    D: { page: 'watchlist', viewer: 'member', text: '<b>Flow D.</b> Press "Expire session" in the toolbar, then open My Watched from the menu, or start typing a Review on a Movie and post it. You are sent to Sign in with returnTo, and a half-written Review is restored after Sign in.' },
+  };
+
+  const S = {
+    page: 'home', width: 390, viewer: 'guest', state: 'filled', notes: true, expired: false,
+    movieId: 4, personName: 'Christopher Nolan', returnTo: null, redirectedFrom: null,
+    q: '', genre: '', sort: 'newest', castOpen: false, editing: false, draft: null, restored: false, signInErr: false,
+    watchlist: new Set([5, 7]), watched: new Set([4, 9]),
+    myReviews: new Map([[4, { score: 9, comment: 'The kick scene still gets me every time.', date: '20 Nov 2026' }], [9, { score: 7, comment: '', date: '14 Oct 2026' }]]),
+  };
+
+  const $ = (s, el = document) => el.querySelector(s);
+  const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const movie = (id) => MOVIES.find((m) => m.id === id);
+  const runtime = (r) => (r ? `${Math.floor(r / 60)}h ${String(r % 60).padStart(2, '0')}m` : '');
+  const initials = (n) => n.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]).join('');
+  const isMember = () => S.viewer === 'member';
+  const note = (spec, text) => `<span class="note"><b>${esc(spec)}</b> ${text}</span>`;
+
+  function route() {
+    const map = { movie: `/movies/${S.movieId}`, person: `/people/${slugId(S.personName)}`, browse: browseUrl() };
+    if (S.page === 'sign-in' || S.page === 'sign-up') return `/${S.page}${S.returnTo ? `?returnTo=${encodeURIComponent(S.returnTo)}` : ''}`;
+    return map[S.page] ?? PAGES.find((p) => p[0] === S.page)[2];
+  }
+  function slugId(name) { let h = 0; for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) % 997; return h + 1; }
+  function browseUrl() {
+    const p = new URLSearchParams();
+    if (S.q) p.set('q', S.q);
+    if (S.genre) p.set('genreId', String(GENRES.indexOf(S.genre) + 1));
+    if (S.sort !== 'newest') p.set('sort', S.sort);
+    const s = p.toString();
+    return `/movies${s ? `?${s}` : ''}`;
+  }
+
+  /* ---------- building blocks ---------- */
+  const badge = (m) => (m.avg == null ? `<span class="badge none">No ratings yet</span>` : `<span class="badge"><span class="star" aria-hidden="true"></span>${m.avg.toFixed(1)}<span class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)"> out of 10</span></span>`);
+  const poster = (m, label = true) => `<div class="poster ph" aria-hidden="true">${label ? `<span>${esc(m.g[0])}</span>` : ''}</div>`;
+  const card = (m) => `<button type="button" class="card" data-go="movie" data-movie="${m.id}">
+      ${poster(m)}<span class="card-title">${esc(m.t)}</span>
+      <span class="card-meta">${m.y} ${badge(m)}</span></button>`;
+  const skelCards = (n) => Array.from({ length: n }, () => `<div class="card"><div class="skel" style="aspect-ratio:2/3"></div><div class="skel" style="height:12px"></div><div class="skel" style="height:10px;width:60%"></div></div>`).join('');
+  const errorBox = (msg, action = 'Try again') => `<div class="error-box" role="alert"><p><b>${esc(msg)}</b></p><p class="muted">Check that the API is running, then try again.</p><div><button type="button" class="btn" data-act="retry">${esc(action)}</button></div></div>`;
+  const empty = (title, body, actionLabel, go) => `<div class="empty" role="status"><div class="ico" aria-hidden="true"></div><h3 style="font-size:18px">${esc(title)}</h3>${body ? `<p class="muted" style="margin:0;max-width:40ch">${body}</p>` : ''}${actionLabel ? `<button type="button" class="btn" data-go="${go}">${esc(actionLabel)}</button>` : ''}</div>`;
+
+  function header() {
+    const acct = isMember()
+      ? `<details class="acct"><summary>Palm ▾</summary><div class="menu" role="menu">
+           <button type="button" role="menuitem" data-go="watchlist">My Watchlist</button>
+           <button type="button" role="menuitem" data-go="watched">My Watched</button>
+           <button type="button" role="menuitem" data-go="my-reviews">My Reviews</button>
+           <button type="button" role="menuitem" data-act="sign-out">Sign out</button></div></details>`
+      : `<button type="button" class="btn acct" data-act="to-sign-in">Sign in</button>`;
+    return `<header class="hdr"><div class="wrap">
+      <a class="logo" href="#home" data-go="home">Reel<i>Rate</i></a>
+      <a class="nav-link" href="#browse" data-go="browse">Browse</a>
+      <form class="search" role="search" data-form="search"><input type="search" id="hdr-q" aria-label="Search Movies" placeholder="Search Movies by title" value="${esc(S.q)}"></form>
+      ${acct}
+      <button type="button" class="icon-btn" aria-label="Search" data-act="m-search">⌕</button>
+      <button type="button" class="icon-btn" aria-label="Menu" data-act="m-menu">☰</button>
+    </div></header>`;
+  }
+  const footer = () => `<footer class="ftr"><div class="wrap"><span class="tmdb">TMDB</span>
+      <span style="flex:1;min-width:200px">This product uses the TMDB API but is not endorsed or certified by TMDB.</span>
+      <a href="#about" data-go="about">About ReelRate</a></div></footer>`;
+
+  /* ---------- pages ---------- */
+  function pageHome() {
+    const rows = [
+      ['Top rated', [...MOVIES].filter((m) => m.avg != null).sort((a, b) => b.avg - a.avg), 'rating', ''],
+      ['Recently added', [...MOVIES].reverse(), 'newest', ''],
+      ...['Drama', 'Sci-Fi', 'Animation'].map((g) => [g, MOVIES.filter((m) => m.g.includes(g)).sort((a, b) => (b.avg ?? 0) - (a.avg ?? 0)), 'rating', g]),
+    ];
+    let body;
+    if (S.state === 'empty') body = `<div class="section">${empty('No Movies yet', 'Run <code>pnpm prisma db seed</code> or <code>pnpm import:tmdb</code> to fill the catalogue.', '', '')}</div>${note('SPEC-web-home', 'Whole catalogue empty: one EmptyState instead of five empty rows (local dev hint).')}`;
+    else body = rows.map(([title, list, sort, genre], i) => {
+      let inner;
+      if (S.state === 'loading') inner = `<div class="row-scroll">${skelCards(6)}</div>`;
+      else if (S.state === 'error' && i === 1) inner = `<div class="error-box" role="alert"><p><b>Couldn't load this row.</b></p><div><button type="button" class="btn" data-act="retry">Retry</button></div></div>${note('SPEC-web-home · Rule 1', 'Each row is its own Suspense boundary. One failed call breaks only its own row.')}`;
+      else inner = `<div class="row-scroll">${list.slice(0, 12).map(card).join('')}</div>`;
+      return `<section class="section" aria-labelledby="row-${i}"><div class="row-head"><h3 id="row-${i}">${esc(title)}</h3>
+        <a href="#browse" data-go="browse" data-sort="${sort}" data-genre="${esc(genre)}">See all</a></div>${inner}
+        ${i === 0 ? note('SPEC-web-home', 'Top rated keeps only Movies with a Community Rating. Rows scroll by swipe (390) or arrows and keyboard (1440).') : ''}</section>`;
+    }).join('');
+    return `<div class="wrap">
+      <section class="section" style="padding-block:28px 20px">
+        <h2 style="font-size:clamp(24px,5cqi,40px);max-width:22ch">See how Members rate every Movie, then add your own Score.</h2>
+        <form data-form="search" role="search" style="margin-top:14px;max-width:560px;display:flex;gap:8px">
+          <input type="search" id="home-q" aria-label="Search Movies" placeholder="Search Movies by title"><button class="btn primary" type="submit">Search</button></form>
+      </section>${body}</div>`;
+  }
+
+  function filteredMovies() {
+    let list = MOVIES.filter((m) => (!S.q || m.t.toLowerCase().includes(S.q.toLowerCase())) && (!S.genre || m.g.includes(S.genre)));
+    if (S.sort === 'rating') list = [...list].sort((a, b) => (b.avg ?? -1) - (a.avg ?? -1));
+    if (S.sort === 'year') list = [...list].sort((a, b) => b.y - a.y);
+    if (S.sort === 'newest') list = [...list].reverse();
+    return list;
+  }
+  function pageBrowse() {
+    const list = S.state === 'empty' ? [] : filteredMovies();
+    const genreOpts = ['<option value="">All Genres</option>', ...GENRES.map((g) => `<option ${g === S.genre ? 'selected' : ''}>${g}</option>`)].join('');
+    const sortOpts = [['newest', 'Newest added'], ['rating', 'Top rated'], ['year', 'Release year']].map(([v, l]) => `<option value="${v}" ${v === S.sort ? 'selected' : ''}>${l}</option>`).join('');
+    const chips = [S.q && ['q', `“${S.q}”`], S.genre && ['genre', S.genre]].filter(Boolean)
+      .map(([k, l]) => `<button type="button" class="chip" data-act="clear-${k}" aria-label="Remove filter ${esc(l)}">${esc(l)} ✕</button>`).join('');
+    let results;
+    if (S.state === 'loading') results = `<div class="grid">${skelCards(12)}</div>`;
+    else if (S.state === 'error') results = errorBox("Couldn't load Movies.");
+    else if (!list.length) results = empty('No Movies match these filters', 'Try another title or remove a filter.', 'Clear filters', 'browse-clear');
+    else results = `<div class="grid">${list.map(card).join('')}</div>
+        <nav class="pager" aria-label="Pagination">
+          <button type="button" class="pg" disabled aria-label="Previous page">‹</button>
+          <button type="button" class="pg full" aria-current="page">1</button><button type="button" class="pg full">2</button><button type="button" class="pg full">3</button><span class="full muted">…</span><button type="button" class="pg full">6</button>
+          <span class="compact muted" style="padding:0 8px">Page 1 of 6</span>
+          <button type="button" class="pg" aria-label="Next page">›</button></nav>
+        ${note('SPEC-web-browse', '24 Movies per page (fills rows of 2, 3, 4 and 6). This mock has 12. Pages after an Import: 128 Movies → 6 pages. Back returns to the previous page.')}`;
+    return `<div class="wrap"><section class="section">
+      <h2 style="font-size:28px;margin-bottom:12px">Browse Movies</h2>
+      <form class="filters" data-form="filters">
+        <label>Title<input type="search" id="f-q" value="${esc(S.q)}" placeholder="e.g. dark"></label>
+        <label>Genre<select id="f-genre">${genreOpts}</select></label>
+        <label>Year<input type="text" inputmode="numeric" id="f-year" placeholder="Any"></label>
+        <label>Sort<select id="f-sort">${sortOpts}</select></label>
+        <button class="btn" type="submit">Apply</button></form>
+      <div class="filters-m"><button type="button" class="btn" data-act="open-filters" style="flex:1">Filters${S.genre || S.q ? ' (on)' : ''}</button>
+        <select id="m-sort" aria-label="Sort" style="flex:1">${sortOpts}</select></div>
+      ${note('SPEC-web-browse · Rules 1–2', 'Every filter lives in the URL; changing one resets the page to 1. At 390 the filters open in a bottom sheet.')}
+      ${chips ? `<div class="chips" style="margin-top:12px">${chips}</div>` : ''}
+      <p class="muted" style="margin:14px 0">${S.state === 'filled' ? `${list.length} Movies` : '&nbsp;'}</p>
+      ${results}</section></div>`;
+  }
+
+  function pageMovie() {
+    const m = movie(S.movieId);
+    if (S.state === 'error') return pageNotFound(true);
+    if (S.state === 'loading') return `<div class="wrap"><div class="hero"><div class="skel" style="aspect-ratio:2/3"></div><div style="display:grid;gap:10px;align-content:start"><div class="skel" style="height:34px;width:80%"></div><div class="skel" style="height:14px;width:50%"></div><div class="skel" style="height:24px;width:40%"></div>
+      <div class="lib"><button class="btn" disabled>+ Watchlist</button><button class="btn" disabled>Mark Watched</button></div></div></div>
+      ${note('SPEC-web-library', 'While personal state loads, both buttons sit disabled at their final size: no layout shift.')}
+      <div class="section"><div class="skel" style="height:12px;margin-bottom:8px"></div><div class="skel" style="height:12px;width:85%"></div></div></div>`;
+    const sparse = S.state === 'empty';
+    const inWL = S.watchlist.has(m.id), isW = S.watched.has(m.id);
+    const lib = `<div class="lib">
+      <button type="button" class="btn" aria-pressed="${isMember() && inWL}" data-act="toggle-wl">${isMember() && inWL ? '✓ In Watchlist' : '+ Watchlist'}</button>
+      <button type="button" class="btn" aria-pressed="${isMember() && isW}" data-act="toggle-w">${isMember() && isW ? '✓ Watched' : 'Mark Watched'}</button></div>`;
+    const castList = m.cast.length > 10 && !S.castOpen ? m.cast.slice(0, 10) : m.cast;
+    const syn = m.syn ?? `Synopsis from the Import (TMDB "overview"). For ${m.t}, two or three sentences about the story, without spoilers.`;
+    const watch = sparse ? '' : `<section class="section"><h3 style="font-size:18px;margin-bottom:10px">Where to watch</h3><div class="watch"><a class="chip" href="#movie">Netflix ↗</a><a class="chip" href="#movie">Prime Video ↗</a></div>
+      ${note('SPEC-web-movie', 'Opens the service in a new tab. Hidden when a Movie has no Streaming Links.')}</section>`;
+    const media = sparse ? note('SPEC-web-movie · State "Missing data"', 'No Trailers, Photos, Streaming Links or Keywords: those sections are simply not rendered (no empty headings).') : `
+      <section class="section"><h3 style="font-size:18px;margin-bottom:10px">Trailer</h3>
+        <button type="button" class="trailer" data-act="play" aria-label="Play trailer: ${esc(m.t)} official trailer"><span class="play" aria-hidden="true"></span></button>
+        ${note('SPEC-web-movie · Rule 5', 'Shows a thumbnail only. The YouTube (nocookie) iframe loads after the click.')}</section>
+      <section class="section"><h3 style="font-size:18px;margin-bottom:10px">Photos</h3><div class="photos">${'<div class="box"></div>'.repeat(5)}</div></section>`;
+    return `<div class="wrap">
+      <div class="hero">${poster(m)}
+        <div style="min-width:0"><h2>${esc(m.t)}</h2>
+          <div class="meta">${[m.y, m.c, runtime(m.r)].filter(Boolean).join(' · ')}</div>
+          <div class="chips">${m.g.map((g) => `<a class="chip" href="#browse" data-go="browse" data-genre="${g}">${g}</a>`).join('')}</div>
+          <div class="rating-lg">${m.avg == null ? `<span class="muted">No ratings yet</span>` : `<span class="star" aria-hidden="true"></span><span class="num">${m.avg.toFixed(1)}</span><span class="muted">/ 10 · ${m.n} ${m.n === 1 ? 'Review' : 'Reviews'}</span>`}</div>
+          ${lib}</div></div>
+      ${note('SPEC-web-library', isMember() ? 'Toggles are optimistic. Set State to Error to see a failed toggle flip back with a toast.' : 'Guest tap → /sign-in?returnTo=/movies/' + m.id + '. After Sign in the action is NOT done for them.')}
+      <div class="two-col"><div style="min-width:0">
+        <section class="section"><p style="margin:0;max-width:65ch">${esc(syn)}</p>
+          <dl class="credits-lines">
+            <div><dt>${m.d.length > 1 ? 'Directors' : 'Director'}</dt><dd>${m.d.map((p) => `<button type="button" class="lnk" data-person="${esc(p)}">${esc(p)}</button>`).join(', ')}</dd></div>
+            <div><dt>${m.w.length > 1 ? 'Writers' : 'Writer'}</dt><dd>${m.w.map((p) => `<button type="button" class="lnk" data-person="${esc(p)}">${esc(p)}</button>`).join(', ')}</dd></div>
+            <div><dt>Stars</dt><dd>${m.cast.slice(0, 3).map(([p]) => `<button type="button" class="lnk" data-person="${esc(p)}">${esc(p)}</button>`).join(', ')}</dd></div>
+          </dl></section>
+        ${media}
+        <section class="section"><h3 style="font-size:18px;margin-bottom:12px">Cast</h3>
+          <div class="cast">${castList.map(([p, ch]) => `<button type="button" class="credit card" data-person="${esc(p)}"><span class="avatar" aria-hidden="true">${initials(p)}</span><span style="min-width:0"><span class="who">${esc(p)}</span><br><span class="muted">${esc(ch)}</span></span></button>`).join('')}</div>
+          ${m.cast.length > 10 ? `<button type="button" class="btn ghost" data-act="cast" style="margin-top:8px">${S.castOpen ? 'Show fewer' : `Show all ${m.cast.length}`}</button>` : ''}
+          ${note('SPEC-web-movie', 'Billing order. First 10, then "Show all". Each name opens the Person page.')}</section>
+        ${!sparse && m.k ? `<section class="section"><h3 style="font-size:18px;margin-bottom:10px">Keywords</h3><div class="chips">${m.k.map((k) => `<a class="chip" href="#browse" data-go="browse">${k}</a>`).join('')}</div></section>` : ''}
+        ${reviewsSection(m)}
+      </div><aside style="min-width:0">${watch}</aside></div></div>`;
+  }
+
+  function reviewsSection(m) {
+    const mine = S.myReviews.get(m.id);
+    let yours;
+    if (!isMember()) {
+      yours = `<div class="your-review"><h4 style="font-size:16px">Rate this Movie</h4>${scorePicker(null, true)}
+        <div><button type="button" class="btn primary" data-act="to-sign-in">Sign in to write a Review</button></div></div>`;
+    } else if (mine && !S.editing) {
+      yours = `<div class="your-review" id="your-review" tabindex="-1"><div class="review-head"><h4 style="font-size:16px">Your Review</h4><span class="pill mine">${mine.score}</span><span class="muted">${mine.date}</span></div>
+        ${mine.comment ? `<p style="margin:0">${esc(mine.comment)}</p>` : '<p class="muted" style="margin:0">No Comment.</p>'}
+        <div style="display:flex;gap:8px"><button type="button" class="btn" data-act="edit">Edit</button><button type="button" class="btn danger" data-act="ask-delete">Delete</button></div></div>`;
+    } else {
+      const d = S.draft ?? (mine ? { score: mine.score, comment: mine.comment } : { score: null, comment: '' });
+      const len = d.comment.length;
+      yours = `<form class="your-review" id="your-review" data-form="review" tabindex="-1"><h4 style="font-size:16px">${mine ? 'Edit your Review' : 'Your Review'}</h4>
+        ${S.restored ? `<span class="note"><b>Restored</b> Your Score and text came back after Sign in (sessionStorage, keyed by Movie id).</span>` : ''}
+        ${scorePicker(d.score, false)}
+        <div class="field"><label for="rv-comment">Comment (optional)</label><textarea id="rv-comment" maxlength="2100" placeholder="What did you think?">${esc(d.comment)}</textarea>
+          <div class="counter ${len > 1900 ? 'warn' : ''}" id="rv-count">${len.toLocaleString('en-GB')} / 2,000</div></div>
+        ${S.state === 'error' ? `<div class="form-err" role="alert">Couldn't save your Review. Your text is kept; try again.</div>` : ''}
+        <div style="display:flex;gap:8px"><button class="btn primary" type="submit" id="rv-post" ${d.score ? '' : 'disabled'}>${mine ? 'Save changes' : 'Post Review'}</button>
+          ${mine ? '<button type="button" class="btn ghost" data-act="cancel-edit">Cancel</button>' : ''}</div>
+        ${note('SPEC-web-reviews', 'Score is required (button disabled until picked). Arrow keys move through the Score; each option reads "Score 7 of 10".')}</form>`;
+    }
+    const list = S.state === 'empty' ? `<p class="muted">No Reviews yet. Be the first.</p>` :
+      [...(isMember() && mine ? [{ who: 'Palm (you)', score: mine.score, text: mine.comment, date: mine.date, edited: false, mine: true }] : []), ...PUBLIC_REVIEWS].map((r) => `
+        <article class="review"><div class="review-head"><b>${esc(r.who)}</b><span class="pill ${r.mine ? 'mine' : ''}" aria-label="Score ${r.score} of 10">${r.score}</span><span class="muted">${r.date}${r.edited ? ' · edited' : ''}</span></div>
+        ${r.text ? `<p>${esc(r.text)}</p>` : ''}</article>`).join('');
+    return `<section class="section" aria-labelledby="rv-h"><h3 id="rv-h" style="font-size:18px;margin-bottom:12px">Reviews</h3>${yours}
+      <div style="margin-top:8px">${list}</div>${note('SPEC-web-reviews', 'Newest first, 10 per page through ?reviewsPage=. Only the Display Name is shown.')}</section>`;
+  }
+  function scorePicker(val, disabled) {
+    return `<fieldset class="score" role="radiogroup" aria-label="Score"><legend>Score</legend>${Array.from({ length: 10 }, (_, i) => i + 1).map((n) => `
+      <label><input type="radio" name="score" id="score-${n}" value="${n}" ${val === n ? 'checked' : ''} ${disabled ? 'disabled' : ''} aria-label="Score ${n} of 10"><span aria-hidden="true">${n}</span></label>`).join('')}</fieldset>`;
+  }
+
+  function pagePerson() {
+    if (S.state === 'error') return pageNotFound(true);
+    const name = S.personName;
+    if (S.state === 'loading') return `<div class="wrap"><div class="person-hd"><div class="skel avatar"></div><div style="display:grid;gap:10px"><div class="skel" style="height:30px;width:70%"></div><div class="skel" style="height:12px;width:40%"></div></div></div></div>`;
+    const credits = { Director: [], Writer: [], Cast: [] };
+    if (S.state !== 'empty') MOVIES.forEach((m) => {
+      if (m.d.includes(name)) credits.Director.push([m]);
+      if (m.w.includes(name)) credits.Writer.push([m]);
+      const c = m.cast.find(([p]) => p === name); if (c) credits.Cast.push([m, c[1]]);
+    });
+    const any = Object.values(credits).some((l) => l.length);
+    const born = name === 'Christopher Nolan' ? 'Born 30 July 1970' : '';
+    const bio = name === 'Christopher Nolan' ? 'British-American filmmaker known for puzzle-box structure, practical effects and large-format photography. Biography text comes from the Import (TMDB "biography") and is clamped to five lines with "Read more".' : '';
+    const groups = Object.entries(credits).filter(([, l]) => l.length).map(([role, l]) => `
+      <section class="section"><h3 style="font-size:18px;margin-bottom:8px">${role === 'Cast' ? 'Actor' : role}</h3>
+      ${l.sort((a, b) => b[0].y - a[0].y).map(([m, ch]) => `<button type="button" class="film" data-go="movie" data-movie="${m.id}">${poster(m, false)}<span style="min-width:0"><b>${esc(m.t)}</b>${ch ? `<br><span class="muted">as ${esc(ch)}</span>` : ''}</span><span class="muted">${m.y}</span></button>`).join('')}</section>`).join('');
+    return `<div class="wrap"><div class="person-hd"><span class="avatar" aria-hidden="true">${initials(name)}</span><div style="min-width:0"><h2>${esc(name)}</h2>${born ? `<p class="muted" style="margin:6px 0 0">${born}</p>` : ''}</div></div>
+      ${bio ? `<p style="max-width:65ch;margin:0 0 8px">${bio}</p>` : ''}
+      ${any ? groups : `<p class="muted">No Movies in the catalogue yet.</p>`}
+      ${note('SPEC-web-people · Rule 2', 'Someone who directed and wrote the same Movie appears under both. Newest first in each group.')}</div>`;
+  }
+
+  function pageAuth(kind) {
+    const up = kind === 'sign-up', err = S.state === 'error';
+    const redirected = S.redirectedFrom ? `<span class="note"><b>Redirected</b> from <code>${esc(S.redirectedFrom)}</code>: ${S.redirectReason}</span>` : '';
+    const fields = up ? `
+      <div class="field ${err ? 'has-err' : ''}"><label for="a-email">Email</label><input type="email" id="a-email" autocomplete="email" value="${err ? 'nok@example.com' : ''}">${err ? '<span class="err">Email already in use</span>' : ''}</div>
+      <div class="field"><label for="a-pass">Password</label><input type="password" id="a-pass" autocomplete="new-password"><span class="muted" style="font-size:12px">At least 8 characters</span></div>
+      <div class="field"><label for="a-name">Display Name</label><input type="text" id="a-name" autocomplete="nickname"><span class="muted" style="font-size:12px">Shown on your Reviews, 2–40 characters</span></div>`
+      : `${err ? '<div class="form-err" role="alert">Invalid email or password</div>' : ''}
+      <div class="field"><label for="a-email">Email</label><input type="email" id="a-email" autocomplete="email" value="${err ? 'palm@example.com' : ''}"></div>
+      <div class="field"><label for="a-pass">Password</label><input type="password" id="a-pass" autocomplete="current-password"></div>`;
+    return `<div class="wrap"><form class="auth" data-form="${kind}">
+      ${redirected}<h2>${up ? 'Create your account' : 'Sign in'}</h2>
+      ${S.returnTo ? `<p class="muted" style="margin:0">You'll come back to <code>${esc(S.returnTo)}</code>.</p>` : ''}
+      ${fields}
+      <button class="btn primary" type="submit">${up ? 'Create account' : 'Sign in'}</button>
+      <p class="muted" style="margin:0">${up ? 'Already a Member?' : 'New to ReelRate?'} <button type="button" class="lnk" data-go="${up ? 'sign-in' : 'sign-up'}">${up ? 'Sign in' : 'Create an account'}</button></p>
+      ${note('SPEC-web-session', up ? 'Set State to Error to see "Email already in use" (409). Creating an account signs you in straight away.' : 'Set State to Error to see the single wrong-credentials message; the password field is cleared. returnTo keeps only same-site paths.')}
+    </form></div>`;
+  }
+
+  function pageLibrary(kind) {
+    const ids = [...(kind === 'watchlist' ? S.watchlist : S.watched)];
+    const title = kind === 'watchlist' ? 'My Watchlist' : 'My Watched';
+    let body;
+    if (S.state === 'loading') body = `<div class="grid">${skelCards(6)}</div>`;
+    else if (S.state === 'error') body = errorBox(`Couldn't load ${title}.`);
+    else if (S.state === 'empty' || !ids.length) body = empty(kind === 'watchlist' ? 'Your Watchlist is empty' : 'Nothing marked Watched yet', kind === 'watchlist' ? 'Add Movies with "+ Watchlist" on any Movie page.' : 'Mark a Movie Watched, or post a Review, and it shows up here.', 'Browse Movies', 'browse');
+    else body = `<div class="grid">${ids.map((id) => { const m = movie(id); return `<div style="display:grid;gap:6px;min-width:0">${card(m)}<button type="button" class="btn ghost" data-act="remove-${kind}" data-movie="${id}">Remove</button></div>`; }).join('')}</div>`;
+    return `<div class="wrap"><section class="section"><h2 style="font-size:28px">${title}</h2>
+      <p class="muted" style="margin:6px 0 16px">${S.state === 'filled' && ids.length ? `${ids.length} ${ids.length === 1 ? 'Movie' : 'Movies'}` : '&nbsp;'}</p>${body}
+      ${note('SPEC-web-library', 'Members only (a Guest is redirected to Sign in). Remove is optimistic. Never cached.')}</section></div>`;
+  }
+
+  function pageMyReviews() {
+    let body;
+    const rows = [...S.myReviews.entries()];
+    if (S.state === 'loading') body = Array.from({ length: 3 }, () => `<div class="list-row"><div class="skel" style="aspect-ratio:2/3"></div><div style="display:grid;gap:8px"><div class="skel" style="height:14px;width:60%"></div><div class="skel" style="height:10px"></div></div></div>`).join('');
+    else if (S.state === 'error') body = errorBox("Couldn't load your Reviews.");
+    else if (S.state === 'empty' || !rows.length) body = empty("You haven't written a Review yet", 'Pick a Score on any Movie page to write your first.', 'Browse Movies', 'browse');
+    else body = rows.map(([id, r]) => { const m = movie(id); return `<article class="list-row">${poster(m, false)}<div style="min-width:0;display:grid;gap:4px">
+        <button type="button" class="lnk" style="text-align:left;font-weight:600" data-go="movie" data-movie="${id}">${esc(m.t)} (${m.y})</button>
+        <div class="review-head"><span class="pill mine" aria-label="Score ${r.score} of 10">${r.score}</span><span class="muted">${r.date}</span></div>
+        ${r.comment ? `<p style="margin:0">${esc(r.comment)}</p>` : ''}</div></article>`; }).join('');
+    return `<div class="wrap"><section class="section"><h2 style="font-size:28px;margin-bottom:16px">My Reviews</h2>${body}
+      ${note('SPEC-web-reviews', 'Newest first. Editing happens on the Movie page, so each row links there.')}</section></div>`;
+  }
+
+  const pageAbout = () => `<div class="wrap"><section class="section" style="max-width:65ch">
+      <h2 style="font-size:28px;margin-bottom:12px">About ReelRate</h2>
+      <p>ReelRate is a catalogue of Movies where Members post Reviews: a Score from 1 to 10 and an optional Comment. The Community Rating on each Movie is the average of those Scores, from ReelRate Members only.</p>
+      <p>Movie and People data comes from TMDB. <span class="tmdb" style="display:inline-grid;vertical-align:middle">TMDB</span></p>
+      <p class="muted">This product uses the TMDB API but is not endorsed or certified by TMDB.</p></section></div>`;
+
+  const pageNotFound = (fromState) => `<div class="wrap"><section class="section">${empty("We couldn't find that page", 'The link may be old, or the Movie was removed from the catalogue.', 'Browse Movies', 'browse')}
+      <div style="text-align:center;margin-top:12px"><button type="button" class="lnk" data-go="home">Go to Home</button></div>
+      ${note('Capability map · Errors', fromState ? 'Shown for an unknown id or a non-number id (e.g. /movies/abc) without calling the API.' : 'Designed 404 for any unknown route.')}</section></div>`;
+
+  /* ---------- render ---------- */
+  const frame = $('#frame'), stage = $('#stage');
+  function render() {
+    if (S.page === 'browse-clear') { S.q = ''; S.genre = ''; S.page = 'browse'; S.state = 'filled'; }
+    const views = { home: pageHome, browse: pageBrowse, movie: pageMovie, person: pagePerson, 'sign-in': () => pageAuth('sign-in'), 'sign-up': () => pageAuth('sign-up'),
+      watchlist: () => pageLibrary('watchlist'), watched: () => pageLibrary('watched'), 'my-reviews': pageMyReviews, about: pageAbout, 'not-found': () => pageNotFound(false) };
+    frame.style.width = `${S.width}px`;
+    frame.innerHTML = header() + `<main>${(views[S.page] ?? views.home)()}</main>` + footer();
+    $('#route-label').textContent = route();
+    $('#viewer-label').textContent = `· ${isMember() ? 'Member (Palm)' : 'Guest'}${S.expired ? ' · session expired' : ''} · ${S.width}px`;
+    $('#page-select').value = S.page;
+    for (const [sel, key, attr] of [['#seg-width', 'width', 'data-width'], ['#seg-viewer', 'viewer', 'data-viewer'], ['#seg-state', 'state', 'data-state']])
+      document.querySelectorAll(`${sel} button`).forEach((b) => b.setAttribute('aria-pressed', String(b.getAttribute(attr) === String(S[key]))));
+    try { location.hash !== `#${S.page}` && history.replaceState(null, '', `#${S.page}`); } catch { /* ignore */ }
+    fit();
+  }
+  function fit() {
+    const cs = getComputedStyle(stage.parentElement);
+    const avail = stage.parentElement.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    const s = Math.min(1, avail / S.width);
+    frame.style.transform = `scale(${s})`;
+    stage.style.width = `${S.width * s}px`;
+    stage.style.height = `${frame.offsetHeight * s}px`;
+  }
+  new ResizeObserver(fit).observe(frame);
+  addEventListener('resize', fit);
+
+  function go(page, opts = {}) {
+    if ((page === 'watchlist' || page === 'watched' || page === 'my-reviews') && (!isMember() || S.expired)) {
+      return redirectToSignIn(PAGES.find((p) => p[0] === page)[2], S.expired ? 'the refresh token was revoked, so the proxy cleared the cookies.' : '/me/* needs a Member.');
+    }
+    if (page !== 'sign-in' && page !== 'sign-up') { S.redirectedFrom = null; }
+    S.page = page; S.castOpen = false; S.editing = false;
+    if (opts.keepState !== true) S.state = 'filled';
+    render(); scrollTo({ top: 0 });
+  }
+  function redirectToSignIn(returnTo, reason) {
+    if (S.expired) { S.viewer = 'guest'; S.expired = false; }
+    S.returnTo = returnTo; S.redirectedFrom = returnTo; S.redirectReason = reason;
+    S.page = 'sign-in'; S.state = 'filled'; render(); scrollTo({ top: 0 });
+  }
+  function toast(text, err = false, undo = false) {
+    const t = document.createElement('div'); t.className = `toast${err ? ' err' : ''}`; t.setAttribute('role', err ? 'alert' : 'status');
+    t.innerHTML = `<span>${esc(text)}</span>${err ? '<button type="button">Dismiss</button>' : ''}`;
+    $('#toasts').append(t);
+    t.querySelector('button')?.addEventListener('click', () => t.remove());
+    if (!err) setTimeout(() => t.remove(), 5000);
+  }
+  // Community Rating = other Members' Scores (fixed mock) + Palm's own Review, if any.
+  // baseSum/baseN exclude Palm's Review, so saving, editing and deleting all recompute from scratch (like the API does).
+  for (const m of MOVIES) {
+    const mine = S.myReviews.get(m.id);
+    m.baseN = m.n - (mine ? 1 : 0);
+    m.baseSum = (m.avg ?? 0) * m.n - (mine ? mine.score : 0);
+  }
+  function recompute(m) {
+    const mine = S.myReviews.get(m.id);
+    m.n = m.baseN + (mine ? 1 : 0);
+    m.avg = m.n ? Math.round(((m.baseSum + (mine ? mine.score : 0)) / m.n) * 10) / 10 : null;
+  }
+
+  /* ---------- events ---------- */
+  document.addEventListener('click', (e) => {
+    const el = e.target.closest('[data-go],[data-act],[data-person],[data-width],[data-viewer],[data-state]');
+    if (!el) return;
+    if (el.closest('.seg')) {
+      if (el.dataset.width) S.width = Number(el.dataset.width);
+      if (el.dataset.viewer) { S.viewer = el.dataset.viewer; S.expired = false; }
+      if (el.dataset.state) S.state = el.dataset.state;
+      return render();
+    }
+    if (el.tagName === 'A') e.preventDefault();
+    if (el.dataset.person) { S.personName = el.dataset.person; return go('person'); }
+    if (el.dataset.go) {
+      if (el.dataset.movie) S.movieId = Number(el.dataset.movie);
+      if (el.dataset.sort) { S.sort = el.dataset.sort; S.genre = el.dataset.genre || ''; S.q = ''; }
+      else if (el.dataset.genre !== undefined && el.dataset.go === 'browse') { S.genre = el.dataset.genre; S.sort = 'newest'; S.q = ''; }
+      el.closest('details')?.removeAttribute('open');
+      return go(el.dataset.go);
+    }
+    const a = el.dataset.act, m = movie(S.movieId);
+    if (a === 'to-sign-in') { S.returnTo = S.page === 'movie' ? `/movies/${S.movieId}` : route(); S.redirectedFrom = null; return go('sign-in'); }
+    if (a === 'toggle-wl' || a === 'toggle-w') {
+      if (!isMember()) { S.returnTo = `/movies/${S.movieId}`; S.redirectedFrom = null; return go('sign-in'); }
+      if (S.expired) return redirectToSignIn(`/movies/${S.movieId}`, 'the action got a 401 and refresh failed.');
+      const set = a === 'toggle-wl' ? S.watchlist : S.watched;
+      const had = set.has(m.id); had ? set.delete(m.id) : set.add(m.id); render();
+      if (S.state === 'error') setTimeout(() => { had ? set.add(m.id) : set.delete(m.id); render(); toast(`Couldn't update your ${a === 'toggle-wl' ? 'Watchlist' : 'Watched list'}. Try again.`, true); }, 700);
+      return;
+    }
+    if (a === 'cast') { S.castOpen = !S.castOpen; return render(); }
+    if (a === 'play') { el.innerHTML = '<span class="muted">YouTube player loads here (youtube-nocookie.com)</span>'; return; }
+    if (a === 'edit') { S.editing = true; S.draft = null; return render(); }
+    if (a === 'cancel-edit') { S.editing = false; S.draft = null; return render(); }
+    if (a === 'ask-delete') { $('#dialog').hidden = false; $('#dlg-cancel').focus(); return; }
+    if (a === 'retry') { S.state = 'filled'; return render(); }
+    if (a === 'sign-out') { S.viewer = 'guest'; S.expired = false; toast('Signed out'); return go('home'); }
+    if (a === 'clear-q') { S.q = ''; return render(); }
+    if (a === 'clear-genre') { S.genre = ''; return render(); }
+    if (a === 'remove-watchlist' || a === 'remove-watched') {
+      const set = a === 'remove-watchlist' ? S.watchlist : S.watched; set.delete(Number(el.dataset.movie)); return render();
+    }
+    if (a === 'open-filters') return openSheet('filters');
+    if (a === 'm-menu') return openSheet('menu');
+    if (a === 'm-search') return openSheet('search');
+  });
+
+  document.addEventListener('submit', (e) => {
+    const f = e.target.closest('[data-form]'); if (!f) return; e.preventDefault();
+    const kind = f.dataset.form;
+    if (kind === 'search') { S.q = (f.querySelector('input').value || '').trim(); S.genre = ''; S.sort = 'newest'; closeSheet(); return go('browse'); }
+    if (kind === 'filters') { S.q = $('#f-q').value.trim(); S.genre = $('#f-genre').value; S.sort = $('#f-sort').value; return render(); }
+    if (kind === 'sign-in' || kind === 'sign-up') {
+      if (S.state === 'error') { render(); return; }
+      S.viewer = 'member'; S.expired = false; const back = S.returnTo; S.returnTo = null; S.redirectedFrom = null;
+      toast(kind === 'sign-up' ? 'Account created. Signed in as Palm' : 'Signed in as Palm');
+      if (back && back.startsWith('/movies/')) { S.movieId = Number(back.split('/')[2]) || 4; if (S.draft) S.restored = true; return go('movie'); }
+      const p = PAGES.find((x) => x[2] === back); return go(p ? p[0] : 'home');
+    }
+    if (kind === 'review') {
+      const score = Number(f.querySelector('input[name="score"]:checked')?.value);
+      const comment = $('#rv-comment').value.trim();
+      if (S.expired) { S.draft = { score, comment }; return redirectToSignIn(`/movies/${S.movieId}`, 'saving the Review got a 401 and refresh failed. Your text was kept.'); }
+      if (S.state === 'error') { S.draft = { score, comment }; return render(); }
+      const m = movie(S.movieId);
+      S.myReviews.set(m.id, { score, comment, date: '26 Nov 2026' }); S.watched.add(m.id);
+      S.editing = false; S.draft = null; S.restored = false; recompute(m); render();
+      $('#your-review')?.focus(); toast('Review saved');
+    }
+  });
+
+  document.addEventListener('input', (e) => {
+    if (e.target.id === 'rv-comment') {
+      const len = e.target.value.length, c = $('#rv-count');
+      c.textContent = `${len.toLocaleString('en-GB')} / 2,000`; c.classList.toggle('warn', len > 1900);
+      const post = $('#rv-post'); const picked = document.querySelector('input[name="score"]:checked');
+      post.disabled = !picked || len > 2000;
+    }
+  });
+  document.addEventListener('change', (e) => {
+    if (e.target.name === 'score') { const post = $('#rv-post'); if (post) post.disabled = ($('#rv-comment')?.value.length ?? 0) > 2000; }
+    if (e.target.id === 'm-sort') { S.sort = e.target.value; render(); }
+  });
+
+  $('#dlg-cancel').addEventListener('click', () => { $('#dialog').hidden = true; });
+  $('#dlg-delete').addEventListener('click', () => {
+    $('#dialog').hidden = true; const m = movie(S.movieId); S.myReviews.delete(m.id); recompute(m); render(); toast('Review deleted. The Movie stays Watched.');
+  });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') { $('#dialog').hidden = true; closeSheet(); } });
+
+  function openSheet(kind) {
+    const body = $('#sheet-body');
+    if (kind === 'filters') body.innerHTML = `<h3 id="sheet-title">Filters</h3>
+      <label>Genre<select id="s-genre">${['<option value="">All Genres</option>', ...GENRES.map((g) => `<option ${g === S.genre ? 'selected' : ''}>${g}</option>`)].join('')}</select></label>
+      <label>Year<input id="s-year" inputmode="numeric" placeholder="Any"></label>
+      <div class="row"><button type="button" id="s-clear">Clear</button><button type="button" class="primary" id="s-apply">Show Movies</button></div>`;
+    if (kind === 'menu') body.innerHTML = `<h3 id="sheet-title">Menu</h3>
+      <button type="button" data-sheet-go="browse">Browse</button><button type="button" data-sheet-go="about">About</button>
+      ${isMember() ? `<button type="button" data-sheet-go="watchlist">My Watchlist</button><button type="button" data-sheet-go="watched">My Watched</button><button type="button" data-sheet-go="my-reviews">My Reviews</button><button type="button" data-sheet-act="sign-out">Sign out</button>` : `<button type="button" class="primary" data-sheet-act="sign-in">Sign in</button>`}`;
+    if (kind === 'search') body.innerHTML = `<h3 id="sheet-title">Search</h3><form data-form="search" role="search" class="row"><input type="search" aria-label="Search Movies" placeholder="Search Movies by title"><button type="submit" class="primary" style="flex:0 0 auto;padding:0 16px">Search</button></form>`;
+    $('#sheet').hidden = false; body.querySelector('select,input,button')?.focus();
+  }
+  function closeSheet() { $('#sheet').hidden = true; }
+  $('#sheet').addEventListener('click', (e) => {
+    if (e.target.id === 'sheet') return closeSheet();
+    const g = e.target.closest('[data-sheet-go]'), act = e.target.closest('[data-sheet-act]');
+    if (g) { closeSheet(); return go(g.dataset.sheetGo); }
+    if (act?.dataset.sheetAct === 'sign-out') { closeSheet(); S.viewer = 'guest'; toast('Signed out'); return go('home'); }
+    if (act?.dataset.sheetAct === 'sign-in') { closeSheet(); S.returnTo = route(); return go('sign-in'); }
+    if (e.target.id === 's-apply') { S.genre = $('#s-genre').value; closeSheet(); return render(); }
+    if (e.target.id === 's-clear') { S.genre = ''; S.q = ''; closeSheet(); return render(); }
+  });
+
+  /* ---------- tool bar ---------- */
+  $('#page-select').innerHTML = PAGES.map(([id, label, path]) => `<option value="${id}">${label} (${path})</option>`).join('');
+  $('#page-select').addEventListener('change', (e) => go(e.target.value));
+  $('#flow-select').addEventListener('change', (e) => {
+    const f = FLOWS[e.target.value], hint = $('#hint');
+    if (!f) { hint.hidden = true; return; }
+    S.viewer = f.viewer; S.expired = false; S.returnTo = null; S.redirectedFrom = null; S.draft = null; S.restored = false;
+    if (f.movie) S.movieId = f.movie;
+    if (e.target.value === 'C') { S.myReviews.delete(6); recompute(movie(6)); S.watched.delete(6); }
+    hint.innerHTML = `<span>${f.text}</span><button type="button" id="hint-close">Hide</button>`; hint.hidden = false;
+    $('#hint-close').addEventListener('click', () => { hint.hidden = true; $('#flow-select').value = ''; });
+    S.page = f.page; S.state = 'filled'; render();
+  });
+  $('#btn-expire').addEventListener('click', () => {
+    if (!isMember()) { toast('Switch Viewer to Member first'); return; }
+    S.expired = true; render(); toast('Session expired: the next Member action or /me page needs Sign in');
+  });
+  $('#btn-notes').addEventListener('click', (e) => {
+    S.notes = !S.notes; document.body.classList.toggle('no-notes', !S.notes);
+    e.currentTarget.setAttribute('aria-pressed', String(S.notes)); e.currentTarget.textContent = S.notes ? 'Spec notes on' : 'Spec notes off';
+  });
+
+  const start = (location.hash || '').slice(1);
+  if (PAGES.some((p) => p[0] === start)) S.page = start;
+  addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h !== S.page && PAGES.some((p) => p[0] === h)) go(h); });
+  if (innerWidth >= 1100) S.width = 1440;
+  render();
+})();
+</script>

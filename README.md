@@ -9,9 +9,10 @@ A movie catalogue and review REST API, inspired by IMDb movie pages. Admins mana
 - **Real-database e2e tests**: Vitest + supertest against a separate `*_test` Postgres, with a guard that refuses to wipe any other DB
 - **Spec-driven**: every module has a spec with success criteria, and a glossary keeps names consistent
 
+- How it's built: [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) (request flow, modules, data model, endpoint index) and [docs/adr/](./docs/adr/)
 - What we're building: [CAPABILITY-MAP.md](./CAPABILITY-MAP.md) and the `SPEC-*.md` files
 - Words we use: [GLOSSARY.md](./GLOSSARY.md)
-- Build progress: [tasks/todo.md](./tasks/todo.md)
+- Progress: [tasks/todo.md](./tasks/todo.md) (V1, done) · next: [tasks/v2-roadmap.md](./tasks/v2-roadmap.md)
 
 ## Stack
 

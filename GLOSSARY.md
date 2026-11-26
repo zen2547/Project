@@ -7,8 +7,12 @@ A catalogue of **Movies** where **Members** post **Reviews**, so anyone can see 
 ### Catalogue
 
 **Movie**:
-A film listed in the catalogue, maintained by an **Admin**.
+A film listed in the catalogue, added by an **Admin** or by an **Import**.
 _Avoid_: Film, title, show
+
+**Import**:
+Bringing **Movies** and the **People** who worked on them into the catalogue from TMDB; running it again updates them instead of adding copies.
+_Avoid_: Sync, scrape, fetch
 
 **Certification**:
 The audience age rating a **Movie** carries, such as PG-13 or R.
@@ -91,6 +95,14 @@ _Avoid_: Visitor, anonymous user
 **Member**:
 A signed-in person, shown publicly by their **Display Name**, who can keep a **Watchlist** and write, edit and delete their own **Reviews**.
 _Avoid_: User, customer, reviewer
+
+**Sign up**:
+A **Guest** creating an account with an email, a password and a **Display Name**, which makes them a **Member**.
+_Avoid_: Register, create account, join
+
+**Sign in**:
+A **Guest** proving with their email and password that they are a **Member**; **Sign out** ends it on that device only.
+_Avoid_: Log in, login, authenticate
 
 **Display Name**:
 The public name a **Member** chooses, shown on their **Reviews** instead of their email.

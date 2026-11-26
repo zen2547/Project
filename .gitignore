@@ -59,3 +59,7 @@ pids
 report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
 
 /src/prisma/generated/prisma
+
+# Claude Code: per-session worktrees and local settings
+/.claude/worktrees/
+/.claude/settings.local.json

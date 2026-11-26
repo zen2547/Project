@@ -1,6 +1,6 @@
 # Capability Map: Movie Reviews API — V1
 
-Status: proposed
+Status: implemented (V1, 2026-11-26)
 
 An IMDb-style backend: **Admins** manage the movie catalogue through CRUD, **Guests** browse it, **Members** post **Reviews** and keep a **Watchlist**. Terms in bold are defined in [GLOSSARY.md](./GLOSSARY.md).
 
