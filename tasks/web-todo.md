@@ -179,26 +179,26 @@ From here on, file paths in web tasks are relative to `web/`.
 
 ## Phase D: Vertical slices
 
-### T16: Sign up, Sign in, Sign out
+### T16: Sign up, Sign in, Sign out ✅
 **Description:** `/sign-up` and `/sign-in` forms (Server Actions or route handlers) call the API, then set two httpOnly cookies (`rr_access` and `rr_refresh`, both `path=/`, `SameSite=Lax`). `returnTo` takes only relative paths. Sign out calls `/auth/logout` and clears both cookies.
 **Acceptance criteria:**
-- [ ] After Sign in, no token is readable from `document.cookie`
-- [ ] `returnTo=https://evil.com` → ignored, goes to `/`
-- [ ] API errors (409 email taken, 401 wrong password, 400 fields) show next to the right field
+- [x] After Sign in, no token is readable from `document.cookie`
+- [x] `returnTo=https://evil.com` → ignored, goes to `/`
+- [x] API errors (409 email taken, 401 wrong password, 400 fields) show next to the right field
 **Verification:** `pnpm test`; Palm signs up, signs out and signs in with a seed Member
 **Dependencies:** T9, T14, T15 · **Files:** `src/app/(auth)/sign-in/*`, `src/app/(auth)/sign-up/*`, `src/lib/session/*`, tests · **Scope:** M
 
-### T17: Silent session refresh
+### T17: Silent session refresh ✅
 **Description:** Middleware: if the access token has expired (or is about to) and a refresh cookie exists, call `/auth/refresh` once (single-flight per request) and rewrite the cookies. If that fails, clear the cookies; `/me/*` pages then redirect to `/sign-in?returnTo=…`.
 **Acceptance criteria:**
-- [ ] With a 15 min access token, a Member who comes back after 20 min is still signed in
-- [ ] A revoked refresh token → cookies cleared and redirect to Sign in with `returnTo`
-- [ ] Two tabs reloading at the same time both stay signed in
+- [x] With a 15 min access token, a Member who comes back after 20 min is still signed in
+- [x] A revoked refresh token → cookies cleared and redirect to Sign in with `returnTo`
+- [x] Two tabs reloading at the same time both stay signed in
 **Verification:** `pnpm test` (middleware unit tests with a fake API); manual check with a short access expiry in `.env`
 **Dependencies:** T16 · **Files:** `src/middleware.ts`, `src/lib/session/refresh.ts`, tests · **Scope:** M
 
 ### Checkpoint after T17
-- [ ] The riskiest part (sessions) works end to end; review with Palm
+- [x] The riskiest part (sessions) works end to end; review with Palm
 
 ### T18: Browse: list + pagination
 **Description:** `/movies` Server Component: `GET /movies` → MovieCard grid (poster or PosterPlaceholder, title, year, CommunityRatingBadge), Pagination driven by `meta`, plus loading and empty states.

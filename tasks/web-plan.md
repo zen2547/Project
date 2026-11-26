@@ -77,8 +77,8 @@ Parallel work: the Figma tasks (T5–T7, Palm) and the API tasks (T8–T12, Clau
 ### Checkpoint C: empty shell runs on both themes
 
 ### Phase D: Vertical slices
-- [ ] T16: Sign up, Sign in, Sign out (BFF + cookies + returnTo)
-- [ ] T17: Silent session refresh + expiry
+- [x] T16: Sign up, Sign in, Sign out (BFF + cookies + returnTo)
+- [x] T17: Silent session refresh + expiry
 - [ ] T18: Browse: list + pagination
 - [ ] T19: Browse: search, filters, sort
 - [ ] T20: Movie page
