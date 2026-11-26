@@ -83,9 +83,9 @@ Parallel work: the Figma tasks (T5–T7, Palm) and the API tasks (T8–T12, Clau
 - [x] T19: Browse: search, filters, sort
 - [x] T20: Movie page
 - [x] T21: Watchlist / Watched buttons on the Movie page
-- [ ] T22: My Watchlist + My Watched pages
+- [x] T22: My Watchlist + My Watched pages
 - [x] T23: Review form on the Movie page
-- [ ] T24: My Reviews page
+- [x] T24: My Reviews page
 - [ ] T25: Person page
 - [ ] T26: Home page rows
 

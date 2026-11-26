@@ -237,12 +237,12 @@ From here on, file paths in web tasks are relative to `web/`.
 **Verification:** `pnpm test`; manual check as a Guest and as a Member
 **Dependencies:** T17, T20 · **Files:** `src/app/api/me/movies/[id]/route.ts`, `src/app/api/me/watchlist/[id]/route.ts`, `src/app/api/me/watched/[id]/route.ts`, `src/components/library-buttons.tsx`, tests · **Scope:** M
 
-### T22: My Watchlist + My Watched
+### T22: My Watchlist + My Watched ✅
 **Description:** `/me/watchlist` and `/me/watched`: paginated MovieCard lists with a remove action. Not cached.
 **Acceptance criteria:**
-- [ ] Removing a Movie updates the list without a full reload
-- [ ] An empty list shows an EmptyState that links to Browse
-- [ ] A Guest is redirected to Sign in
+- [x] Removing a Movie updates the list without a full reload
+- [x] An empty list shows an EmptyState that links to Browse
+- [x] A Guest is redirected to Sign in
 **Verification:** `pnpm test`; manual check
 **Dependencies:** T21 · **Files:** `src/app/me/watchlist/page.tsx`, `src/app/me/watched/page.tsx`, `src/components/library-list.tsx`, tests · **Scope:** S
 
@@ -255,15 +255,15 @@ From here on, file paths in web tasks are relative to `web/`.
 **Verification:** `pnpm test`; manual check
 **Dependencies:** T21 · **Files:** `src/components/score-picker.tsx`, `src/components/review-form.tsx`, `src/app/movies/[id]/actions.ts`, tests · **Scope:** M
 
-### T24: My Reviews
+### T24: My Reviews ✅
 **Description:** `/me/reviews`: the Member's Reviews (Movie, Score, Comment, date), each linking to its Movie page.
 **Acceptance criteria:**
-- [ ] Paginated; an empty state links to Browse; Guests are redirected
+- [x] Paginated; an empty state links to Browse; Guests are redirected
 **Verification:** `pnpm test`; manual check
 **Dependencies:** T23 · **Files:** `src/app/me/reviews/page.tsx`, tests · **Scope:** S
 
 ### Checkpoint after T24
-- [ ] The full Member loop works: Sign in → Watchlist → Review → My lists; review with Palm
+- [x] The full Member loop works: Sign in → Watchlist → Review → My lists; review with Palm
 
 ### T25: Person page
 **Description:** `/people/[id]`: photo or placeholder, name, bio, birth date, and the filmography grouped by role (Director / Writer / Cast with characters).
