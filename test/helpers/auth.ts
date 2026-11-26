@@ -11,6 +11,8 @@ export type SignedInMember = {
   password: string;
   displayName: string;
   token: string;
+  // From the same login, for tests of /auth/refresh and /auth/logout.
+  refreshToken: string;
 };
 
 // Register a fresh Member through the real API and log them in.
@@ -44,6 +46,7 @@ export async function signUpMember(
     password,
     displayName,
     token: loggedIn.body.accessToken,
+    refreshToken: loggedIn.body.refreshToken,
   };
 }
 
@@ -74,6 +77,7 @@ export async function signInAdmin(
     password: TEST_ADMIN.ADMIN_PASSWORD,
     displayName: admin.displayName,
     token: loggedIn.body.accessToken,
+    refreshToken: loggedIn.body.refreshToken,
   };
 }
 

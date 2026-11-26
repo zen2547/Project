@@ -19,15 +19,34 @@ enum Role {
 
 // Glossary word: Member (or Admin). Code keeps the conventional name `User`.
 model User {
-  id           Int             @id @default(autoincrement())
-  email        String          @unique // stored trimmed + lower-cased
-  passwordHash String
-  displayName  String
-  role         Role            @default(MEMBER)
-  createdAt    DateTime        @default(now())
-  watchlist    WatchlistItem[]
-  watched      WatchedEntry[]
-  reviews      Review[]
+  id            Int             @id @default(autoincrement())
+  email         String          @unique // stored trimmed + lower-cased
+  passwordHash  String
+  displayName   String
+  role          Role            @default(MEMBER)
+  createdAt     DateTime        @default(now())
+  watchlist     WatchlistItem[]
+  watched       WatchedEntry[]
+  reviews       Review[]
+  refreshTokens RefreshToken[]
+}
+
+// One refresh token (SPEC-refresh-tokens.md). Only its SHA-256 hash is stored.
+// Every token from one Sign in shares a familyId; Sign out or detected reuse
+// revokes the whole family. Rotation and reuse rules live in AuthService.
+model RefreshToken {
+  id        Int       @id @default(autoincrement())
+  userId    Int
+  familyId  String    @db.Uuid // shared by every token from one Sign in
+  tokenHash String    @unique // SHA-256 of the token, hex; the token itself is never stored
+  expiresAt DateTime
+  rotatedAt DateTime? // set when this token was swapped for a new one
+  revokedAt DateTime? // set on Sign out or detected reuse
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([familyId])
+  @@index([userId])
 }
 
 // ─── catalogue ───────────────────────────────────────────────────────────────

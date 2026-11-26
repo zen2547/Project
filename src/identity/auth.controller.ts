@@ -9,6 +9,10 @@ import {
 import { AuthService } from './auth.service.js';
 import { registerSchema, type RegisterDto } from './dto/register.dto.js';
 import { loginSchema, type LoginDto } from './dto/login.dto.js';
+import {
+  refreshTokenSchema,
+  type RefreshTokenDto,
+} from './dto/refresh-token.dto.js';
 import { Public } from './decorators/public.decorator.js';
 import { CurrentUser } from './decorators/current-user.decorator.js';
 
@@ -29,6 +33,15 @@ export class AuthController {
   @Post('login')
   login(@Body({ schema: loginSchema }) dto: LoginDto) {
     return this.auth.login(dto);
+  }
+
+  // Public: the access token may already have expired. The refresh token in
+  // the body is the proof. 200 like login: it swaps tokens, nothing new to show.
+  @Public()
+  @HttpCode(HttpStatus.OK)
+  @Post('refresh')
+  refresh(@Body({ schema: refreshTokenSchema }) dto: RefreshTokenDto) {
+    return this.auth.refresh(dto.refreshToken);
   }
 
   @Get('me')

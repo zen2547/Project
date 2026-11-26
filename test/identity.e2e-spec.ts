@@ -126,13 +126,18 @@ describe('identity: POST /auth/login and GET /auth/me (e2e)', () => {
   const login = (body: object) =>
     request(ctx.http).post('/auth/login').send(body);
 
-  it('200: correct credentials return { accessToken }', async () => {
+  // SPEC-refresh-tokens.md made the response additive: accessToken is unchanged.
+  it('200: correct credentials return { accessToken, refreshToken, expiresIn }', async () => {
     const res = await login({
       email: 'login@example.com',
       password: 'secret123',
     }).expect(200);
 
-    expect(res.body).toEqual({ accessToken: expect.any(String) });
+    expect(res.body).toEqual({
+      accessToken: expect.any(String),
+      refreshToken: expect.any(String),
+      expiresIn: expect.any(Number),
+    });
   });
 
   it('accepts the email in any letter case', async () => {

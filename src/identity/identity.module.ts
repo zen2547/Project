@@ -7,6 +7,7 @@ import { AuthService } from './auth.service.js';
 import { AuthGuard } from './auth.guard.js';
 import { RoleGuard } from './role.guard.js';
 import { UserRepository } from './user.repository.js';
+import { RefreshTokenRepository } from './refresh-token.repository.js';
 import { PasswordHasher } from './password-hasher.service.js';
 import type { Env } from '../config/env.schema.js';
 
@@ -27,6 +28,7 @@ import type { Env } from '../config/env.schema.js';
   providers: [
     AuthService,
     UserRepository,
+    RefreshTokenRepository,
     PasswordHasher,
     // Global guards run in this order: who are you (AuthGuard), then
     // are you allowed (RoleGuard). Every route needs a JWT unless @Public().
