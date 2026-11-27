@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import type { GenreDto } from './dto/genre.dto.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import type { Genre } from '../../prisma/generated/prisma/client.js';
 import {
@@ -18,18 +19,18 @@ export class GenresRepository {
   }
 
   // Let the unique index decide (no "check then insert" race).
-  async create(name: string): Promise<Genre | 'duplicate'> {
+  async create(data: GenreDto): Promise<Genre | 'duplicate'> {
     try {
-      return await this.prisma.genre.create({ data: { name } });
+      return await this.prisma.genre.create({ data });
     } catch (error) {
       if (isUniqueViolation(error)) return 'duplicate';
       throw error;
     }
   }
 
-  async rename(id: number, name: string): Promise<GenreWriteResult> {
+  async rename(id: number, data: GenreDto): Promise<GenreWriteResult> {
     try {
-      return await this.prisma.genre.update({ where: { id }, data: { name } });
+      return await this.prisma.genre.update({ where: { id }, data });
     } catch (error) {
       if (isRecordNotFound(error)) return null;
       if (isUniqueViolation(error)) return 'duplicate';

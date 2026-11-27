@@ -2,6 +2,8 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { MoviesRepository } from './movies.repository.js';
 import { StreamingServicesRepository } from '../streaming-services/streaming-services.repository.js';
 import { MediaRepository } from './media.repository.js';
+import { toStreamingLink } from './movie-page.js';
+import type { Access } from '../../prisma/generated/prisma/client.js';
 import type {
   CreatePhotoDto,
   CreateTrailerDto,
@@ -53,19 +55,21 @@ export class MediaService {
     if (!(await this.services.exists(serviceId))) {
       throw new NotFoundException('Streaming Service not found');
     }
-    const { service, url } = await this.media.upsertStreamingLink(
+    const link = await this.media.upsertStreamingLink(
       movieId,
       serviceId,
+      dto.access,
       dto.url,
     );
-    return {
-      service: { id: service.id, name: service.name, logoUrl: service.logoUrl },
-      url,
-    };
+    return toStreamingLink(link);
   }
 
-  async deleteStreamingLink(movieId: number, serviceId: number): Promise<void> {
-    if (!(await this.media.deleteStreamingLink(movieId, serviceId))) {
+  async deleteStreamingLink(
+    movieId: number,
+    serviceId: number,
+    access?: Access,
+  ): Promise<void> {
+    if (!(await this.media.deleteStreamingLink(movieId, serviceId, access))) {
       throw new NotFoundException('Streaming Link not found');
     }
   }

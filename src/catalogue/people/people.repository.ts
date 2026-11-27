@@ -19,7 +19,13 @@ const filmographyInclude = {
   credits: {
     include: {
       movie: {
-        select: { id: true, title: true, releaseYear: true, posterUrl: true },
+        select: {
+          id: true,
+          title: true,
+          titleTh: true,
+          releaseYear: true,
+          posterUrl: true,
+        },
       },
     },
     orderBy: [{ movie: { releaseYear: 'desc' } }, { id: 'asc' }],

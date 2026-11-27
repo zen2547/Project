@@ -7,6 +7,7 @@ import { skipTake, type PageQuery } from '../common/pagination.js';
 export const movieCardSelect = {
   id: true,
   title: true,
+  titleTh: true,
   releaseYear: true,
   posterUrl: true,
   ratingAvg: true,

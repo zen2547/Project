@@ -26,6 +26,7 @@ export type PersonPage = PersonDetails & {
     movie: {
       id: number;
       title: string;
+      titleTh: string | null;
       releaseYear: number;
       posterUrl: string | null;
     };

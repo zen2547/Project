@@ -2,7 +2,12 @@ import { ConflictException, NotFoundException } from '@nestjs/common';
 import { StreamingServicesService } from './streaming-services.service.js';
 import type { StreamingServicesRepository } from './streaming-services.repository.js';
 
-const netflix = { id: 1, name: 'Netflix', logoUrl: null };
+const netflix = {
+  id: 1,
+  name: 'Netflix',
+  logoUrl: null,
+  searchUrl: 'https://www.netflix.com/search?q={query}',
+};
 
 describe('StreamingServicesService', () => {
   let repo: {
@@ -23,6 +28,13 @@ describe('StreamingServicesService', () => {
   it('create returns the new Streaming Service', async () => {
     repo.create.mockResolvedValue(netflix);
     await expect(service.create({ name: 'Netflix' })).resolves.toEqual(netflix);
+  });
+
+  it('never exposes tmdbProviderId', async () => {
+    repo.list.mockResolvedValue([{ ...netflix, tmdbProviderId: 8 }]);
+    const [first] = await service.list();
+    expect(first).toEqual(netflix);
+    expect(first).not.toHaveProperty('tmdbProviderId');
   });
 
   it('create: a taken name → 409', async () => {

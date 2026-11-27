@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service.js';
-import type { Prisma } from '../../prisma/generated/prisma/client.js';
+import type { Access, Prisma } from '../../prisma/generated/prisma/client.js';
 import { isRecordNotFound } from '../../prisma/prisma-errors.js';
 import { skipTake } from '../../common/pagination.js';
 import type { CreateMovieDto, UpdateMovieDto } from './dto/movie.dto.js';
@@ -16,7 +16,8 @@ const pageInclude = {
   photos: { orderBy: { id: 'asc' } },
   streamingLinks: {
     include: { service: true },
-    orderBy: { service: { name: 'asc' } },
+    // Access order is applied in toMoviePage (sortByAccess).
+    orderBy: [{ service: { name: 'asc' } }, { access: 'asc' }],
   },
 } as const satisfies Prisma.MovieInclude;
 
@@ -28,6 +29,7 @@ export type MoviePageRow = Prisma.MovieGetPayload<{
 const listSelect = {
   id: true,
   title: true,
+  titleTh: true,
   releaseYear: true,
   certification: true,
   runtimeMinutes: true,
@@ -40,6 +42,8 @@ export type MovieListRow = Prisma.MovieGetPayload<{
   select: typeof listSelect;
 }>;
 
+const READY_TO_WATCH: Access[] = ['INCLUDED', 'FREE'];
+
 const toRefs = (ids: number[]) => ids.map((id) => ({ id }));
 
 @Injectable()
@@ -51,10 +55,25 @@ export class MoviesRepository {
     query: ListMoviesQuery,
   ): Promise<{ rows: MovieListRow[]; total: number }> {
     const where: Prisma.MovieWhereInput = {
-      ...(query.q && { title: { contains: query.q, mode: 'insensitive' } }),
+      ...(query.q && {
+        OR: [
+          { title: { contains: query.q, mode: 'insensitive' } },
+          { titleTh: { contains: query.q, mode: 'insensitive' } },
+        ],
+      }),
       ...(query.genreId && { genres: { some: { id: query.genreId } } }),
       ...(query.keywordId && { keywords: { some: { id: query.keywordId } } }),
       ...(query.year && { releaseYear: query.year }),
+      // "Ready to watch": Included or Free on one of the Member's services.
+      // Rent and Buy never count (SPEC-where-to-watch.md, rule 2).
+      ...(query.serviceIds && {
+        streamingLinks: {
+          some: {
+            serviceId: { in: query.serviceIds },
+            access: { in: READY_TO_WATCH },
+          },
+        },
+      }),
     };
 
     // count and findMany in one transaction, so `total` matches the page.

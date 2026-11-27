@@ -16,13 +16,13 @@ export class GenresService {
   }
 
   async create(dto: GenreDto): Promise<Genre> {
-    const genre = await this.genres.create(dto.name);
+    const genre = await this.genres.create(dto);
     if (genre === 'duplicate') throw nameTaken();
     return genre;
   }
 
   async rename(id: number, dto: GenreDto): Promise<Genre> {
-    const genre = await this.genres.rename(id, dto.name);
+    const genre = await this.genres.rename(id, dto);
     if (genre === null) throw notFound();
     if (genre === 'duplicate') throw nameTaken();
     return genre;

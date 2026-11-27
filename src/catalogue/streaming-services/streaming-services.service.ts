@@ -3,8 +3,11 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import type { StreamingService } from '../../prisma/generated/prisma/client.js';
 import { StreamingServicesRepository } from './streaming-services.repository.js';
+import {
+  toStreamingServiceView,
+  type StreamingServiceView,
+} from './streaming-service.js';
 import type {
   CreateStreamingServiceDto,
   UpdateStreamingServiceDto,
@@ -14,24 +17,24 @@ import type {
 export class StreamingServicesService {
   constructor(private readonly services: StreamingServicesRepository) {}
 
-  list(): Promise<StreamingService[]> {
-    return this.services.list();
+  async list(): Promise<StreamingServiceView[]> {
+    return (await this.services.list()).map(toStreamingServiceView);
   }
 
-  async create(dto: CreateStreamingServiceDto): Promise<StreamingService> {
+  async create(dto: CreateStreamingServiceDto): Promise<StreamingServiceView> {
     const service = await this.services.create(dto);
     if (service === 'duplicate') throw nameTaken();
-    return service;
+    return toStreamingServiceView(service);
   }
 
   async update(
     id: number,
     dto: UpdateStreamingServiceDto,
-  ): Promise<StreamingService> {
+  ): Promise<StreamingServiceView> {
     const service = await this.services.update(id, dto);
     if (service === null) throw notFound();
     if (service === 'duplicate') throw nameTaken();
-    return service;
+    return toStreamingServiceView(service);
   }
 
   async delete(id: number): Promise<void> {

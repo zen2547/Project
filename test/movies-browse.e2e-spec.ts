@@ -96,6 +96,7 @@ describe('catalogue: GET /movies (e2e)', () => {
       {
         id: ids['Spirited Away'],
         title: 'Spirited Away',
+        titleTh: null,
         releaseYear: 2001,
         certification: 'NOT_RATED',
         runtimeMinutes: null,
