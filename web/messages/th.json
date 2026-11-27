@@ -285,7 +285,12 @@
     "validEmail": "กรอกอีเมลให้ถูกต้อง",
     "enterPassword": "กรอกรหัสผ่าน",
     "displayNameLength": "ใช้ 2 ถึง 40 ตัวอักษร",
-    "pickScore": "เลือกคะแนน"
+    "pickScore": "เลือกคะแนน",
+    "tmdbNotFound": "TMDB ไม่มีหนังเรื่องนี้แล้ว",
+    "tmdbNoReleaseDate": "หนังเรื่องนี้ยังไม่มีวันฉายบน TMDB จึงเพิ่มไม่ได้",
+    "tmdbRateLimited": "เพิ่มหนังหลายเรื่องแล้ว รอสักครู่แล้วลองใหม่",
+    "tmdbNotSetUp": "เซิร์ฟเวอร์นี้ยังไม่ได้ตั้งค่าการเพิ่มหนังจาก TMDB",
+    "tmdbUnreachable": "ตอนนี้ TMDB ไม่ตอบสนอง ลองใหม่อีกครั้งในอีกสักครู่"
   },
   "Person": {
     "metaFallback": "บุคคล",
@@ -298,5 +303,15 @@
     "director": "ผู้กำกับ",
     "writer": "ผู้เขียนบท",
     "cast": "นักแสดง"
+  },
+  "TmdbSection": {
+    "title": "เพิ่มเติมจาก TMDB",
+    "notInLumen": "ยังไม่มีใน Lumen นี่คือสิ่งที่ TMDB มี:",
+    "add": "เพิ่มเข้า Lumen",
+    "adding": "กำลังเพิ่ม…",
+    "inLumen": "มีใน Lumen แล้ว",
+    "signInPrompt": "เข้าสู่ระบบเพื่อเพิ่มหนังจาก TMDB",
+    "loading": "กำลังโหลดหนังจาก TMDB",
+    "list": "หนังจาก TMDB"
   }
 }
