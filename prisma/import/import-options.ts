@@ -1,5 +1,6 @@
 import z from 'zod';
 import type { ImportSummary } from './run-import.js';
+import { IMPORT_LISTS, type ImportList } from './tmdb-client.js';
 
 // The Import validates its own env: the API's env schema does NOT require
 // TMDB_ACCESS_TOKEN, so `pnpm start:dev` works without it.
@@ -37,50 +38,102 @@ export const DEFAULT_LIMIT = 100;
 const MAX_LIMIT = 500;
 
 export type ImportArgs =
-  { source: 'top-rated'; limit: number } | { source: 'existing' };
+  | { source: 'list'; list: ImportList; limit: number }
+  | { source: 'existing' }
+  | { source: 'id'; id: number }
+  | { source: 'search'; query: string };
 
-const USAGE = `Usage: pnpm import:tmdb [--limit 1-${MAX_LIMIT}] | pnpm import:tmdb --existing`;
+export const USAGE = `Usage: pnpm import:tmdb [--list ${IMPORT_LISTS.join('|')}] [--limit 1-${MAX_LIMIT}] | --id <tmdb id> | --search "<title>" | --existing`;
 
-// `pnpm import:tmdb`, `--limit 20` or `--limit=20` (1–500): TMDB Top Rated.
-// `--existing`: re-import every Movie that already has a tmdbId (e.g. the
-// seed's 12, which aren't in Top Rated's first pages). The two don't mix.
+const VALUE_FLAGS = ['--limit', '--list', '--id', '--search'];
+const SOURCE_FLAGS = ['--list', '--id', '--search', '--existing'];
+
+// One source per run; the four are mutually exclusive:
+//   (nothing) / `--list <name>` [`--limit 1–500`]: a TMDB list (default top-rated)
+//   `--id <n>`:        one Movie by TMDB id
+//   `--search "<t>"`:  the first TMDB search result for a title
+//   `--existing`:      re-import every Movie that already has a tmdbId
+// `--limit` only goes with a list. `--flag value` and `--flag=value` both work.
 export function parseImportArgs(argv: string[]): ImportArgs {
   const args = argv.filter((arg) => arg !== '--');
-  let limit: number | undefined;
-  let existing = false;
+  const found = new Map<string, string>();
 
   for (let i = 0; i < args.length; i += 1) {
-    const arg = args[i];
-    let value: string | undefined;
-    if (arg === '--existing') {
-      existing = true;
-      continue;
-    } else if (arg === '--limit') {
-      value = args[i + 1];
-      i += 1;
-    } else if (arg?.startsWith('--limit=')) {
-      value = arg.slice('--limit='.length);
+    const arg = args[i] ?? '';
+    const eq = arg.indexOf('=');
+    const flag = eq === -1 ? arg : arg.slice(0, eq);
+    let value = '';
+    if (flag === '--existing' && eq === -1) {
+      // no value
+    } else if (VALUE_FLAGS.includes(flag)) {
+      if (eq === -1) {
+        const next = args[i + 1];
+        if (next === undefined || next.startsWith('--')) {
+          throw new ImportConfigError(`${flag} needs a value. ${USAGE}`);
+        }
+        value = next;
+        i += 1;
+      } else {
+        value = arg.slice(eq + 1);
+      }
     } else {
       throw new ImportConfigError(`Unknown argument "${arg}". ${USAGE}`);
     }
+    if (found.has(flag)) {
+      throw new ImportConfigError(`${flag} was given twice. ${USAGE}`);
+    }
+    found.set(flag, value);
+  }
 
-    const parsed = Number(value);
-    if (!Number.isInteger(parsed) || parsed < 1 || parsed > MAX_LIMIT) {
+  const sources = SOURCE_FLAGS.filter((flag) => found.has(flag));
+  if (sources.length > 1) {
+    throw new ImportConfigError(
+      `${sources.join(' and ')} can't be combined: pick one source. ${USAGE}`,
+    );
+  }
+  const [source] = sources;
+  if (found.has('--limit') && source !== undefined && source !== '--list') {
+    throw new ImportConfigError(
+      `--limit only works with a list, not with ${source}. ${USAGE}`,
+    );
+  }
+
+  if (source === '--existing') return { source: 'existing' };
+
+  if (source === '--search') {
+    const query = (found.get('--search') ?? '').trim();
+    if (!query) throw new ImportConfigError(`--search needs a title. ${USAGE}`);
+    return { source: 'search', query };
+  }
+
+  if (source === '--id') {
+    const raw = found.get('--id') ?? '';
+    const id = Number(raw);
+    if (!/^\d+$/.test(raw) || !Number.isSafeInteger(id) || id < 1) {
+      throw new ImportConfigError(
+        `--id must be a TMDB id (a whole number). ${USAGE}`,
+      );
+    }
+    return { source: 'id', id };
+  }
+
+  const list = found.get('--list') ?? 'top-rated';
+  if (!(IMPORT_LISTS as readonly string[]).includes(list)) {
+    throw new ImportConfigError(
+      `--list must be one of ${IMPORT_LISTS.join(', ')}. ${USAGE}`,
+    );
+  }
+  let limit = DEFAULT_LIMIT;
+  const rawLimit = found.get('--limit');
+  if (rawLimit !== undefined) {
+    limit = Number(rawLimit);
+    if (!Number.isInteger(limit) || limit < 1 || limit > MAX_LIMIT) {
       throw new ImportConfigError(
         `--limit must be a whole number from 1 to ${MAX_LIMIT}`,
       );
     }
-    limit = parsed;
   }
-
-  if (existing && limit !== undefined) {
-    throw new ImportConfigError(
-      `--existing re-imports every Movie with a tmdbId; it can't be combined with --limit. ${USAGE}`,
-    );
-  }
-  return existing
-    ? { source: 'existing' }
-    : { source: 'top-rated', limit: limit ?? DEFAULT_LIMIT };
+  return { source: 'list', list: list as ImportList, limit };
 }
 
 // 1204 → "1 204", as in the spec's example summary.

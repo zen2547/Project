@@ -37,6 +37,14 @@ export const SEED_SERVICES = {
 } as const;
 export type SeedServiceName = keyof typeof SEED_SERVICES;
 
+// `searchUrl` templates from SPEC-where-to-watch.md ("Search URL templates").
+// Only the seed's services that the table lists; the others stay null.
+export const SEED_SEARCH_URLS: Partial<Record<SeedServiceName, string>> = {
+  Netflix: 'https://www.netflix.com/search?q={query}',
+  'Prime Video': 'https://www.primevideo.com/search?phrase={query}',
+  'Apple TV': 'https://tv.apple.com/th/search?term={query}',
+};
+
 export const SEED_MOVIES: SeedMovie[] = [
   {
     tmdbId: 278,

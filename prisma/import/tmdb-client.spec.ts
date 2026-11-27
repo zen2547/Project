@@ -1,4 +1,8 @@
-import { retryAfterMs, TmdbHttpClient } from './tmdb-client.js';
+import {
+  retryAfterMs,
+  TmdbHttpClient,
+  TmdbNotFoundError,
+} from './tmdb-client.js';
 
 const TOKEN = 'test-token-not-real';
 
@@ -11,12 +15,14 @@ const json = (
 describe('TmdbHttpClient (fake fetch, never the real TMDB)', () => {
   it('sends the token as a Bearer header and asks for the appended data', async () => {
     const fetchFn = vi.fn(async () => json({ id: 27205, title: 'Inception' }));
-    const client = new TmdbHttpClient(TOKEN, { fetch: fetchFn });
+    const client = new TmdbHttpClient(TOKEN, {
+      fetch: fetchFn as unknown as typeof fetch,
+    });
 
     await client.movie(27205);
 
     expect(fetchFn).toHaveBeenCalledWith(
-      'https://api.themoviedb.org/3/movie/27205?append_to_response=credits,keywords,videos,images,release_dates',
+      'https://api.themoviedb.org/3/movie/27205?append_to_response=credits,keywords,videos,images,release_dates,translations,watch/providers',
       {
         headers: {
           Authorization: `Bearer ${TOKEN}`,
@@ -60,6 +66,17 @@ describe('TmdbHttpClient (fake fetch, never the real TMDB)', () => {
     await expect(client.movie(1)).rejects.toThrow('TMDB 404 on /movie/1');
   });
 
+  it('a 404 is a TmdbNotFoundError; other statuses are not', async () => {
+    const missing = new TmdbHttpClient(TOKEN, {
+      fetch: async () => json({}, 404),
+    });
+    const broken = new TmdbHttpClient(TOKEN, {
+      fetch: async () => json({}, 500),
+    });
+    await expect(missing.movie(1)).rejects.toBeInstanceOf(TmdbNotFoundError);
+    await expect(broken.movie(1)).rejects.not.toBeInstanceOf(TmdbNotFoundError);
+  });
+
   it('keeps at most 4 requests in flight', async () => {
     let inFlight = 0;
     let peak = 0;
@@ -70,7 +87,9 @@ describe('TmdbHttpClient (fake fetch, never the real TMDB)', () => {
       inFlight -= 1;
       return json({ id: 1, name: 'P' });
     });
-    const client = new TmdbHttpClient(TOKEN, { fetch: fetchFn });
+    const client = new TmdbHttpClient(TOKEN, {
+      fetch: fetchFn as unknown as typeof fetch,
+    });
 
     await Promise.all(Array.from({ length: 12 }, (_, i) => client.person(i)));
 
@@ -78,26 +97,104 @@ describe('TmdbHttpClient (fake fetch, never the real TMDB)', () => {
     expect(peak).toBe(4);
   });
 
-  it('topRatedMovieIds pages through Top Rated (20 per page) and stops at the limit', async () => {
+  describe('listMovieIds', () => {
     const page = (n: number) => ({
       page: n,
       total_pages: 10,
       results: Array.from({ length: 20 }, (_, i) => ({ id: n * 100 + i })),
     });
     // The client always passes the URL as a string.
-    const fetchFn = vi.fn(async (url: string) =>
-      json(page(Number(/page=(\d+)/.exec(url)?.[1]))),
+    const clientWith = (fetchFn: ReturnType<typeof vi.fn>) =>
+      new TmdbHttpClient(TOKEN, { fetch: fetchFn as unknown as typeof fetch });
+    const paged = () =>
+      vi.fn(async (url: string) =>
+        json(page(Number(/page=(\d+)/.exec(url)?.[1]))),
+      );
+
+    it('pages through a list (20 per page) and stops at the limit', async () => {
+      const fetchFn = paged();
+
+      const ids = await clientWith(fetchFn).listMovieIds('top-rated', 25);
+
+      expect(fetchFn).toHaveBeenCalledTimes(2);
+      expect(ids).toHaveLength(25);
+      expect(ids[0]).toBe(100);
+      expect(ids[24]).toBe(204);
+    });
+
+    it.each([
+      ['top-rated', '/movie/top_rated?page=1'],
+      ['popular', '/movie/popular?page=1'],
+      ['now-playing', '/movie/now_playing?region=TH&page=1'],
+      [
+        'thai',
+        '/discover/movie?with_original_language=th&sort_by=vote_count.desc&page=1',
+      ],
+    ] as const)('%s calls %s', async (list, path) => {
+      const fetchFn = paged();
+
+      await clientWith(fetchFn).listMovieIds(list, 1);
+
+      expect(fetchFn.mock.calls[0]?.[0]).toBe(
+        `https://api.themoviedb.org/3${path}`,
+      );
+    });
+
+    it('stops at the last page TMDB has', async () => {
+      const fetchFn = vi.fn(async (_url: string) =>
+        json({ page: 1, total_pages: 1, results: [{ id: 1 }, { id: 2 }] }),
+      );
+
+      const ids = await clientWith(fetchFn).listMovieIds('popular', 100);
+
+      expect(ids).toEqual([1, 2]);
+      expect(fetchFn).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('searchMovieId', () => {
+    it('URL-encodes the title and returns the first result', async () => {
+      const fetchFn = vi.fn(async (_url: string) =>
+        json({ page: 1, total_pages: 1, results: [{ id: 27205 }, { id: 9 }] }),
+      );
+      const client = new TmdbHttpClient(TOKEN, {
+        fetch: fetchFn as unknown as typeof fetch,
+      });
+
+      await expect(client.searchMovieId('Tom & Jerry')).resolves.toBe(27205);
+      expect(fetchFn.mock.calls[0]?.[0]).toBe(
+        'https://api.themoviedb.org/3/search/movie?query=Tom%20%26%20Jerry',
+      );
+    });
+
+    it('no results → null', async () => {
+      const client = new TmdbHttpClient(TOKEN, {
+        fetch: async () => json({ page: 1, total_pages: 0, results: [] }),
+      });
+      await expect(client.searchMovieId('zzzz')).resolves.toBeNull();
+    });
+  });
+
+  it('genreNamesTh asks for the Thai list and returns id → name', async () => {
+    const fetchFn = vi.fn(async (_url: string) =>
+      json({
+        genres: [
+          { id: 28, name: 'แอ็คชัน' },
+          { id: 878, name: 'ไซไฟ' },
+        ],
+      }),
     );
     const client = new TmdbHttpClient(TOKEN, {
       fetch: fetchFn as unknown as typeof fetch,
     });
 
-    const ids = await client.topRatedMovieIds(25);
+    const names = await client.genreNamesTh();
 
-    expect(fetchFn).toHaveBeenCalledTimes(2);
-    expect(ids).toHaveLength(25);
-    expect(ids[0]).toBe(100);
-    expect(ids[24]).toBe(204);
+    expect(fetchFn.mock.calls[0]?.[0]).toBe(
+      'https://api.themoviedb.org/3/genre/movie/list?language=th',
+    );
+    expect(names.get(878)).toBe('ไซไฟ');
+    expect(names.size).toBe(2);
   });
 
   it('retryAfterMs: seconds, else 1 s', () => {

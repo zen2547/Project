@@ -1,9 +1,38 @@
-import type { TmdbMovie, TmdbMoviePage, TmdbPerson } from './tmdb-types.js';
+import type {
+  TmdbGenreList,
+  TmdbMovie,
+  TmdbMoviePage,
+  TmdbPerson,
+} from './tmdb-types.js';
+
+export const IMPORT_LISTS = [
+  'top-rated',
+  'popular',
+  'now-playing',
+  'thai',
+] as const;
+export type ImportList = (typeof IMPORT_LISTS)[number];
+
+// Where each list comes from (SPEC-tmdb-import.md, V3 delta).
+const LIST_PATHS: Record<ImportList, string> = {
+  'top-rated': '/movie/top_rated',
+  popular: '/movie/popular',
+  'now-playing': '/movie/now_playing?region=TH',
+  thai: '/discover/movie?with_original_language=th&sort_by=vote_count.desc',
+};
+
+/** TMDB answered 404: what was asked for does not exist. */
+export class TmdbNotFoundError extends Error {}
 
 // The Import talks to TMDB only through this interface, so tests pass a fake
 // client with fixture JSON and never call the real API.
 export interface TmdbClient {
-  topRatedMovieIds(limit: number): Promise<number[]>;
+  /** The first `limit` Movie ids of a TMDB list. */
+  listMovieIds(list: ImportList, limit: number): Promise<number[]>;
+  /** The first search result for a title, or null when there is none. */
+  searchMovieId(query: string): Promise<number | null>;
+  /** TMDB genre id → Thai name (`/genre/movie/list?language=th`). */
+  genreNamesTh(): Promise<Map<number, string>>;
   movie(id: number): Promise<TmdbMovie>;
   person(id: number): Promise<TmdbPerson>;
 }
@@ -16,8 +45,9 @@ export type TmdbHttpClientOptions = {
 };
 
 const BASE_URL = 'https://api.themoviedb.org/3';
-const TOP_RATED_PAGE_SIZE = 20;
-const APPEND = 'credits,keywords,videos,images,release_dates';
+const LIST_PAGE_SIZE = 20;
+const APPEND =
+  'credits,keywords,videos,images,release_dates,translations,watch/providers';
 
 const defaultSleep = (ms: number) =>
   new Promise<void>((resolve) => setTimeout(resolve, ms));
@@ -46,12 +76,26 @@ export class TmdbHttpClient implements TmdbClient {
     this.maxRetries = options.maxRetries ?? 3;
   }
 
-  async topRatedMovieIds(limit: number): Promise<number[]> {
+  async searchMovieId(query: string): Promise<number | null> {
+    const body = await this.get<TmdbMoviePage>(
+      `/search/movie?query=${encodeURIComponent(query)}`,
+    );
+    return body.results[0]?.id ?? null;
+  }
+
+  async genreNamesTh(): Promise<Map<number, string>> {
+    const body = await this.get<TmdbGenreList>('/genre/movie/list?language=th');
+    return new Map(body.genres.map((g) => [g.id, g.name]));
+  }
+
+  async listMovieIds(list: ImportList, limit: number): Promise<number[]> {
+    const path = LIST_PATHS[list];
+    const joiner = path.includes('?') ? '&' : '?';
     const ids: number[] = [];
-    const pages = Math.ceil(limit / TOP_RATED_PAGE_SIZE);
+    const pages = Math.ceil(limit / LIST_PAGE_SIZE);
     for (let page = 1; page <= pages; page += 1) {
       const body = await this.get<TmdbMoviePage>(
-        `/movie/top_rated?page=${page}`,
+        `${path}${joiner}page=${page}`,
       );
       for (const { id } of body.results) {
         if (!ids.includes(id)) ids.push(id);
@@ -85,7 +129,8 @@ export class TmdbHttpClient implements TmdbClient {
         }
         if (!res.ok) {
           // Path only (no query string, no token): safe to print.
-          throw new Error(`TMDB ${res.status} on ${path.split('?')[0]}`);
+          const Failure = res.status === 404 ? TmdbNotFoundError : Error;
+          throw new Failure(`TMDB ${res.status} on ${path.split('?')[0]}`);
         }
         return (await res.json()) as T;
       }
