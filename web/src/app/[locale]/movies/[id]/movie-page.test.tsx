@@ -1,4 +1,5 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { Activity } from "react";
 import userEvent from "@testing-library/user-event";
 import { vi } from "vitest";
 import type { ActionResult, ReviewFormState } from "./actions";
@@ -178,5 +179,25 @@ describe("TrailerPlayer (SPEC-web-movie rule 5)", () => {
       "src",
       "https://www.youtube-nocookie.com/embed/MONVPR1dnRQ?autoplay=1",
     );
+  });
+
+  it("stops the video when you leave the page (Next keeps it hidden, not gone) and shows the cover on return", async () => {
+    const page = (mode: "visible" | "hidden") => (
+      <Activity mode={mode}>
+        <TrailerPlayer trailer={trailer} movieTitle="Inception" />
+      </Activity>
+    );
+    const { container, rerender } = render(page("visible"));
+    await userEvent.click(screen.getByRole("button", { name: "Play trailer: Inception, Trailer #1" }));
+    const frame = container.querySelector("iframe")!;
+    expect(frame).toBeInTheDocument();
+
+    act(() => rerender(page("hidden")));
+    // The sound stops at once: the frame no longer points at the video.
+    expect(frame.getAttribute("src") === "about:blank" || !frame.isConnected).toBe(true);
+
+    act(() => rerender(page("visible")));
+    await waitFor(() => expect(container.querySelector("iframe")).toBeNull());
+    expect(screen.getByRole("button", { name: "Play trailer: Inception, Trailer #1" })).toBeInTheDocument();
   });
 });
