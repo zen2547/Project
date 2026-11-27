@@ -32,11 +32,21 @@ model Person {
 ```bash
 pnpm import:tmdb               # TMDB "Top Rated", first 100 Movies
 pnpm import:tmdb --limit 20    # 1–500
+pnpm import:tmdb --existing    # re-import every Movie that already has a tmdbId
 ```
 
 - Script: `prisma/import/import-tmdb.ts`, run with the same runner as the seed.
 - Reads `TMDB_ACCESS_TOKEN` (TMDB's "API Read Access Token", sent as a Bearer token) and `DATABASE_URL`, and validates them itself. The API's env schema does **not** require the token, so the server starts without it.
 - Prints progress and a summary at the end: `Movies: 87 created, 13 updated · People: 1 204 created, 96 updated · 2 skipped`.
+
+### Re-importing existing Movies
+
+`--existing` imports, by id, every Movie in our catalogue whose `tmdbId` is set, instead of Top Rated. The seed's 12 Movies have a `tmdbId` but aren't in Top Rated's first pages, so a plain Import never fills their posters, Trailers or Photos. This does.
+
+- Same per-Movie path as a normal Import, so every rule below holds: Import-owned parts are replaced, Reviews, the Community Rating, Watchlist, Watched and Streaming Links are never touched, and People are claimed by name (rule 5).
+- Movies without a `tmdbId` (added by an Admin) are left alone. Nothing new is created.
+- A `tmdbId` that TMDB no longer knows (404) is logged and counted as skipped.
+- It can't be combined with `--limit`. Full local setup: `db seed`, then `import:tmdb --existing`, then `import:tmdb`.
 
 ## What is imported
 

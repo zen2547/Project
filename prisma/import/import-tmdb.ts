@@ -1,4 +1,5 @@
-// `pnpm import:tmdb [--limit 1-500]` (SPEC-tmdb-import.md).
+// `pnpm import:tmdb [--limit 1-500]` or `pnpm import:tmdb --existing`
+// (SPEC-tmdb-import.md).
 // Copies TMDB's Top Rated Movies, their People, Credits, posters and Trailers
 // into the database DATABASE_URL points at. Safe to run again: it updates
 // what it imported before (matched by tmdbId) and never makes copies.
@@ -17,20 +18,21 @@ import { TmdbHttpClient } from './tmdb-client.js';
 
 async function main() {
   const env = parseImportEnv(process.env);
-  const { limit } = parseImportArgs(process.argv.slice(2));
+  const args = parseImportArgs(process.argv.slice(2));
 
   const prisma = new PrismaClient({
     adapter: new PrismaPg({ connectionString: env.DATABASE_URL }),
   });
   try {
-    console.log(`Importing the first ${limit} Top Rated Movies from TMDB…`);
+    console.log(
+      args.source === 'existing'
+        ? 'Re-importing every Movie that already has a tmdbId…'
+        : `Importing the first ${args.limit} Top Rated Movies from TMDB…`,
+    );
     const summary = await importFromTmdb(
       prisma,
       new TmdbHttpClient(env.TMDB_ACCESS_TOKEN),
-      {
-        limit,
-        log: { info: console.log, warn: console.warn },
-      },
+      { ...args, log: { info: console.log, warn: console.warn } },
     );
     console.log(`✔ ${formatSummary(summary)}`);
   } finally {

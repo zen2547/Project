@@ -30,7 +30,13 @@ export type ImportLog = {
   warn: (message: string) => void;
 };
 
-export type ImportOptions = { limit: number; log?: ImportLog };
+/**
+ * Which Movies to import: TMDB's Top Rated (the first `limit`), or every Movie
+ * already in our catalogue with a tmdbId (`--existing`), by id.
+ */
+export type ImportOptions = (
+  { source?: 'top-rated'; limit: number } | { source: 'existing' }
+) & { log?: ImportLog };
 
 type Tx = Prisma.TransactionClient;
 
@@ -52,7 +58,7 @@ const messageOf = (error: unknown) =>
 export async function importFromTmdb(
   prisma: PrismaClient,
   client: TmdbClient,
-  { limit, log = silent }: ImportOptions,
+  options: ImportOptions,
 ): Promise<ImportSummary> {
   const summary: ImportSummary = {
     moviesCreated: 0,
@@ -65,7 +71,13 @@ export async function importFromTmdb(
   // Movie that mentions them); later Movies reuse the row.
   const peopleThisRun = new Map<number, number>();
 
-  const ids = await client.topRatedMovieIds(limit);
+  const log = options.log ?? silent;
+  // Both sources go through the same per-Movie upsert below, so every rule
+  // (replace Import-owned parts, never touch Reviews…) holds for both.
+  const ids =
+    options.source === 'existing'
+      ? await existingTmdbIds(prisma)
+      : await client.topRatedMovieIds(options.limit);
   for (const [index, tmdbId] of ids.entries()) {
     const label = `[${index + 1}/${ids.length}]`;
     try {
@@ -94,6 +106,16 @@ export async function importFromTmdb(
     }
   }
   return summary;
+}
+
+/** Every tmdbId in our catalogue, oldest Movie first. */
+async function existingTmdbIds(prisma: PrismaClient): Promise<number[]> {
+  const rows = await prisma.movie.findMany({
+    where: { tmdbId: { not: null } },
+    select: { tmdbId: true },
+    orderBy: { id: 'asc' },
+  });
+  return rows.flatMap((row) => (row.tmdbId === null ? [] : [row.tmdbId]));
 }
 
 async function importMovie(

@@ -62,7 +62,7 @@ describe('Import options', () => {
       [['--', '--limit', '500'], 500],
       [['--limit', '1'], 1],
     ])('%j → limit %i', (argv, limit) => {
-      expect(parseImportArgs(argv)).toEqual({ limit });
+      expect(parseImportArgs(argv)).toEqual({ source: 'top-rated', limit });
     });
 
     it.each([
@@ -74,6 +74,22 @@ describe('Import options', () => {
     ])('%j → ImportConfigError', (argv) => {
       expect(() => parseImportArgs(argv)).toThrow(ImportConfigError);
     });
+  });
+
+  describe('--existing (re-import Movies that already have a tmdbId)', () => {
+    it.each([[['--existing']], [['--', '--existing']]])(
+      '%j → source existing',
+      (argv) => {
+        expect(parseImportArgs(argv)).toEqual({ source: 'existing' });
+      },
+    );
+
+    it.each([[['--existing', '--limit', '5']], [['--limit=5', '--existing']]])(
+      '%j → ImportConfigError: --existing and --limit do not mix',
+      (argv) => {
+        expect(() => parseImportArgs(argv)).toThrow(/can't be combined/);
+      },
+    );
   });
 
   it('formatSummary matches the spec example', () => {

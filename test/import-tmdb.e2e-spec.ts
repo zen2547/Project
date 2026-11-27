@@ -336,3 +336,103 @@ describe('TMDB Import (e2e, fake TMDB client)', () => {
     expect(run.stderr).not.toMatch(/\n\s+at /); // no stack trace
   }, 60_000);
 });
+
+// `pnpm import:tmdb --existing`: re-import every Movie that already has a
+// tmdbId (the seed's 12 aren't in TMDB Top Rated's first pages).
+describe('TMDB Import --existing (e2e, fake TMDB client)', () => {
+  let ctx: TestContext;
+
+  beforeAll(async () => {
+    ctx = await createTestApp();
+    await seedCatalogue(ctx.prisma);
+  });
+
+  afterAll(async () => {
+    await closeTestApp(ctx);
+  });
+
+  it('a seed Movie gains its posterUrl and keeps its Reviews, Community Rating, Watchlist and Streaming Links', async () => {
+    const inceptionId = (
+      await ctx.prisma.movie.findUniqueOrThrow({ where: { tmdbId: 27205 } })
+    ).id;
+    const member = await signUpMember(ctx.http);
+    await request(ctx.http)
+      .put(`/movies/${inceptionId}/review`)
+      .set(bearer(member.token))
+      .send({ score: 7, comment: 'Kept.' })
+      .expect(200);
+    await request(ctx.http)
+      .put(`/me/watchlist/${inceptionId}`)
+      .set(bearer(member.token))
+      .expect(204);
+    const snapshot = async () => {
+      const row = await ctx.prisma.movie.findUniqueOrThrow({
+        where: { id: inceptionId },
+        include: {
+          _count: {
+            select: {
+              reviews: true,
+              watchlistedBy: true,
+              streamingLinks: true,
+            },
+          },
+        },
+      });
+      return {
+        ratingAvg: row.ratingAvg?.toString() ?? null,
+        reviewCount: row.reviewCount,
+        counts: row._count,
+        posterUrl: row.posterUrl,
+      };
+    };
+    const before = await snapshot();
+    expect(before.posterUrl).toBeNull();
+    const moviesBefore = await ctx.prisma.movie.count();
+
+    // The fake knows Inception (seed) and The Fixture (NOT in our catalogue).
+    // The other 11 seed ids answer 404, so they're skipped.
+    const client = new FakeTmdbClient([inception(), fixtureOne()]);
+    const topRated = vi.spyOn(client, 'topRatedMovieIds');
+    const summary = await importFromTmdb(ctx.prisma, client, {
+      source: 'existing',
+    });
+
+    expect(topRated).not.toHaveBeenCalled();
+    expect(summary).toMatchObject({
+      moviesCreated: 0,
+      moviesUpdated: 1,
+      skipped: 11,
+    });
+    const after = await snapshot();
+    expect(after.posterUrl).toBe(
+      'https://image.tmdb.org/t/p/w500/inception.jpg',
+    );
+    expect({ ...after, posterUrl: null }).toEqual(before);
+    // Only Movies already in the catalogue: nothing new, nothing copied.
+    expect(await ctx.prisma.movie.count()).toBe(moviesBefore);
+    expect(await ctx.prisma.movie.count({ where: { tmdbId: 990001 } })).toBe(0);
+    expect(
+      await ctx.prisma.movie.count({ where: { title: 'Inception' } }),
+    ).toBe(1);
+
+    const page = (
+      await request(ctx.http).get(`/movies/${inceptionId}`).expect(200)
+    ).body;
+    expect(page.communityRating).toEqual({ average: 7, count: 1 });
+  });
+
+  it('a Movie without a tmdbId (added by an Admin) is left alone', async () => {
+    const handMade = await ctx.prisma.movie.create({
+      data: { title: 'Hand-made', releaseYear: 2020 },
+    });
+    const client = new FakeTmdbClient([inception()]);
+    const movie = vi.spyOn(client, 'movie');
+
+    await importFromTmdb(ctx.prisma, client, { source: 'existing' });
+
+    expect(movie).toHaveBeenCalledTimes(12); // the seed's 12 tmdbIds only
+    expect(
+      await ctx.prisma.movie.findUniqueOrThrow({ where: { id: handMade.id } }),
+    ).toMatchObject({ title: 'Hand-made', posterUrl: null, tmdbId: null });
+  });
+});
