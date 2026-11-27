@@ -30,7 +30,7 @@ export type SeedMovie = {
 
 export const SEED_SERVICES = {
   Netflix: 'https://www.netflix.com/search?q=',
-  'Prime Video': 'https://www.primevideo.com/search?phrase=',
+  'Amazon Prime Video': 'https://www.primevideo.com/search?phrase=',
   'Disney+': 'https://www.disneyplus.com/search?q=',
   Max: 'https://play.max.com/search?q=',
   'Apple TV': 'https://tv.apple.com/search?term=',
@@ -41,7 +41,7 @@ export type SeedServiceName = keyof typeof SEED_SERVICES;
 // Only the seed's services that the table lists; the others stay null.
 export const SEED_SEARCH_URLS: Partial<Record<SeedServiceName, string>> = {
   Netflix: 'https://www.netflix.com/search?q={query}',
-  'Prime Video': 'https://www.primevideo.com/search?phrase={query}',
+  'Amazon Prime Video': 'https://www.primevideo.com/search?phrase={query}',
   'Apple TV': 'https://tv.apple.com/th/search?term={query}',
 };
 
@@ -85,7 +85,7 @@ export const SEED_MOVIES: SeedMovie[] = [
       { name: 'Diane Keaton', character: 'Kay Adams' },
       { name: 'Robert Duvall', character: 'Tom Hagen' },
     ],
-    streamingOn: ['Prime Video'],
+    streamingOn: ['Amazon Prime Video'],
   },
   {
     tmdbId: 155,
@@ -126,7 +126,7 @@ export const SEED_MOVIES: SeedMovie[] = [
       { name: 'Elliot Page', character: 'Ariadne' },
       { name: 'Tom Hardy', character: 'Eames' },
     ],
-    streamingOn: ['Netflix', 'Prime Video'],
+    streamingOn: ['Netflix', 'Amazon Prime Video'],
   },
   {
     tmdbId: 157336,
@@ -151,7 +151,7 @@ export const SEED_MOVIES: SeedMovie[] = [
       { name: 'Jessica Chastain', character: 'Murph' },
       { name: 'Michael Caine', character: 'Professor Brand' },
     ],
-    streamingOn: ['Prime Video', 'Apple TV'],
+    streamingOn: ['Amazon Prime Video', 'Apple TV'],
   },
   {
     tmdbId: 496243,
@@ -211,7 +211,7 @@ export const SEED_MOVIES: SeedMovie[] = [
       { name: 'Uma Thurman', character: 'Mia Wallace' },
       { name: 'Bruce Willis', character: 'Butch Coolidge' },
     ],
-    streamingOn: ['Prime Video'],
+    streamingOn: ['Amazon Prime Video'],
   },
   {
     tmdbId: 550,
@@ -251,7 +251,7 @@ export const SEED_MOVIES: SeedMovie[] = [
       { name: 'Gary Sinise', character: 'Lieutenant Dan Taylor' },
       { name: 'Sally Field', character: 'Mrs. Gump' },
     ],
-    streamingOn: ['Netflix', 'Prime Video'],
+    streamingOn: ['Netflix', 'Amazon Prime Video'],
   },
   {
     tmdbId: 603,

@@ -17,7 +17,7 @@ vi.mock("sonner", () => ({ toast: { error: (m: string) => toastError(m), success
 vi.mock("@/app/[locale]/movies/[id]/actions", () => ({ setInWatchlist, setWatched }));
 
 const { LibraryGrid } = await import("./library-grid");
-const movie = (id: number, title: string) => ({ id, title, releaseYear: 2010, posterUrl: null, communityRating: null });
+const movie = (id: number, title: string) => ({ id, title, titleTh: null, releaseYear: 2010, posterUrl: null, communityRating: null });
 
 beforeEach(() => vi.clearAllMocks());
 

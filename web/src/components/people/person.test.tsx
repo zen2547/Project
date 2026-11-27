@@ -23,19 +23,19 @@ const nolan: PersonPage = {
       creditId: 1,
       role: "DIRECTOR",
       character: null,
-      movie: { id: 10, title: "Inception", releaseYear: 2010, posterUrl: null },
+      movie: { id: 10, title: "Inception", titleTh: null, releaseYear: 2010, posterUrl: null },
     },
     {
       creditId: 2,
       role: "WRITER",
       character: null,
-      movie: { id: 10, title: "Inception", releaseYear: 2010, posterUrl: null },
+      movie: { id: 10, title: "Inception", titleTh: null, releaseYear: 2010, posterUrl: null },
     },
     {
       creditId: 3,
       role: "CAST",
       character: "Cobb",
-      movie: { id: 11, title: "Following", releaseYear: 1998, posterUrl: null },
+      movie: { id: 11, title: "Following", titleTh: null, releaseYear: 1998, posterUrl: null },
     },
   ],
 };
@@ -70,7 +70,7 @@ describe("PersonView (SPEC-web-people.md)", () => {
             creditId: i,
             role: "DIRECTOR" as const,
             character: null,
-            movie: { id: i, title: `Film ${year}`, releaseYear: year, posterUrl: null },
+            movie: { id: i, title: `Film ${year}`, titleTh: null, releaseYear: year, posterUrl: null },
           })),
         }}
       />,

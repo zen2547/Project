@@ -639,6 +639,12 @@ describe('TMDB Import V3: sources, Thai text, where to watch (e2e, fake TMDB cli
     it('TH providers become Streaming Links: right Access, right URL, US entry ignored', async () => {
       expect(await linksOf(27205)).toEqual([
         {
+          service: 'Amazon Prime Video',
+          access: 'INCLUDED',
+          url: expect.any(String),
+          imported: false,
+        },
+        {
           service: 'Apple TV',
           access: 'RENT',
           url: 'https://tv.apple.com/th/search?term=Inception',
@@ -658,12 +664,6 @@ describe('TMDB Import V3: sources, Thai text, where to watch (e2e, fake TMDB cli
           access: 'RENT',
           url: 'https://www.netflix.com/search?q=Inception',
           imported: true,
-        },
-        {
-          service: 'Prime Video',
-          access: 'INCLUDED',
-          url: expect.any(String),
-          imported: false,
         },
         // `free` and `ads` for YouTube: ONE Free link. No template: TMDB's page.
         {

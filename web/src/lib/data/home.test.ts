@@ -18,6 +18,7 @@ const page = (data: MovieListItem[], total = data.length) =>
 export const movie = (id: number, rated: boolean): MovieListItem => ({
   id,
   title: `Movie ${id}`,
+  titleTh: null,
   releaseYear: 2000 + id,
   certification: "PG_13",
   runtimeMinutes: 120,
@@ -54,10 +55,10 @@ describe("Recently added", () => {
 
 describe("Genre rows", () => {
   const genres: Genre[] = [
-    { id: 1, name: "Action" },
-    { id: 2, name: "Animation" },
-    { id: 3, name: "Drama" },
-    { id: 4, name: "Sci-Fi" },
+    { id: 1, name: "Action", nameTh: null },
+    { id: 2, name: "Animation", nameTh: null },
+    { id: 3, name: "Drama", nameTh: null },
+    { id: 4, name: "Sci-Fi", nameTh: null },
   ];
 
   it("picks Drama, Sci-Fi, Animation in that order", () => {

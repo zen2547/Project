@@ -27,7 +27,7 @@ const entry = (
   creditId,
   role,
   character,
-  movie: { id: creditId * 10, title, releaseYear, posterUrl: null },
+  movie: { id: creditId * 10, title, titleTh: null, releaseYear, posterUrl: null },
 });
 
 describe("parsePersonId (rule 1)", () => {

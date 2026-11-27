@@ -17,6 +17,7 @@ vi.mock("@/lib/data/home", () => ({
 const listItem = (id: number): MovieListItem => ({
   id,
   title: `Movie ${id}`,
+  titleTh: null,
   releaseYear: 2000 + id,
   certification: "PG_13",
   runtimeMinutes: 120,
@@ -34,6 +35,7 @@ const moviePage = (id: number, extra: Partial<MoviePage> = {}) =>
   ({
     id,
     title: `Movie ${id}`,
+  titleTh: null,
     releaseYear: 2000 + id,
     posterUrl: `https://image.tmdb.org/t/p/w500/${id}.jpg`,
     photos: [{ id: 1, url: `https://image.tmdb.org/t/p/w1280/${id}-backdrop.jpg`, caption: null }],
