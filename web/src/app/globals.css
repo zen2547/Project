@@ -221,3 +221,129 @@
     border-bottom-color: color-mix(in oklab, var(--foreground) 12%, transparent);
   }
 }
+
+/*
+ * The Home brand intro (components/home/brand-intro.tsx). One authored moment, ~1.4s:
+ *   0–500ms    the lens ring draws itself (stroke offset on pathLength 1)
+ *   150–550ms  the inner ring settles in
+ *   300–850ms  "lumen" is lit from left to right (clip-path) and comes into focus
+ *   450–800ms  the glint catches the light
+ *   600–950ms  the slogan fades up
+ *   1000ms+    the lockup pulls out of focus (blur + slight zoom, like a lens) and the cover lifts
+ * The cover ends at opacity 0 + visibility hidden, so nothing stays on top of the page.
+ * Reduced motion: none of it (the global rule would cut every step to a blink anyway).
+ */
+@utility brand-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  background-color: var(--background);
+  pointer-events: none;
+  animation: brand-intro-cover-out 400ms var(--ease-out-expo) 1050ms both;
+
+  & [data-part="lockup"] {
+    animation: brand-intro-focus-out 380ms cubic-bezier(0.7, 0, 0.84, 0) 1000ms both;
+  }
+  & [data-part="ring"] {
+    rotate: -90deg;
+    transform-origin: center;
+    transform-box: fill-box;
+    stroke-dasharray: 1;
+    animation: brand-intro-draw 500ms var(--ease-out-expo) both;
+  }
+  & [data-part="inner"] {
+    transform-origin: center;
+    transform-box: fill-box;
+    animation: brand-intro-inner 400ms var(--ease-out-expo) 150ms both;
+  }
+  & [data-part="glint"] {
+    transform-origin: center;
+    transform-box: fill-box;
+    animation: brand-intro-glint 350ms var(--ease-out-expo) 450ms both;
+  }
+  & [data-part="word"] {
+    animation: brand-intro-light 550ms var(--ease-out-expo) 300ms both;
+  }
+  & [data-part="slogan"] {
+    animation: brand-intro-rise 350ms var(--ease-out-expo) 600ms both;
+  }
+
+  /* Skipped (any key, click, tap or wheel): lift the cover now, quickly. */
+  &[data-skipped] {
+    animation: brand-intro-cover-out 200ms var(--ease-out-expo) both;
+  }
+  /* Done: out of the way for good (until Home is shown again). */
+  &[hidden] {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    display: none;
+  }
+}
+
+@keyframes brand-intro-cover-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+@keyframes brand-intro-focus-out {
+  to {
+    opacity: 0;
+    scale: 1.06;
+    filter: blur(8px);
+  }
+}
+@keyframes brand-intro-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes brand-intro-inner {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+  to {
+    opacity: 0.45;
+    scale: 1;
+  }
+}
+@keyframes brand-intro-glint {
+  0% {
+    opacity: 0;
+    scale: 0;
+    rotate: -90deg;
+  }
+  60% {
+    opacity: 1;
+    scale: 1.2;
+  }
+  100% {
+    opacity: 1;
+    scale: 1;
+    rotate: 0deg;
+  }
+}
+@keyframes brand-intro-light {
+  from {
+    clip-path: inset(0 100% 0 0);
+    filter: blur(6px);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+    filter: blur(0);
+  }
+}
+@keyframes brand-intro-rise {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}

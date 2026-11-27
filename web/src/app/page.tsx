@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { BrandIntro } from "@/components/home/brand-intro";
 import { GenreChips, GenreChipsSkeleton } from "@/components/home/genre-chips";
 import { HeroSection, HeroSkeleton } from "@/components/home/hero-section";
 import { GenreRows, RecentlyAddedRow, TopRatedRow } from "@/components/home/home-rows";
@@ -16,6 +17,7 @@ export default function HomePage() {
   return (
     <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-8 px-4 py-6 md:gap-10 md:px-6 md:py-8 xl:px-8">
       <h1 className="sr-only">Lumen home</h1>
+      <BrandIntro />
       <Suspense fallback={<HeroSkeleton />}>
         <HeroSection />
       </Suspense>

@@ -21,6 +21,14 @@ Each hero Movie is completed with `GET /movies/{id}` (cached): its first Photo i
 - **Find by genre:** a row of glass chips, one per Genre from `GET /genres`, each linking to `/movies?genreId=<id>`.
 - Text on images always sits on a dark scrim (AA contrast in both themes). Reduced motion: no crossfade, no slide movement.
 
+## Brand intro
+
+Every visit to Home (a fresh load, or coming back to it) opens with the Lumen lockup on a plain cover, about 1.4 s: the lens ring draws itself, the glint catches the light, "lumen" is lit from left to right, the slogan fades up, then the lockup pulls out of focus and the cover lifts.
+
+- Pure CSS, so it ends by itself without JavaScript. Any key, click, tap or wheel skips it.
+- It never blocks the page: `pointer-events: none` and `aria-hidden`, so the page under it can be used and read from the first frame, and it ends `visibility: hidden`.
+- Reduced motion: no intro.
+
 ## Rows (fetched in parallel, `revalidate: 60`)
 
 | Row | API call | "See all" link |
@@ -62,6 +70,7 @@ Each hero Movie is completed with `GET /movies/{id}` (cached): its first Photo i
 - [ ] The hero changes slide by dot, by previous/next and by arrow keys, and never by itself
 - [ ] The page background follows the current hero Movie; reduced motion shows no crossfade
 - [ ] A Genre chip opens `/movies?genreId=<id>`
+- [ ] Home opens with the brand intro on load and on coming back; a key or click skips it; reduced motion shows none
 - [ ] axe finds no serious or critical violations on Home (desktop and mobile)
 
 ## Out of Scope
