@@ -71,4 +71,16 @@ describe("handleSession", () => {
     const res = await handleSession(request("/me/reviews", {}), refreshWith({ kind: "rejected" }), NOW);
     expect(res.headers.get("location")).toBe("http://localhost:3001/sign-in?returnTo=%2Fme%2Freviews");
   });
+
+  it("keeps a Thai Member page in Thai when it sends them to Sign in (ADR 0004)", async () => {
+    const res = await handleSession(request("/th/me/watchlist", {}), refreshWith({ kind: "rejected" }), NOW);
+    expect(res.headers.get("location")).toBe("http://localhost:3001/th/sign-in?returnTo=%2Fme%2Fwatchlist");
+  });
+
+  it("treats /th/me like /me but not /thriller", async () => {
+    const guest = await handleSession(request("/th/me", {}), refreshWith({ kind: "rejected" }), NOW);
+    expect(guest.headers.get("location")).toContain("/th/sign-in");
+    const other = await handleSession(request("/thriller", {}), refreshWith({ kind: "rejected" }), NOW);
+    expect(other.headers.get("x-middleware-next")).toBe("1");
+  });
 });

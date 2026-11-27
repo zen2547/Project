@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { Link } from "@/i18n/navigation";
+import { usePathname } from "@/i18n/navigation";
 import { buttonVariants } from "@/components/ui/button";
 import { signInHref } from "@/lib/return-to";
 import { cn } from "@/lib/utils";

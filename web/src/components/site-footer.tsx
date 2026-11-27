@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { Logo, SLOGAN } from "@/components/logo";
 
 // TMDB's terms require this notice (ADR 0003). The badge stands in for TMDB's official logo file.

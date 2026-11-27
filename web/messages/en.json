@@ -1,0 +1,10 @@
+{
+  "Layout": {
+    "description": "See how Members rate every Movie, then add your own Score.",
+    "skipToContent": "Skip to content"
+  },
+  "LanguageSwitch": {
+    "label": "ไทย",
+    "ariaLabel": "เปลี่ยนเป็นภาษาไทย"
+  }
+}

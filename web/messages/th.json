@@ -1,0 +1,10 @@
+{
+  "Layout": {
+    "description": "ดูว่าสมาชิกให้คะแนนหนังแต่ละเรื่องเท่าไร แล้วให้คะแนนของคุณเอง",
+    "skipToContent": "ข้ามไปที่เนื้อหา"
+  },
+  "LanguageSwitch": {
+    "label": "EN",
+    "ariaLabel": "Switch to English"
+  }
+}

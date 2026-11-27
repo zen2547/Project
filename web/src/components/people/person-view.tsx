@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { Poster } from "@/components/movie/poster";
 import type { FilmographyEntry, PersonPage } from "@/lib/api/types";
 import { formatLongDate } from "@/lib/format";

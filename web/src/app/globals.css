@@ -111,8 +111,9 @@
   --color-poster-bronze: var(--poster-bronze);
   --color-poster-navy: var(--poster-navy);
 
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-heading: var(--font-archivo), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  /* Thai letters fall through Inter/Archivo (Latin only) to IBM Plex Sans Thai (SPEC-web-i18n). */
+  --font-sans: var(--font-inter), var(--font-thai), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-archivo), var(--font-inter), var(--font-thai), ui-sans-serif, system-ui, sans-serif;
 
   /* Motion (design-tokens §3): quick feedback, confident deceleration, no bounce. */
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
@@ -345,5 +346,15 @@
   from {
     opacity: 0;
     translate: 0 6px;
+  }
+}
+
+/*
+ * Thai has vowels and tone marks above and below the line: Thai pages get more leading so they are
+ * never clipped (SPEC-web-i18n). Headings with their own leading-* are checked by eye at 390/1440.
+ */
+@layer base {
+  :lang(th) body {
+    line-height: 1.65;
   }
 }

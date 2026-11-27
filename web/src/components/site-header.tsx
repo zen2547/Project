@@ -1,5 +1,5 @@
 import { MenuIcon } from "lucide-react";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { Suspense, type ReactNode } from "react";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -8,6 +8,7 @@ import { MobileMenu } from "@/components/mobile-menu";
 import { SignInLink } from "@/components/sign-in-link";
 import { ScrollState } from "@/components/scroll-state";
 import { SiteSearch } from "@/components/site-search";
+import { LanguageSwitch } from "@/components/language-switch";
 import { ThemeToggle } from "@/components/theme-toggle";
 
 /**
@@ -55,6 +56,7 @@ export function SiteHeader({ account }: { account?: ReactNode }) {
           >
             <SearchGlyph />
           </Link>
+          <LanguageSwitch />
           <ThemeToggle />
           <Suspense fallback={placeholder}>{account ?? guest}</Suspense>
         </div>

@@ -2,7 +2,7 @@
 
 import { ChevronLeftIcon, ChevronRightIcon, PlayIcon } from "lucide-react";
 import Image from "next/image";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { useId, useState, type KeyboardEvent } from "react";
 import { AmbientBackdrop, AmbientImage } from "@/components/ambient-backdrop";
 import { RatingBadge } from "@/components/movie/rating-badge";

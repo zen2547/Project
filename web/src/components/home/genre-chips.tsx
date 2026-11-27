@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { unstable_rethrow } from "next/navigation";
 import { connection } from "next/server";
 import { getGenres } from "@/lib/data/home";

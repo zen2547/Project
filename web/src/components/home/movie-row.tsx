@@ -1,7 +1,7 @@
 "use client";
 
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { MovieCard, type MovieCardData } from "@/components/movie/movie-card";
 import { Button } from "@/components/ui/button";

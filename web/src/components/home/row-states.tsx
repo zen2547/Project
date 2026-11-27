@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/i18n/navigation";
 import { useId, useTransition } from "react";
 import { MovieCardSkeleton } from "@/components/movie/movie-card";
 import { Button } from "@/components/ui/button";

@@ -7,7 +7,10 @@ import { ThemeToggle } from "./theme-toggle";
 const setTheme = vi.fn<(theme: string) => void>();
 let resolvedTheme = "dark";
 vi.mock("next-themes", () => ({ useTheme: () => ({ resolvedTheme, setTheme }) }));
-vi.mock("next/navigation", () => ({ usePathname: () => "/movies/4" }));
+vi.mock("@/i18n/navigation", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/i18n/navigation")>()),
+  usePathname: () => "/movies/4",
+}));
 
 describe("ThemeToggle", () => {
   it("offers the light theme when dark is on, and switches to it", async () => {

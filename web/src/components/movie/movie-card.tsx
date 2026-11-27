@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { Poster } from "./poster";
 import { RatingBadge, type CommunityRating } from "./rating-badge";
 
