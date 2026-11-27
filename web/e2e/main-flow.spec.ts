@@ -89,6 +89,24 @@ test("public pages have no serious accessibility violations", async ({ page }) =
     await page.waitForLoadState("networkidle");
     await expectNoSeriousAxeViolations(page);
   }
+
+  // Home rows have loaded real cards (not just skeletons)
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Top rated" })).toBeVisible();
+  await expect(page.locator("main a[href^=\"/movies/\"]").first()).toBeVisible();
+  await expectNoSeriousAxeViolations(page);
+
+  // A Movie page and a Person page, reached the way a visitor would
+  await page.goto("/movies?q=inception");
+  await page.getByRole("link", { name: /^Inception/ }).first().click();
+  await expect(page.getByRole("heading", { name: "Inception", level: 1 })).toBeVisible();
+  await expectNoSeriousAxeViolations(page);
+  await page.getByRole("link", { name: "Christopher Nolan" }).first().click();
+  await expect(page.getByRole("heading", { name: "Christopher Nolan", level: 1 })).toBeVisible();
+  await expectNoSeriousAxeViolations(page);
+
+  // No sideways scrolling on any of these at the current width
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
 
 async function reviewCount(page: Page): Promise<number> {

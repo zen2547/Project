@@ -92,8 +92,8 @@ Parallel work: the Figma tasks (T5–T7, Palm) and the API tasks (T8–T12, Clau
 ### Checkpoints after T17, T20, T24, T26
 
 ### Phase E: Polish
-- [ ] T27: Accessibility + responsive pass
-- [ ] T28: Playwright main flow + README
+- [x] T27: Accessibility + responsive pass
+- [x] T28: Playwright main flow + README
 
 ### Checkpoint E: complete
 

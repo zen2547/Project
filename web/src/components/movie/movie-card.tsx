@@ -15,7 +15,7 @@ export function MovieCard({ movie }: { movie: MovieCardData }) {
   return (
     <Link
       href={`/movies/${movie.id}`}
-      className="group flex min-w-0 flex-col gap-2 rounded-sm outline-offset-4"
+      className="group relative flex min-w-0 flex-col gap-2 rounded-sm outline-offset-4"
       prefetch={false}
     >
       <Poster

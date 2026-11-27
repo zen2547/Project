@@ -56,7 +56,13 @@ async function Movie({ params, searchParams }: { params: Params; searchParams: S
   }
   const credits = await getCredits(id).catch(() => null);
   const returnHere = signInHref(`/movies/${id}`);
-  const meta = [movie.releaseYear, certificationLabel(movie.certification), formatRuntime(movie.runtimeMinutes)].filter(Boolean).join(" · ");
+  const meta = [
+    movie.releaseYear,
+    certificationLabel(movie.certification),
+    formatRuntime(movie.runtimeMinutes),
+  ]
+    .filter(Boolean)
+    .join(" · ");
   const firstGenre = movie.genres[0]?.name;
 
   return (
@@ -65,13 +71,18 @@ async function Movie({ params, searchParams }: { params: Params; searchParams: S
       <header className="grid grid-cols-[110px_minmax(0,1fr)] gap-4 py-6 md:grid-cols-[220px_minmax(0,1fr)] md:gap-8 md:py-8">
         <Poster title={movie.title} posterUrl={movie.posterUrl} genre={firstGenre} size="lg" priority />
         <div className="flex min-w-0 flex-col gap-3">
-          <h1 className="text-[26px] leading-tight font-bold md:text-[56px] md:leading-[60px]">{movie.title}</h1>
+          <h1 className="text-[26px] leading-tight font-bold md:text-[56px] md:leading-[60px]">
+            {movie.title}
+          </h1>
           {meta && <p className="text-sm text-muted-foreground">{meta}</p>}
           {movie.genres.length > 0 && (
             <ul className="flex flex-wrap gap-2" aria-label="Genres">
               {movie.genres.map((g) => (
                 <li key={g.id}>
-                  <Link href={browseHref({ genreId: g.id })} className="rounded-sm border border-border bg-secondary px-2.5 py-1 text-sm hover:border-input">
+                  <Link
+                    href={browseHref({ genreId: g.id })}
+                    className="rounded-sm border border-border bg-secondary px-2.5 py-1 text-sm hover:border-input"
+                  >
                     {g.name}
                   </Link>
                 </li>
@@ -90,7 +101,10 @@ async function Movie({ params, searchParams }: { params: Params; searchParams: S
           <Section title="Overview" hideTitle>
             {movie.synopsis && <p className="max-w-[65ch] leading-7">{movie.synopsis}</p>}
             <dl className="mt-4 grid gap-2 text-sm">
-              <PeopleRow label={movie.directors.length > 1 ? "Directors" : "Director"} people={movie.directors} />
+              <PeopleRow
+                label={movie.directors.length > 1 ? "Directors" : "Director"}
+                people={movie.directors}
+              />
               <PeopleRow label={movie.writers.length > 1 ? "Writers" : "Writer"} people={movie.writers} />
               <PeopleRow label="Stars" people={movie.stars} />
             </dl>
@@ -103,7 +117,12 @@ async function Movie({ params, searchParams }: { params: Params; searchParams: S
                 <ul className="mt-3 flex flex-col gap-1 text-sm">
                   {movie.trailers.slice(1).map((t) => (
                     <li key={t.id}>
-                      <a href={t.youtubeUrl} target="_blank" rel="noopener noreferrer" className="text-gold-text underline underline-offset-2">
+                      <a
+                        href={t.youtubeUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-gold-text underline underline-offset-2"
+                      >
                         {t.title}
                       </a>
                     </li>
@@ -118,7 +137,13 @@ async function Movie({ params, searchParams }: { params: Params; searchParams: S
               <ul className="grid auto-cols-[70%] grid-flow-col gap-3 overflow-x-auto pb-2 md:auto-cols-[calc((100%-36px)/4)]">
                 {movie.photos.map((p) => (
                   <li key={p.id} className="relative aspect-video overflow-hidden rounded-md bg-secondary">
-                    <Image src={p.url} alt={p.caption ?? `Still from ${movie.title}`} fill sizes="(min-width: 768px) 25vw, 70vw" className="object-cover" />
+                    <Image
+                      src={p.url}
+                      alt={p.caption ?? `Still from ${movie.title}`}
+                      fill
+                      sizes="(min-width: 768px) 25vw, 70vw"
+                      className="object-cover"
+                    />
                   </li>
                 ))}
               </ul>
@@ -136,7 +161,10 @@ async function Movie({ params, searchParams }: { params: Params; searchParams: S
               <ul className="flex flex-wrap gap-2">
                 {movie.keywords.map((k) => (
                   <li key={k.id}>
-                    <Link href={browseHref({ keywordId: k.id })} className="rounded-sm border border-border bg-secondary px-2.5 py-1 text-sm hover:border-input">
+                    <Link
+                      href={browseHref({ keywordId: k.id })}
+                      className="rounded-sm border border-border bg-secondary px-2.5 py-1 text-sm hover:border-input"
+                    >
                       {k.name}
                     </Link>
                   </li>
@@ -199,7 +227,14 @@ async function PersonalLibrary({ movieId, signIn }: { movieId: number; signIn: s
 
 async function PersonalReview({ movieId, signIn }: { movieId: number; signIn: string }) {
   const state = await getMyMovieState(movieId).catch(() => null);
-  return <ReviewPanel movieId={movieId} member={state !== null} myReview={state?.myReview ?? null} signInHref={signIn} />;
+  return (
+    <ReviewPanel
+      movieId={movieId}
+      member={state !== null}
+      myReview={state?.myReview ?? null}
+      signInHref={signIn}
+    />
+  );
 }
 
 async function ReviewList({ movieId, searchParams }: { movieId: number; searchParams: Search }) {
@@ -215,9 +250,8 @@ async function ReviewList({ movieId, searchParams }: { movieId: number; searchPa
             <div className="flex flex-wrap items-center gap-2">
               <span className="font-semibold">{r.author.displayName}</span>
               <span className="inline-flex h-6 min-w-8 items-center justify-center rounded-full bg-secondary px-2 text-sm font-semibold tabular-nums">
-                <span className="sr-only">Score </span>
-                {r.score}
-                <span className="sr-only"> of 10</span>
+                <span className="sr-only">{`Score ${r.score} of 10`}</span>
+                <span aria-hidden="true">{r.score}</span>
               </span>
               <span className="text-xs text-muted-foreground">
                 {formatDate(r.createdAt)}
@@ -239,11 +273,22 @@ async function ReviewList({ movieId, searchParams }: { movieId: number; searchPa
   );
 }
 
-function Section({ title, hideTitle, children }: { title: string; hideTitle?: boolean; children: ReactNode }) {
+function Section({
+  title,
+  hideTitle,
+  children,
+}: {
+  title: string;
+  hideTitle?: boolean;
+  children: ReactNode;
+}) {
   const id = title.toLowerCase().replace(/\s+/g, "-");
   return (
     <section aria-labelledby={id} className="border-t border-border py-6 first:border-t-0 first:pt-0">
-      <h2 id={id} className={hideTitle ? "sr-only" : "mb-4 text-xl font-semibold md:text-[28px] md:leading-[34px]"}>
+      <h2
+        id={id}
+        className={hideTitle ? "sr-only" : "mb-4 text-xl font-semibold md:text-[28px] md:leading-[34px]"}
+      >
         {title}
       </h2>
       {children}
@@ -260,7 +305,11 @@ function PeopleRow({ label, people }: { label: string; people: { personId: numbe
         {people.map((p, i) => (
           <span key={`${p.personId}-${i}`}>
             {i > 0 && ", "}
-            <Link href={`/people/${p.personId}`} className="text-gold-text underline underline-offset-2" prefetch={false}>
+            <Link
+              href={`/people/${p.personId}`}
+              className="text-gold-text underline underline-offset-2"
+              prefetch={false}
+            >
               {p.name}
             </Link>
           </span>
@@ -285,7 +334,11 @@ function ReviewListSkeleton() {
 
 function MovieSkeleton() {
   return (
-    <div className="mx-auto grid w-full max-w-[1280px] grid-cols-[110px_minmax(0,1fr)] gap-4 px-4 py-6 md:grid-cols-[220px_minmax(0,1fr)] md:gap-8 md:px-8 md:py-8" aria-busy="true" aria-label="Loading Movie">
+    <div
+      className="mx-auto grid w-full max-w-[1280px] grid-cols-[110px_minmax(0,1fr)] gap-4 px-4 py-6 md:grid-cols-[220px_minmax(0,1fr)] md:gap-8 md:px-8 md:py-8"
+      aria-busy="true"
+      aria-label="Loading Movie"
+    >
       <div className="aspect-[2/3] animate-pulse rounded-sm bg-secondary" />
       <div className="flex flex-col gap-3">
         <div className="h-9 w-4/5 animate-pulse rounded-sm bg-secondary" />

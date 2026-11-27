@@ -282,28 +282,28 @@ From here on, file paths in web tasks are relative to `web/`.
 **Dependencies:** T18 · **Files:** `src/app/page.tsx`, `src/components/movie-row.tsx`, tests · **Scope:** S
 
 ### Checkpoint after T26
-- [ ] All 9 pages are built and match the Figma key screens; review with Palm
+- [x] All 9 pages are built and match the Figma key screens; review with Palm
 
 ---
 
 ## Phase E: Polish
 
-### T27: Accessibility + responsive pass
+### T27: Accessibility + responsive pass ✅
 **Description:** Check every page at 390 / 768 / 1440 in both themes, run axe, and check focus order, focus visibility, alt text and headings. Fix what's found.
 **Acceptance criteria:**
-- [ ] No axe violations at "serious" or "critical" level on any page
-- [ ] Every action can be reached by keyboard alone
+- [x] No axe violations at "serious" or "critical" level on any page
+- [x] Every action can be reached by keyboard alone
 **Verification:** axe through Playwright (`@axe-core/playwright`: a new dependency, so ask first); manual check
 **Dependencies:** T26 · **Scope:** M
 
-### T28: Playwright main flow + README
+### T28: Playwright main flow + README ✅
 **Description:** The `imdb_web_test` DB is seeded before the run; the API and web start against it. Flow: Browse → search → Movie → Add to Watchlist (as a Guest → Sign in → back) → add → write a Review → see it on My Reviews → Sign out. README: setup, env, commands, screenshots.
 **Acceptance criteria:**
-- [ ] `pnpm test:e2e` runs the flow green from a clean DB
-- [ ] Following the README from a clean clone works
+- [x] `pnpm test:e2e` runs the flow green from a clean DB
+- [x] Following the README from a clean clone works
 **Verification:** Palm runs `pnpm test:e2e`
 **Dependencies:** T27 · **Files:** `playwright.config.ts`, `e2e/main-flow.spec.ts`, `e2e/global-setup.ts`, `README.md` · **Scope:** M
 
 ### Checkpoint E: complete
-- [ ] Every success criterion in the web specs is covered by a test
-- [ ] Review with Palm, then decide: deploy (Phase 4) or more features
+- [x] Every success criterion in the web specs is covered by a test
+- [x] Review with Palm, then decide: deploy (Phase 4) or more features

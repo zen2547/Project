@@ -55,7 +55,10 @@ export function ReviewPanel({ movieId, member, myReview, signInHref }: Props) {
 
   if (!member) {
     return (
-      <section aria-labelledby="your-review" className="flex flex-col gap-3 rounded-md border border-input p-4">
+      <section
+        aria-labelledby="your-review"
+        className="flex flex-col gap-3 rounded-md border border-input p-4"
+      >
         <h3 id="your-review" className="text-base font-semibold">
           Rate this Movie
         </h3>
@@ -69,15 +72,22 @@ export function ReviewPanel({ movieId, member, myReview, signInHref }: Props) {
 
   if (myReview && !editing) {
     return (
-      <section aria-labelledby="your-review" className="flex flex-col gap-3 rounded-md border border-input bg-card p-4">
+      <section
+        aria-labelledby="your-review"
+        className="flex flex-col gap-3 rounded-md border border-input bg-card p-4"
+      >
         <div className="flex items-center gap-2">
-          <h3 id="your-review" ref={headingRef} tabIndex={-1} className="text-base font-semibold outline-none">
+          <h3
+            id="your-review"
+            ref={headingRef}
+            tabIndex={-1}
+            className="text-base font-semibold outline-none"
+          >
             Your Review
           </h3>
           <span className="inline-flex h-6 min-w-8 items-center justify-center rounded-full bg-primary px-2 text-sm font-semibold text-primary-foreground tabular-nums">
-            <span className="sr-only">Score </span>
-            {myReview.score}
-            <span className="sr-only"> of 10</span>
+            <span className="sr-only">{`Score ${myReview.score} of 10`}</span>
+            <span aria-hidden="true">{myReview.score}</span>
           </span>
         </div>
         {myReview.comment ? (
@@ -118,7 +128,10 @@ function ReviewForm({
   onDone: () => void;
 }) {
   const router = useRouter();
-  const [state, formAction, pending] = useActionState<ReviewFormState, FormData>(saveReview.bind(null, movieId), {});
+  const [state, formAction, pending] = useActionState<ReviewFormState, FormData>(
+    saveReview.bind(null, movieId),
+    {},
+  );
   const [score, setScore] = useState<number | null>(existing?.score ?? null);
   const [comment, setComment] = useState(existing?.comment ?? "");
   const [restored, setRestored] = useState(false);
@@ -152,7 +165,11 @@ function ReviewForm({
   const tooLong = length > MAX;
 
   return (
-    <form action={formAction} aria-labelledby="your-review" className="flex flex-col gap-4 rounded-md border border-input bg-card p-4">
+    <form
+      action={formAction}
+      aria-labelledby="your-review"
+      className="flex flex-col gap-4 rounded-md border border-input bg-card p-4"
+    >
       <h3 id="your-review" ref={headingRef} tabIndex={-1} className="text-base font-semibold outline-none">
         {existing ? "Edit your Review" : "Your Review"}
       </h3>
@@ -162,7 +179,9 @@ function ReviewForm({
         </p>
       )}
       <ScorePicker name="score" value={score} onChange={setScore} />
-      {state.fieldErrors?.score && <p className="-mt-2 text-sm text-destructive">{state.fieldErrors.score}</p>}
+      {state.fieldErrors?.score && (
+        <p className="-mt-2 text-sm text-destructive">{state.fieldErrors.score}</p>
+      )}
       <div className="flex flex-col gap-1">
         <label htmlFor="review-comment" className="text-sm font-medium">
           Comment (optional)
@@ -179,8 +198,13 @@ function ReviewForm({
           className="min-h-24 w-full rounded-sm border border-input bg-secondary p-3 text-base focus-visible:outline-2 focus-visible:outline-ring aria-invalid:border-2 aria-invalid:border-destructive"
         />
         <div className="flex justify-between gap-2 text-xs">
-          <span className="text-destructive">{tooLong ? "Comment is longer than 2,000 characters" : state.fieldErrors?.comment}</span>
-          <span id="review-comment-count" className={length > WARN ? "text-destructive tabular-nums" : "text-muted-foreground tabular-nums"}>
+          <span className="text-destructive">
+            {tooLong ? "Comment is longer than 2,000 characters" : state.fieldErrors?.comment}
+          </span>
+          <span
+            id="review-comment-count"
+            className={length > WARN ? "text-destructive tabular-nums" : "text-muted-foreground tabular-nums"}
+          >
             {length.toLocaleString("en-GB")} / 2,000
           </span>
         </div>

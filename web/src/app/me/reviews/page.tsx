@@ -42,7 +42,10 @@ async function MyReviews({ searchParams }: Pick<PageProps<"/me/reviews">, "searc
 
   if (reviews.meta.total === 0) {
     return (
-      <EmptyState title="You haven't written a Review yet" action={{ href: "/movies", label: "Browse Movies" }}>
+      <EmptyState
+        title="You haven't written a Review yet"
+        action={{ href: "/movies", label: "Browse Movies" }}
+      >
         Pick a Score on any Movie page to write your first.
       </EmptyState>
     );
@@ -55,14 +58,17 @@ async function MyReviews({ searchParams }: Pick<PageProps<"/me/reviews">, "searc
           <li key={r.id} className="grid grid-cols-[64px_minmax(0,1fr)] gap-4 py-4">
             <Poster title={r.movie.title} posterUrl={r.movie.posterUrl} size="sm" />
             <div className="flex min-w-0 flex-col gap-1.5">
-              <Link href={`/movies/${r.movie.id}`} className="w-fit font-semibold hover:text-gold-text" prefetch={false}>
+              <Link
+                href={`/movies/${r.movie.id}`}
+                className="w-fit font-semibold hover:text-gold-text"
+                prefetch={false}
+              >
                 {r.movie.title} ({r.movie.releaseYear})
               </Link>
               <div className="flex items-center gap-2">
                 <span className="inline-flex h-6 min-w-8 items-center justify-center rounded-full bg-primary px-2 text-sm font-semibold text-primary-foreground tabular-nums">
-                  <span className="sr-only">Score </span>
-                  {r.score}
-                  <span className="sr-only"> of 10</span>
+                  <span className="sr-only">{`Score ${r.score} of 10`}</span>
+                  <span aria-hidden="true">{r.score}</span>
                 </span>
                 <span className="text-xs text-muted-foreground">
                   {formatDate(r.createdAt)}
