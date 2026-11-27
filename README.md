@@ -42,6 +42,7 @@ pnpm prisma migrate dev           # apply migrations to imdb_dev
 pnpm prisma db seed               # Admin + 12 Movies + 3 Members with 20 Reviews (re-run REPLACES the catalogue)
 pnpm import:tmdb --existing       # optional: posters and Trailers for the 12 seed Movies (needs TMDB_ACCESS_TOKEN in .env)
 pnpm import:tmdb --limit 100      # optional: 100 more real Movies from TMDB Top Rated
+pnpm import:tmdb --list thai        # optional: Thai films (also: popular, now-playing; or --id 27205, --search "Inception")
 
 pnpm start:dev                    # API → http://localhost:3000 (Swagger: /docs)
 pnpm --filter web dev             # Web → http://localhost:3001
@@ -55,7 +56,8 @@ pnpm --filter web dev             # Web → http://localhost:3001
 | `pnpm build` · `pnpm lint` · `pnpm test` | API build, oxlint (type-aware), unit tests |
 | `pnpm test:e2e` | API e2e against `imdb_test` (refuses any DB not named `*_test`) |
 | `pnpm prisma db seed` | Upsert the Admin from `.env`, replace the catalogue with 12 real Movies, add 3 Members (password in `prisma/seed-data/reviews.ts`) with 20 Reviews |
-| `pnpm import:tmdb [--limit N]` | Import TMDB Top Rated; re-running updates instead of duplicating; never touches Reviews |
+| `pnpm import:tmdb [--list top-rated\|popular\|now-playing\|thai] [--limit N]` | Import a TMDB list (default Top Rated, 100); also fills Thai title and synopsis, Genre Thai names and the Thai watch providers (Streaming Links); re-running updates instead of duplicating; never touches Reviews, My Services or Admin Streaming Links |
+| `pnpm import:tmdb --id <n>` / `--search "<title>"` | Import one Movie by TMDB id, or the first TMDB search result for a title (prints what it imported; no match exits 1) |
 | `pnpm import:tmdb --existing` | Re-import every Movie that already has a `tmdbId` (e.g. give the seed Movies posters); same rules, creates nothing new |
 | `pnpm openapi:export` | Write `openapi.json` (no DB needed); commit it after any route change |
 | `pnpm --filter web dev` | Web app on port 3001 |
