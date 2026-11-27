@@ -18,6 +18,9 @@ const releaseYear = z
 const certification = z.enum(Certification);
 const runtimeMinutes = z.number().int().min(1).max(600);
 const synopsis = z.string().trim().min(1).max(2000);
+// Thai text (SPEC-web-i18n.md) has the same limits as the English fields.
+const titleTh = title;
+const synopsisTh = synopsis;
 
 // Body ids must be real numbers (not "7"); duplicates are dropped.
 const idList = z
@@ -29,10 +32,12 @@ const idList = z
 // `reviewCount` (owned by the reviews module) are kept out of the API.
 export const createMovieSchema = z.strictObject({
   title,
+  titleTh: titleTh.optional(),
   releaseYear,
   certification: certification.optional(),
   runtimeMinutes: runtimeMinutes.optional(),
   synopsis: synopsis.optional(),
+  synopsisTh: synopsisTh.optional(),
   posterUrl: httpsUrlSchema.optional(),
   genreIds: idList.optional(),
   keywordIds: idList.optional(),
@@ -44,10 +49,12 @@ export type CreateMovieDto = z.infer<typeof createMovieSchema>;
 export const updateMovieSchema = z
   .strictObject({
     title: title.optional(),
+    titleTh: titleTh.nullable().optional(),
     releaseYear: releaseYear.optional(),
     certification: certification.optional(),
     runtimeMinutes: runtimeMinutes.nullable().optional(),
     synopsis: synopsis.nullable().optional(),
+    synopsisTh: synopsisTh.nullable().optional(),
     posterUrl: httpsUrlSchema.nullable().optional(),
     genreIds: idList.optional(),
     keywordIds: idList.optional(),

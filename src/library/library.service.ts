@@ -11,6 +11,7 @@ import {
 export type MovieCard = {
   id: number;
   title: string;
+  titleTh: string | null;
   releaseYear: number;
   posterUrl: string | null;
   communityRating: { average: number; count: number } | null;
@@ -19,6 +20,7 @@ export type MovieCard = {
 export const toMovieCard = (m: MovieCardRow): MovieCard => ({
   id: m.id,
   title: m.title,
+  titleTh: m.titleTh,
   releaseYear: m.releaseYear,
   posterUrl: m.posterUrl,
   communityRating: toCommunityRating(m.ratingAvg, m.reviewCount),

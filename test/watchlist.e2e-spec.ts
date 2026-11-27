@@ -49,6 +49,7 @@ describe('library: /me/watchlist (e2e)', () => {
           movie: {
             id: movieId,
             title: 'Parasite',
+            titleTh: null,
             releaseYear: 2019,
             posterUrl: null,
             communityRating: null,

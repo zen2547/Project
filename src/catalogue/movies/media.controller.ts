@@ -7,6 +7,7 @@ import {
   Param,
   Post,
   Put,
+  Query,
 } from '@nestjs/common';
 import { Role } from '../../identity/decorators/role.decorator.js';
 import { idParamSchema } from '../../common/id-param.schema.js';
@@ -14,9 +15,11 @@ import { MediaService } from './media.service.js';
 import {
   createPhotoSchema,
   createTrailerSchema,
+  deleteStreamingLinkQuerySchema,
   streamingLinkSchema,
   type CreatePhotoDto,
   type CreateTrailerDto,
+  type DeleteStreamingLinkQuery,
   type StreamingLinkDto,
 } from './dto/media.dto.js';
 import {
@@ -93,7 +96,9 @@ export class MediaController {
   deleteStreamingLink(
     @Param('movieId', { schema: idParamSchema }) movieId: number,
     @Param('serviceId', { schema: idParamSchema }) serviceId: number,
+    @Query({ schema: deleteStreamingLinkQuerySchema })
+    query: DeleteStreamingLinkQuery,
   ) {
-    return this.media.deleteStreamingLink(movieId, serviceId);
+    return this.media.deleteStreamingLink(movieId, serviceId, query.access);
   }
 }

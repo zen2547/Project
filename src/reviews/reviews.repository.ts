@@ -19,6 +19,7 @@ export type ReviewWithAuthor = Prisma.ReviewGetPayload<{
 const myMovieSelect = {
   id: true,
   title: true,
+  titleTh: true,
   releaseYear: true,
   posterUrl: true,
 } satisfies Prisma.MovieSelect;

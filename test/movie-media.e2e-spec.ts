@@ -174,6 +174,7 @@ describe('catalogue: Movie media (e2e)', () => {
       }).expect(200);
       expect(first.body).toEqual({
         service: { id: netflix, name: 'Netflix', logoUrl: null },
+        access: 'INCLUDED',
         url: 'https://www.netflix.com/title/1',
       });
 

@@ -329,6 +329,14 @@
             }
           },
           {
+            "name": "serviceIds",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "name": "year",
             "required": false,
             "in": "query",
@@ -432,6 +440,11 @@
                     "minLength": 1,
                     "maxLength": 200
                   },
+                  "titleTh": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
                   "releaseYear": {
                     "type": "integer",
                     "minimum": 1888,
@@ -454,6 +467,11 @@
                     "maximum": 600
                   },
                   "synopsis": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  },
+                  "synopsisTh": {
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 2000
@@ -629,6 +647,12 @@
                     "minLength": 1,
                     "maxLength": 200
                   },
+                  "titleTh": {
+                    "nullable": true,
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
                   "releaseYear": {
                     "type": "integer",
                     "minimum": 1888,
@@ -652,6 +676,12 @@
                     "maximum": 600
                   },
                   "synopsis": {
+                    "nullable": true,
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  },
+                  "synopsisTh": {
                     "nullable": true,
                     "type": "string",
                     "minLength": 1,
@@ -1625,6 +1655,16 @@
                     "type": "string",
                     "maxLength": 2048,
                     "format": "uri"
+                  },
+                  "access": {
+                    "default": "INCLUDED",
+                    "type": "string",
+                    "enum": [
+                      "INCLUDED",
+                      "FREE",
+                      "RENT",
+                      "BUY"
+                    ]
                   }
                 },
                 "required": [
@@ -1721,6 +1761,20 @@
               "minimum": 0,
               "exclusiveMinimum": true,
               "maximum": 9007199254740991
+            }
+          },
+          {
+            "name": "access",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "INCLUDED",
+                "FREE",
+                "RENT",
+                "BUY"
+              ]
             }
           }
         ],
@@ -2230,6 +2284,12 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 50
+                  },
+                  "nameTh": {
+                    "nullable": true,
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 50
                   }
                 },
                 "required": [
@@ -2327,6 +2387,12 @@
                 "type": "object",
                 "properties": {
                   "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 50
+                  },
+                  "nameTh": {
+                    "nullable": true,
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 50
@@ -2823,6 +2889,11 @@
                     "type": "string",
                     "maxLength": 2048,
                     "format": "uri"
+                  },
+                  "searchUrl": {
+                    "type": "string",
+                    "maxLength": 2048,
+                    "format": "uri"
                   }
                 },
                 "required": [
@@ -2925,6 +2996,12 @@
                     "maxLength": 50
                   },
                   "logoUrl": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 2048,
+                    "format": "uri"
+                  },
+                  "searchUrl": {
                     "nullable": true,
                     "type": "string",
                     "maxLength": 2048,
@@ -3540,6 +3617,116 @@
         ]
       }
     },
+    "/me/services": {
+      "get": {
+        "operationId": "MyServicesController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyServices"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired access token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Library"
+        ],
+        "x-access": "Member",
+        "description": "**Access:** Member",
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "put": {
+        "operationId": "MyServicesController_replace",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "serviceIds": {
+                    "maxItems": 20,
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "exclusiveMinimum": true,
+                      "maximum": 9007199254740991
+                    }
+                  }
+                },
+                "required": [
+                  "serviceIds"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyServices"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Unknown Streaming Service id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired access token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Library"
+        ],
+        "x-access": "Member",
+        "description": "**Access:** Member",
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
     "/movies/{movieId}/reviews": {
       "get": {
         "operationId": "ReviewsController_list",
@@ -3986,6 +4173,11 @@
           "title": {
             "type": "string"
           },
+          "titleTh": {
+            "nullable": true,
+            "description": "Thai title",
+            "type": "string"
+          },
           "releaseYear": {
             "type": "integer",
             "minimum": -9007199254740991,
@@ -4012,6 +4204,7 @@
         "required": [
           "id",
           "title",
+          "titleTh",
           "releaseYear",
           "certification",
           "runtimeMinutes",
@@ -4089,6 +4282,11 @@
           "title": {
             "type": "string"
           },
+          "titleTh": {
+            "nullable": true,
+            "description": "Thai title",
+            "type": "string"
+          },
           "releaseYear": {
             "type": "integer",
             "minimum": -9007199254740991,
@@ -4105,6 +4303,11 @@
           },
           "synopsis": {
             "nullable": true,
+            "type": "string"
+          },
+          "synopsisTh": {
+            "nullable": true,
+            "description": "Thai synopsis",
             "type": "string"
           },
           "posterUrl": {
@@ -4212,16 +4415,26 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/StreamingLink"
-            }
+            },
+            "description": "Sorted Included, Free, Rent, Buy, then by service name"
+          },
+          "streamingCheckedAt": {
+            "nullable": true,
+            "description": "When the Import last read where-to-watch data for this Movie; null if never",
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
           }
         },
         "required": [
           "id",
           "title",
+          "titleTh",
           "releaseYear",
           "certification",
           "runtimeMinutes",
           "synopsis",
+          "synopsisTh",
           "posterUrl",
           "genres",
           "keywords",
@@ -4231,7 +4444,8 @@
           "trailers",
           "photos",
           "communityRating",
-          "streamingLinks"
+          "streamingLinks",
+          "streamingCheckedAt"
         ],
         "additionalProperties": false
       },
@@ -4245,11 +4459,17 @@
           },
           "name": {
             "type": "string"
+          },
+          "nameTh": {
+            "nullable": true,
+            "description": "Thai name",
+            "type": "string"
           }
         },
         "required": [
           "id",
-          "name"
+          "name",
+          "nameTh"
         ],
         "additionalProperties": false
       },
@@ -4322,7 +4542,10 @@
         "type": "object",
         "properties": {
           "service": {
-            "$ref": "#/components/schemas/StreamingService"
+            "$ref": "#/components/schemas/StreamingServiceRef"
+          },
+          "access": {
+            "$ref": "#/components/schemas/Access"
           },
           "url": {
             "type": "string",
@@ -4331,11 +4554,12 @@
         },
         "required": [
           "service",
+          "access",
           "url"
         ],
         "additionalProperties": false
       },
-      "StreamingService": {
+      "StreamingServiceRef": {
         "type": "object",
         "properties": {
           "id": {
@@ -4358,6 +4582,16 @@
           "logoUrl"
         ],
         "additionalProperties": false
+      },
+      "Access": {
+        "type": "string",
+        "enum": [
+          "INCLUDED",
+          "FREE",
+          "RENT",
+          "BUY"
+        ],
+        "description": "INCLUDED in the subscription, FREE (maybe with ads), RENT or BUY"
       },
       "MovieCredits": {
         "type": "object",
@@ -4534,6 +4768,11 @@
                     "title": {
                       "type": "string"
                     },
+                    "titleTh": {
+                      "nullable": true,
+                      "description": "Thai title",
+                      "type": "string"
+                    },
                     "releaseYear": {
                       "type": "integer",
                       "minimum": -9007199254740991,
@@ -4548,6 +4787,7 @@
                   "required": [
                     "id",
                     "title",
+                    "titleTh",
                     "releaseYear",
                     "posterUrl"
                   ],
@@ -4610,6 +4850,37 @@
         ],
         "additionalProperties": false
       },
+      "StreamingService": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "name": {
+            "type": "string"
+          },
+          "logoUrl": {
+            "nullable": true,
+            "type": "string",
+            "format": "uri"
+          },
+          "searchUrl": {
+            "nullable": true,
+            "description": "https template with {query} (the Movie title) for a search on the service; null when unknown",
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "logoUrl",
+          "searchUrl"
+        ],
+        "additionalProperties": false
+      },
       "Watchlist": {
         "type": "object",
         "properties": {
@@ -4658,6 +4929,11 @@
           "title": {
             "type": "string"
           },
+          "titleTh": {
+            "nullable": true,
+            "description": "Thai title",
+            "type": "string"
+          },
           "releaseYear": {
             "type": "integer",
             "minimum": -9007199254740991,
@@ -4675,6 +4951,7 @@
         "required": [
           "id",
           "title",
+          "titleTh",
           "releaseYear",
           "posterUrl",
           "communityRating"
@@ -4754,6 +5031,22 @@
           "myReview"
         ],
         "additionalProperties": false
+      },
+      "MyServices": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StreamingServiceRef"
+            }
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "additionalProperties": false,
+        "description": "The Member's own Streaming Services, sorted by name"
       },
       "MovieReviews": {
         "type": "object",
@@ -4935,6 +5228,11 @@
               "title": {
                 "type": "string"
               },
+              "titleTh": {
+                "nullable": true,
+                "description": "Thai title",
+                "type": "string"
+              },
               "releaseYear": {
                 "type": "integer",
                 "minimum": -9007199254740991,
@@ -4949,6 +5247,7 @@
             "required": [
               "id",
               "title",
+              "titleTh",
               "releaseYear",
               "posterUrl"
             ],

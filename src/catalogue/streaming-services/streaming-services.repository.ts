@@ -9,6 +9,7 @@ import {
 export type StreamingServiceData = {
   name?: string;
   logoUrl?: string | null;
+  searchUrl?: string | null;
 };
 
 // Same contract as GenresRepository:
@@ -32,6 +33,7 @@ export class StreamingServicesRepository {
   async create(data: {
     name: string;
     logoUrl?: string;
+    searchUrl?: string;
   }): Promise<StreamingService | 'duplicate'> {
     try {
       return await this.prisma.streamingService.create({ data });

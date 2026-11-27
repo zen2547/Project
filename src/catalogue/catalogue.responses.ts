@@ -20,18 +20,44 @@ const httpsUrl = z.url();
 // ─── taxonomy ───
 
 export const genreResponse = z
-  .object({ id, name: z.string() })
+  .object({
+    id,
+    name: z.string(),
+    nameTh: z.string().nullable().meta({ description: 'Thai name' }),
+  })
   .meta({ id: 'Genre' });
 
 export const keywordResponse = z
   .object({ id, name: z.string() })
   .meta({ id: 'Keyword' });
 
-export const streamingServiceResponse = z
+// The service as a Streaming Link or a Member's My Services shows it.
+export const streamingServiceRefResponse = z
   .object({ id, name: z.string(), logoUrl: httpsUrl.nullable() })
+  .meta({ id: 'StreamingServiceRef' });
+
+export const streamingServiceResponse = streamingServiceRefResponse
+  .extend({
+    searchUrl: httpsUrl.nullable().meta({
+      description:
+        'https template with {query} (the Movie title) for a search on the service; null when unknown',
+    }),
+  })
   .meta({ id: 'StreamingService' });
 
+export const accessResponse = z.enum(['INCLUDED', 'FREE', 'RENT', 'BUY']).meta({
+  id: 'Access',
+  description:
+    'INCLUDED in the subscription, FREE (maybe with ads), RENT or BUY',
+});
+
 // ─── movies ───
+
+// Thai title (SPEC-web-i18n.md); null when the Movie has none.
+export const titleTh = z
+  .string()
+  .nullable()
+  .meta({ description: 'Thai title' });
 
 export const certificationResponse = z
   .enum(['G', 'PG', 'PG_13', 'R', 'NC_17', 'NOT_RATED'])
@@ -52,6 +78,7 @@ export const movieListItemResponse = z
   .object({
     id,
     title: z.string(),
+    titleTh,
     releaseYear: z.number().int(),
     certification: certificationResponse,
     runtimeMinutes: z.number().int().nullable(),
@@ -73,17 +100,23 @@ export const photoResponse = z
   .meta({ id: 'Photo' });
 
 export const streamingLinkResponse = z
-  .object({ service: streamingServiceResponse, url: httpsUrl })
+  .object({
+    service: streamingServiceRefResponse,
+    access: accessResponse,
+    url: httpsUrl,
+  })
   .meta({ id: 'StreamingLink' });
 
 export const moviePageResponse = z
   .object({
     id,
     title: z.string(),
+    titleTh,
     releaseYear: z.number().int(),
     certification: certificationResponse,
     runtimeMinutes: z.number().int().nullable(),
     synopsis: z.string().nullable(),
+    synopsisTh: z.string().nullable().meta({ description: 'Thai synopsis' }),
     posterUrl: httpsUrl.nullable(),
     genres: z.array(genreResponse),
     keywords: z.array(keywordResponse),
@@ -95,7 +128,13 @@ export const moviePageResponse = z
     trailers: z.array(trailerResponse),
     photos: z.array(photoResponse),
     communityRating: communityRatingResponse,
-    streamingLinks: z.array(streamingLinkResponse),
+    streamingLinks: z.array(streamingLinkResponse).meta({
+      description: 'Sorted Included, Free, Rent, Buy, then by service name',
+    }),
+    streamingCheckedAt: z.iso.datetime().nullable().meta({
+      description:
+        'When the Import last read where-to-watch data for this Movie; null if never',
+    }),
   })
   .meta({ id: 'MoviePage' });
 
@@ -145,6 +184,7 @@ export const personPageResponse = personDetailsResponse
         movie: z.object({
           id,
           title: z.string(),
+          titleTh,
           releaseYear: z.number().int(),
           posterUrl: httpsUrl.nullable(),
         }),

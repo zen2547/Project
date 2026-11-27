@@ -48,6 +48,7 @@ describe('library: /me/watched (e2e)', () => {
       movie: {
         id: movieId,
         title: 'Spirited Away',
+        titleTh: null,
         releaseYear: 2001,
         posterUrl: null,
         communityRating: null,
