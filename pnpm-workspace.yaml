@@ -12,3 +12,6 @@ allowBuilds:
   unrs-resolver: false
   # @nestjs/swagger depends on it; its postinstall only sends usage telemetry.
   '@scarf/scarf': false
+  # next-intl and @nestjs/cli pull these in; their prebuilt binaries ship as optional packages.
+  '@parcel/watcher': false
+  '@swc/core': false
