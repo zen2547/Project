@@ -8,6 +8,7 @@ import { IdentityModule } from './identity/identity.module.js';
 import { CatalogueModule } from './catalogue/catalogue.module.js';
 import { LibraryModule } from './library/library.module.js';
 import { ReviewsModule } from './reviews/reviews.module.js';
+import { TmdbModule } from './tmdb/tmdb.module.js';
 
 // identity → catalogue → library → reviews (CAPABILITY-MAP.md).
 @Module({
@@ -18,6 +19,7 @@ import { ReviewsModule } from './reviews/reviews.module.js';
     CatalogueModule,
     LibraryModule,
     ReviewsModule,
+    TmdbModule,
   ],
   providers: [{ provide: APP_FILTER, useClass: GlobalExceptionFilter }],
 })

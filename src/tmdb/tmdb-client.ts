@@ -3,6 +3,7 @@ import type {
   TmdbMovie,
   TmdbMoviePage,
   TmdbPerson,
+  TmdbSearchPage,
 } from './tmdb-types.js';
 
 export const IMPORT_LISTS = [
@@ -21,8 +22,11 @@ const LIST_PATHS: Record<ImportList, string> = {
   thai: '/discover/movie?with_original_language=th&sort_by=vote_count.desc',
 };
 
+/** TMDB could not be asked or did not answer well (HTTP error or unreachable). */
+export class TmdbRequestError extends Error {}
+
 /** TMDB answered 404: what was asked for does not exist. */
-export class TmdbNotFoundError extends Error {}
+export class TmdbNotFoundError extends TmdbRequestError {}
 
 // The Import talks to TMDB only through this interface, so tests pass a fake
 // client with fixture JSON and never call the real API.
@@ -31,6 +35,8 @@ export interface TmdbClient {
   listMovieIds(list: ImportList, limit: number): Promise<number[]>;
   /** The first search result for a title, or null when there is none. */
   searchMovieId(query: string): Promise<number | null>;
+  /** One page of TMDB search results (`include_adult=false`), for the API. */
+  searchMovies(query: string, page: number): Promise<TmdbSearchPage>;
   /** TMDB genre id → Thai name (`/genre/movie/list?language=th`). */
   genreNamesTh(): Promise<Map<number, string>>;
   movie(id: number): Promise<TmdbMovie>;
@@ -42,9 +48,11 @@ export type TmdbHttpClientOptions = {
   sleep?: (ms: number) => Promise<void>;
   maxInFlight?: number;
   maxRetries?: number;
+  /** Where TMDB lives; only a local fake server (Playwright) changes it. */
+  baseUrl?: string;
 };
 
-const BASE_URL = 'https://api.themoviedb.org/3';
+export const TMDB_BASE_URL = 'https://api.themoviedb.org/3';
 const LIST_PAGE_SIZE = 20;
 const APPEND =
   'credits,keywords,videos,images,release_dates,translations,watch/providers';
@@ -63,6 +71,7 @@ export class TmdbHttpClient implements TmdbClient {
   private readonly sleep: (ms: number) => Promise<void>;
   private readonly maxInFlight: number;
   private readonly maxRetries: number;
+  private readonly baseUrl: string;
   private inFlight = 0;
   private readonly waiting: (() => void)[] = [];
 
@@ -74,6 +83,7 @@ export class TmdbHttpClient implements TmdbClient {
     this.sleep = options.sleep ?? defaultSleep;
     this.maxInFlight = options.maxInFlight ?? 4;
     this.maxRetries = options.maxRetries ?? 3;
+    this.baseUrl = options.baseUrl ?? TMDB_BASE_URL;
   }
 
   async searchMovieId(query: string): Promise<number | null> {
@@ -81,6 +91,12 @@ export class TmdbHttpClient implements TmdbClient {
       `/search/movie?query=${encodeURIComponent(query)}`,
     );
     return body.results[0]?.id ?? null;
+  }
+
+  searchMovies(query: string, page: number): Promise<TmdbSearchPage> {
+    return this.get<TmdbSearchPage>(
+      `/search/movie?query=${encodeURIComponent(query)}&include_adult=false&page=${page}`,
+    );
   }
 
   async genreNamesTh(): Promise<Map<number, string>> {
@@ -117,19 +133,29 @@ export class TmdbHttpClient implements TmdbClient {
     await this.acquire();
     try {
       for (let attempt = 0; ; attempt += 1) {
-        const res = await this.fetchFn(`${BASE_URL}${path}`, {
-          headers: {
-            Authorization: `Bearer ${this.accessToken}`,
-            Accept: 'application/json',
-          },
-        });
+        let res: Response;
+        try {
+          res = await this.fetchFn(`${this.baseUrl}${path}`, {
+            headers: {
+              Authorization: `Bearer ${this.accessToken}`,
+              Accept: 'application/json',
+            },
+          });
+        } catch (cause) {
+          // DNS, refused connection, timeout…
+          throw new TmdbRequestError(
+            `TMDB unreachable on ${path.split('?')[0]}`,
+            { cause },
+          );
+        }
         if (res.status === 429 && attempt < this.maxRetries) {
           await this.sleep(retryAfterMs(res.headers.get('retry-after')));
           continue;
         }
         if (!res.ok) {
           // Path only (no query string, no token): safe to print.
-          const Failure = res.status === 404 ? TmdbNotFoundError : Error;
+          const Failure =
+            res.status === 404 ? TmdbNotFoundError : TmdbRequestError;
           throw new Failure(`TMDB ${res.status} on ${path.split('?')[0]}`);
         }
         return (await res.json()) as T;

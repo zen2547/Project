@@ -1,7 +1,7 @@
 import type {
   Access,
   Certification,
-} from '../../src/prisma/generated/prisma/enums.js';
+} from '../prisma/generated/prisma/enums.js';
 import type {
   TmdbMovie,
   TmdbPerson,
@@ -91,7 +91,7 @@ const textOrNull = (value: string | null | undefined): string | null => {
   return trimmed ? trimmed : null;
 };
 
-const imageUrl = (size: string, path: string | null | undefined) =>
+export const imageUrl = (size: string, path: string | null | undefined) =>
   path ? `${IMAGE_BASE}/${size}${path}` : null;
 
 const unique = <T>(items: T[]): T[] => [...new Set(items)];

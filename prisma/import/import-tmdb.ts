@@ -14,8 +14,8 @@ import {
   parseImportArgs,
   parseImportEnv,
 } from './import-options.js';
-import { importFromTmdb } from './run-import.js';
-import { TmdbHttpClient } from './tmdb-client.js';
+import { importFromTmdb } from '../../src/tmdb/run-import.js';
+import { TmdbHttpClient } from '../../src/tmdb/tmdb-client.js';
 
 function describe(args: ImportArgs): string {
   switch (args.source) {

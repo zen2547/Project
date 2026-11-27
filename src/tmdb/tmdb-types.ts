@@ -90,3 +90,16 @@ export type TmdbMoviePage = {
 
 // GET /genre/movie/list?language=th
 export type TmdbGenreList = { genres: { id: number; name: string }[] };
+
+// GET /search/movie?query=…&page=N
+export type TmdbSearchResult = {
+  id: number;
+  title: string;
+  release_date?: string | null;
+  poster_path?: string | null;
+};
+export type TmdbSearchPage = {
+  page: number;
+  total_pages: number;
+  results: TmdbSearchResult[];
+};

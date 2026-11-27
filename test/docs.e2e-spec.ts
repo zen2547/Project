@@ -98,6 +98,8 @@ const ROUTES: [string, string, Access][] = [
   ['get', '/me/movies/{movieId}', 'Member'],
   ['get', '/me/services', 'Member'],
   ['put', '/me/services', 'Member'],
+  ['get', '/tmdb/search', 'Member'],
+  ['post', '/tmdb/movies/{tmdbId}', 'Member'],
 ];
 
 const operationsOf = (doc: Document) =>
@@ -130,7 +132,7 @@ describe('OpenAPI document (e2e)', () => {
       .sort();
     const expected = ROUTES.map(([m, p]) => `${m.toUpperCase()} ${p}`).sort();
     expect(listed).toEqual(expected);
-    expect(listed).toHaveLength(50);
+    expect(listed).toHaveLength(52);
   });
 
   it.each(ROUTES)('%s %s is labelled %s', (method, path, access) => {
