@@ -1,6 +1,7 @@
 "use client";
 
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { MovieCard, type MovieCardData } from "@/components/movie/movie-card";
@@ -19,6 +20,7 @@ const ITEM =
 type Props = { title: string; seeAllHref: string; movies: MovieCardData[] };
 
 export function MovieRow({ title, seeAllHref, movies }: Props) {
+  const t = useTranslations("MovieRow");
   const headingId = useId();
   const scroller = useRef<HTMLUListElement>(null);
   const [edges, setEdges] = useState({ start: true, end: false });
@@ -49,7 +51,7 @@ export function MovieRow({ title, seeAllHref, movies }: Props) {
           <Button
             variant="glass"
             size="icon-sm"
-            aria-label={`Scroll ${title} back`}
+            aria-label={t("scrollBack", { title })}
             disabled={edges.start}
             onClick={() => scrollByPage(-1)}
           >
@@ -58,7 +60,7 @@ export function MovieRow({ title, seeAllHref, movies }: Props) {
           <Button
             variant="glass"
             size="icon-sm"
-            aria-label={`Scroll ${title} forward`}
+            aria-label={t("scrollForward", { title })}
             disabled={edges.end}
             onClick={() => scrollByPage(1)}
           >
@@ -67,17 +69,17 @@ export function MovieRow({ title, seeAllHref, movies }: Props) {
         </div>
         <Link
           href={seeAllHref}
-          aria-label={`See all ${title}`}
+          aria-label={t("seeAllLabel", { title })}
           className="text-sm font-medium text-gold-text hover:underline"
           prefetch={false}
         >
-          See all
+          {t("seeAll")}
         </Link>
       </RowHeader>
       <ul
         ref={scroller}
         onScroll={updateEdges}
-        aria-label={`${title}, scrolls sideways`}
+        aria-label={t("rowLabel", { title })}
         data-testid="movie-row-scroller"
         className="relative -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto overscroll-x-contain px-4 pb-2 motion-safe:scroll-smooth md:-mx-6 md:scroll-px-6 md:px-6 xl:mx-0 xl:scroll-px-0 xl:px-0"
       >

@@ -1,9 +1,11 @@
 "use client";
 
 import { EyeIcon, EyeOffIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { useActionState, useId, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { useApiMessage } from "@/lib/api/messages";
 import type { AuthField, AuthFormState } from "@/lib/session/forms";
 import { cn } from "@/lib/utils";
 
@@ -20,6 +22,8 @@ type Props = {
  * Display Name come back through `defaultValue` and the password field is left empty on purpose.
  */
 export function AuthForm({ mode, action, returnTo, notice }: Props) {
+  const t = useTranslations("AuthForm");
+  const message = useApiMessage();
   const [state, formAction, pending] = useActionState(action, {});
   const [showPassword, setShowPassword] = useState(false);
   const signUp = mode === "sign-up";
@@ -38,12 +42,12 @@ export function AuthForm({ mode, action, returnTo, notice }: Props) {
       <div aria-live="polite">
         {state.form && (
           <p id={errorId} role="alert" className="rounded-md border border-destructive p-3 text-sm text-destructive">
-            {state.form.join(" ")}
+            {state.form.map(message).join(" ")}
           </p>
         )}
       </div>
 
-      <Field name="email" label="Email" error={state.fields?.email}>
+      <Field name="email" label={t("email")} error={state.fields?.email && message(state.fields.email)}>
         {(p) => (
           <input
             {...p}
@@ -56,7 +60,12 @@ export function AuthForm({ mode, action, returnTo, notice }: Props) {
         )}
       </Field>
 
-      <Field name="password" label="Password" error={state.fields?.password} hint={signUp ? "At least 8 characters" : undefined}>
+      <Field
+        name="password"
+        label={t("password")}
+        error={state.fields?.password && message(state.fields.password)}
+        hint={signUp ? t("passwordHint") : undefined}
+      >
         {(p) => (
           <div className="relative">
             <input
@@ -68,7 +77,7 @@ export function AuthForm({ mode, action, returnTo, notice }: Props) {
             <button
               type="button"
               onClick={() => setShowPassword((s) => !s)}
-              aria-label={showPassword ? "Hide password" : "Show password"}
+              aria-label={showPassword ? t("hidePassword") : t("showPassword")}
               aria-pressed={showPassword}
               className="absolute top-1/2 right-1 flex size-9 -translate-y-1/2 items-center justify-center rounded-sm text-muted-foreground hover:text-foreground"
             >
@@ -79,7 +88,12 @@ export function AuthForm({ mode, action, returnTo, notice }: Props) {
       </Field>
 
       {signUp && (
-        <Field name="displayName" label="Display Name" error={state.fields?.displayName} hint="Shown on your Reviews, 2 to 40 characters">
+        <Field
+          name="displayName"
+          label={t("displayName")}
+          error={state.fields?.displayName && message(state.fields.displayName)}
+          hint={t("displayNameHint")}
+        >
           {(p) => (
             <input
               {...p}
@@ -95,13 +109,13 @@ export function AuthForm({ mode, action, returnTo, notice }: Props) {
       )}
 
       <Button type="submit" pending={pending} className="mt-2">
-        {signUp ? "Create account" : "Sign in"}
+        {signUp ? t("createAccount") : t("signIn")}
       </Button>
 
       <p className="text-sm text-muted-foreground">
-        {signUp ? "Already a Member? " : "New to Lumen? "}
+        {signUp ? t("alreadyMember") : t("newToLumen")}{" "}
         <Link href={otherHref} className="text-gold-text underline underline-offset-2">
-          {signUp ? "Sign in" : "Create an account"}
+          {signUp ? t("signIn") : t("createAnAccount")}
         </Link>
       </p>
     </form>

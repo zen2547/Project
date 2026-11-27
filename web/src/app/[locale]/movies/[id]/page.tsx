@@ -1,5 +1,7 @@
 import { ExternalLinkIcon } from "lucide-react";
 import type { Metadata } from "next";
+import { useTranslations } from "next-intl";
+import { getLocale, getTranslations } from "next-intl/server";
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import { notFound } from "next/navigation";
@@ -12,6 +14,7 @@ import { isApiError } from "@/lib/api/errors";
 import type { MoviePage } from "@/lib/api/types";
 import { getMyMovieState } from "@/lib/data/me";
 import { getCredits, getMovie, getMovieReviews } from "@/lib/data/movies";
+import { asLocale } from "@/lib/locale";
 import { certificationLabel, formatDate, formatRuntime } from "@/lib/format";
 import { browseHref } from "@/lib/movie-query";
 import { signInHref } from "@/lib/return-to";
@@ -25,13 +28,15 @@ type Search = PageProps<"/[locale]/movies/[id]">["searchParams"];
 const parseId = (raw: string) => (/^[1-9][0-9]{0,9}$/.test(raw) ? Number(raw) : null);
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/movies/[id]">): Promise<Metadata> {
-  const id = parseId((await params).id);
-  if (!id) return { title: "Movie not found" };
+  const { id: rawId, locale } = await params;
+  const t = await getTranslations({ locale: asLocale(locale), namespace: "MoviePage" });
+  const id = parseId(rawId);
+  if (!id) return { title: t("metaNotFound") };
   try {
     const movie = await getMovie(id);
     return { title: `${movie.title} (${movie.releaseYear})`, description: movie.synopsis ?? undefined };
   } catch {
-    return { title: "Movie" };
+    return { title: t("metaFallback") };
   }
 }
 
@@ -46,6 +51,8 @@ export default function MoviePageRoute({ params, searchParams }: PageProps<"/[lo
 
 async function Movie({ params, searchParams }: { params: Params; searchParams: Search }) {
   // A non-number id never reaches the API.
+  const t = await getTranslations("MoviePage");
+  const locale = asLocale(await getLocale());
   const id = parseId((await params).id);
   if (!id) notFound();
   let movie: MoviePage;
@@ -60,7 +67,7 @@ async function Movie({ params, searchParams }: { params: Params; searchParams: S
   const meta = [
     movie.releaseYear,
     certificationLabel(movie.certification),
-    formatRuntime(movie.runtimeMinutes),
+    formatRuntime(movie.runtimeMinutes, locale),
   ]
     .filter(Boolean)
     .join(" · ");
@@ -88,7 +95,7 @@ async function Movie({ params, searchParams }: { params: Params; searchParams: S
           </h1>
           {meta && <p className="text-sm text-muted-foreground">{meta}</p>}
           {movie.genres.length > 0 && (
-            <ul className="flex flex-wrap gap-2" aria-label="Genres">
+            <ul className="flex flex-wrap gap-2" aria-label={t("genres")}>
               {movie.genres.map((g) => (
                 <li key={g.id}>
                   <Link
@@ -110,20 +117,20 @@ async function Movie({ params, searchParams }: { params: Params; searchParams: S
 
       <div className="grid gap-x-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div className="min-w-0">
-          <Section title="Overview" hideTitle>
+          <Section id="overview" title={t("overview")} hideTitle>
             {movie.synopsis && <p className="max-w-[65ch] leading-7">{movie.synopsis}</p>}
             <dl className="mt-4 grid gap-2 text-sm">
               <PeopleRow
-                label={movie.directors.length > 1 ? "Directors" : "Director"}
+                label={t("director", { count: movie.directors.length })}
                 people={movie.directors}
               />
-              <PeopleRow label={movie.writers.length > 1 ? "Writers" : "Writer"} people={movie.writers} />
-              <PeopleRow label="Stars" people={movie.stars} />
+              <PeopleRow label={t("writer", { count: movie.writers.length })} people={movie.writers} />
+              <PeopleRow label={t("stars")} people={movie.stars} />
             </dl>
           </Section>
 
           {movie.trailers.length > 0 && (
-            <Section title="Trailer">
+            <Section id="trailer" title={t("trailer")}>
               <TrailerPlayer trailer={movie.trailers[0]} movieTitle={movie.title} />
               {movie.trailers.length > 1 && (
                 <ul className="mt-3 flex flex-col gap-1 text-sm">
@@ -145,13 +152,13 @@ async function Movie({ params, searchParams }: { params: Params; searchParams: S
           )}
 
           {movie.photos.length > 0 && (
-            <Section title="Photos">
+            <Section id="photos" title={t("photos")}>
               <ul className="grid auto-cols-[70%] grid-flow-col gap-3 overflow-x-auto pb-2 md:auto-cols-[calc((100%-36px)/4)]">
                 {movie.photos.map((p) => (
                   <li key={p.id} className="relative aspect-video overflow-hidden rounded-md bg-secondary">
                     <Image
                       src={p.url}
-                      alt={p.caption ?? `Still from ${movie.title}`}
+                      alt={p.caption ?? t("stillFrom", { title: movie.title })}
                       fill
                       sizes="(min-width: 768px) 25vw, 70vw"
                       className="object-cover"
@@ -163,13 +170,13 @@ async function Movie({ params, searchParams }: { params: Params; searchParams: S
           )}
 
           {credits && credits.cast.length > 0 && (
-            <Section title="Cast">
+            <Section id="cast" title={t("cast")}>
               <CastList cast={credits.cast} />
             </Section>
           )}
 
           {movie.keywords.length > 0 && (
-            <Section title="Keywords">
+            <Section id="keywords" title={t("keywords")}>
               <ul className="flex flex-wrap gap-2">
                 {movie.keywords.map((k) => (
                   <li key={k.id}>
@@ -185,7 +192,7 @@ async function Movie({ params, searchParams }: { params: Params; searchParams: S
             </Section>
           )}
 
-          <Section title="Reviews">
+          <Section id="reviews" title={t("reviews")}>
             <div className="flex flex-col gap-6">
               <Suspense fallback={<div className="h-40 motion-safe:animate-pulse rounded-md bg-secondary" />}>
                 <PersonalReview movieId={id} signIn={returnHere} />
@@ -199,7 +206,7 @@ async function Movie({ params, searchParams }: { params: Params; searchParams: S
 
         {movie.streamingLinks.length > 0 && (
           <aside className="min-w-0">
-            <Section title="Where to watch">
+            <Section id="where-to-watch" title={t("whereToWatch")}>
               <ul className="flex flex-wrap gap-2">
                 {movie.streamingLinks.map((s) => (
                   <li key={s.service.id}>
@@ -211,7 +218,7 @@ async function Movie({ params, searchParams }: { params: Params; searchParams: S
                     >
                       {s.service.name}
                       <ExternalLinkIcon className="size-3.5" aria-hidden="true" />
-                      <span className="sr-only">(opens in a new tab)</span>
+                      <span className="sr-only">{t("opensNewTab")}</span>
                     </a>
                   </li>
                 ))}
@@ -250,10 +257,13 @@ async function PersonalReview({ movieId, signIn }: { movieId: number; signIn: st
 }
 
 async function ReviewList({ movieId, searchParams }: { movieId: number; searchParams: Search }) {
+  const t = await getTranslations("MoviePage");
+  const ts = await getTranslations("ScorePicker");
+  const locale = asLocale(await getLocale());
   const raw = (await searchParams).reviewsPage;
   const page = Math.max(1, Number.parseInt(typeof raw === "string" ? raw : "1", 10) || 1);
   const reviews = await getMovieReviews(movieId, page);
-  if (reviews.meta.total === 0) return <p className="text-muted-foreground">No Reviews yet. Be the first.</p>;
+  if (reviews.meta.total === 0) return <p className="text-muted-foreground">{t("noReviews")}</p>;
   return (
     <div>
       <ul className="divide-y divide-border">
@@ -262,12 +272,12 @@ async function ReviewList({ movieId, searchParams }: { movieId: number; searchPa
             <div className="flex flex-wrap items-center gap-2">
               <span className="font-semibold">{r.author.displayName}</span>
               <span className="inline-flex h-6 min-w-8 items-center justify-center rounded-full bg-secondary px-2 text-sm font-semibold tabular-nums">
-                <span className="sr-only">{`Score ${r.score} of 10`}</span>
+                <span className="sr-only">{ts("option", { score: r.score })}</span>
                 <span aria-hidden="true">{r.score}</span>
               </span>
               <span className="text-xs text-muted-foreground">
-                {formatDate(r.createdAt)}
-                {r.updatedAt !== r.createdAt && " · edited"}
+                {formatDate(r.createdAt, locale)}
+                {r.updatedAt !== r.createdAt && ` · ${t("edited")}`}
               </span>
             </div>
             {r.comment && <p className="line-clamp-6 max-w-[65ch] whitespace-pre-line">{r.comment}</p>}
@@ -279,22 +289,23 @@ async function ReviewList({ movieId, searchParams }: { movieId: number; searchPa
         limit={reviews.meta.limit}
         total={reviews.meta.total}
         hrefFor={(p) => `/movies/${movieId}${p > 1 ? `?reviewsPage=${p}` : ""}#reviews`}
-        label="Reviews pages"
+        label={t("reviewsPages")}
       />
     </div>
   );
 }
 
 function Section({
+  id,
   title,
   hideTitle,
   children,
 }: {
+  id: string;
   title: string;
   hideTitle?: boolean;
   children: ReactNode;
 }) {
-  const id = title.toLowerCase().replace(/\s+/g, "-");
   return (
     <section aria-labelledby={id} className="border-t border-border py-6 first:border-t-0 first:pt-0">
       <h2
@@ -345,11 +356,12 @@ function ReviewListSkeleton() {
 }
 
 function MovieSkeleton() {
+  const t = useTranslations("MoviePage");
   return (
     <div
       className="mx-auto grid w-full max-w-[1280px] grid-cols-[110px_minmax(0,1fr)] gap-4 px-4 py-6 md:grid-cols-[220px_minmax(0,1fr)] md:gap-8 md:px-8 md:py-8"
       aria-busy="true"
-      aria-label="Loading Movie"
+      aria-label={t("loading")}
     >
       <div className="aspect-[2/3] motion-safe:animate-pulse rounded-sm bg-secondary" />
       <div className="flex flex-col gap-3">

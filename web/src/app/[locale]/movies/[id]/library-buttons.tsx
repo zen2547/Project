@@ -1,6 +1,7 @@
 "use client";
 
 import { CheckIcon, PlusIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -20,6 +21,7 @@ type Props = {
  * back with a toast. The label changes with the state, not only the colour (aria-pressed too).
  */
 export function LibraryButtons({ movieId, initial, signInHref }: Props) {
+  const t = useTranslations("LibraryButtons");
   const router = useRouter();
   const [state, setState] = useState<State>(initial ?? { inWatchlist: false, watched: false });
   const [, startTransition] = useTransition();
@@ -53,7 +55,7 @@ export function LibraryButtons({ movieId, initial, signInHref }: Props) {
         variant={inWl ? "default" : "secondary"}
         aria-pressed={inWl}
         className={inWl ? "bg-foreground text-background hover:bg-foreground/90" : undefined}
-        onClick={() => toggle("inWatchlist", setInWatchlist, "Couldn't update your Watchlist. Try again.")}
+        onClick={() => toggle("inWatchlist", setInWatchlist, t("watchlistFailed"))}
       >
         {inWl ? (
           <CheckIcon
@@ -64,13 +66,13 @@ export function LibraryButtons({ movieId, initial, signInHref }: Props) {
         ) : (
           <PlusIcon key="wl-off" aria-hidden="true" />
         )}
-        {inWl ? "In Watchlist" : "Watchlist"}
+        {inWl ? t("inWatchlist") : t("watchlist")}
       </Button>
       <Button
         variant={isW ? "default" : "secondary"}
         aria-pressed={isW}
         className={isW ? "bg-foreground text-background hover:bg-foreground/90" : undefined}
-        onClick={() => toggle("watched", setWatched, "Couldn't update your Watched list. Try again.")}
+        onClick={() => toggle("watched", setWatched, t("watchedFailed"))}
       >
         {isW && (
           <CheckIcon
@@ -79,7 +81,7 @@ export function LibraryButtons({ movieId, initial, signInHref }: Props) {
             className="animate-in fade-in duration-200 ease-(--ease-out-expo) motion-safe:zoom-in-50"
           />
         )}
-        {isW ? "Watched" : "Mark Watched"}
+        {isW ? t("watched") : t("markWatched")}
       </Button>
     </div>
   );
@@ -87,14 +89,15 @@ export function LibraryButtons({ movieId, initial, signInHref }: Props) {
 
 /** Same size as the real buttons while personal state loads: no layout shift. */
 export function LibraryButtonsPlaceholder() {
+  const t = useTranslations("LibraryButtons");
   return (
     <div className="flex flex-wrap gap-2">
       <Button variant="secondary" disabled>
         <PlusIcon aria-hidden="true" />
-        Watchlist
+        {t("watchlist")}
       </Button>
       <Button variant="secondary" disabled>
-        Mark Watched
+        {t("markWatched")}
       </Button>
     </div>
   );

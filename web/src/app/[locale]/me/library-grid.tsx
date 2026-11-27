@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -19,11 +20,11 @@ type Props = {
  * toast if the call fails). Removing the last card on a page past page 1 goes to the previous page.
  */
 export function LibraryGrid({ list, movies, page }: Props) {
+  const t = useTranslations("Library");
   const router = useRouter();
   const [removed, setRemoved] = useState<Set<number>>(new Set());
   const [, startTransition] = useTransition();
   const action = list === "watchlist" ? setInWatchlist : setWatched;
-  const listName = list === "watchlist" ? "Watchlist" : "Watched list";
   const shown = movies.filter((m) => !removed.has(m.id));
 
   const remove = (movie: MovieCardData) => {
@@ -36,10 +37,12 @@ export function LibraryGrid({ list, movies, page }: Props) {
           next.delete(movie.id);
           return next;
         });
-        toast.error(`Couldn't remove ${movie.title} from your ${listName}. Try again.`);
+        toast.error(
+          t(list === "watchlist" ? "removeFailedWatchlist" : "removeFailedWatched", { title: movie.title }),
+        );
         return;
       }
-      toast.success(`Removed ${movie.title} from your ${listName}`);
+      toast.success(t(list === "watchlist" ? "removedWatchlist" : "removedWatched", { title: movie.title }));
       if (shown.length === 1 && page > 1) router.push(`/me/${list}?page=${page - 1}`);
       else router.refresh();
     });
@@ -50,8 +53,8 @@ export function LibraryGrid({ list, movies, page }: Props) {
       {shown.map((movie) => (
         <li key={movie.id} className="flex flex-col gap-2">
           <MovieCard movie={movie} />
-          <Button variant="ghost" size="sm" className="w-fit" aria-label={`Remove ${movie.title}`} onClick={() => remove(movie)}>
-            Remove
+          <Button variant="ghost" size="sm" className="w-fit" aria-label={t("removeLabel", { title: movie.title })} onClick={() => remove(movie)}>
+            {t("remove")}
           </Button>
         </li>
       ))}

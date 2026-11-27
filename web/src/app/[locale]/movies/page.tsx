@@ -1,5 +1,7 @@
 import { XIcon } from "lucide-react";
 import type { Metadata } from "next";
+import { useTranslations } from "next-intl";
+import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -8,18 +10,23 @@ import { MovieCard, MovieCardSkeleton } from "@/components/movie/movie-card";
 import { Pagination } from "@/components/pagination";
 import { currentYear } from "@/lib/current-year";
 import { listGenres, listKeywords, listMovies } from "@/lib/data/movies";
+import { asLocale } from "@/lib/locale";
 import { browseHref, hasFilters, parseMovieQuery, type MovieQuery } from "@/lib/movie-query";
 import { BrowseFilters } from "./browse-filters";
 
-export const metadata: Metadata = { title: "Browse Movies" };
+export async function generateMetadata({ params }: PageProps<"/[locale]/movies">): Promise<Metadata> {
+  const t = await getTranslations({ locale: asLocale((await params).locale), namespace: "Browse" });
+  return { title: t("title") };
+}
 
 const GRID = "grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6";
 
 /** SPEC-web-browse. The heading prerenders; filters and results need the URL, so they stream in. */
 export default function BrowsePage({ searchParams }: PageProps<"/[locale]/movies">) {
+  const t = useTranslations("Browse");
   return (
     <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-4 px-4 py-6 md:px-8 md:py-8">
-      <h1 className="text-[28px] leading-8 font-bold md:text-[40px] md:leading-[44px]">Browse Movies</h1>
+      <h1 className="text-[28px] leading-8 font-bold md:text-[40px] md:leading-[44px]">{t("title")}</h1>
       <Suspense fallback={<BrowseSkeleton />}>
         <Browse searchParams={searchParams} />
       </Suspense>
@@ -29,26 +36,28 @@ export default function BrowsePage({ searchParams }: PageProps<"/[locale]/movies
 
 async function Browse({ searchParams }: Pick<PageProps<"/[locale]/movies">, "searchParams">) {
   await connection();
+  const t = await getTranslations("Browse");
+  const tc = await getTranslations("Common");
   const query = parseMovieQuery(await searchParams, await currentYear());
   const [genres, keywords, result] = await Promise.all([
     listGenres().catch(() => []),
     query.keywordId ? listKeywords().catch(() => []) : Promise.resolve([]),
     listMovies(query),
   ]);
-  const chips = activeFilterChips(query, genres, keywords);
+  const chips = activeFilterChips(query, genres, keywords, { genre: t("genreFallback"), keyword: t("keywordFallback") });
   const lastPage = Math.max(1, Math.ceil(result.meta.total / result.meta.limit));
 
   return (
     <>
       <BrowseFilters query={query} genres={genres} />
       {chips.length > 0 && (
-        <ul className="flex flex-wrap gap-2" aria-label="Active filters">
+        <ul className="flex flex-wrap gap-2" aria-label={t("activeFilters")}>
           {chips.map((chip) => (
             <li key={chip.label}>
               <Link
                 href={chip.removeHref}
                 className="inline-flex items-center gap-1.5 rounded-sm border border-border bg-secondary px-2.5 py-1 text-sm hover:border-input"
-                aria-label={`Remove filter ${chip.label}`}
+                aria-label={t("removeFilter", { label: chip.label })}
               >
                 {chip.label}
                 <XIcon className="size-3.5" aria-hidden="true" />
@@ -58,25 +67,25 @@ async function Browse({ searchParams }: Pick<PageProps<"/[locale]/movies">, "sea
         </ul>
       )}
       <p className="text-sm text-muted-foreground" aria-live="polite">
-        {result.meta.total} {result.meta.total === 1 ? "Movie" : "Movies"}
+        {tc("movieCount", { count: result.meta.total })}
       </p>
 
       {result.data.length === 0 ? (
         query.page > lastPage && result.meta.total > 0 ? (
           <EmptyState
-            title="There's no page that far"
-            action={{ href: browseHref({ ...query, page: 1 }), label: "Go to page 1" }}
+            title={t("noPage")}
+            action={{ href: browseHref({ ...query, page: 1 }), label: t("goToFirst") }}
           />
         ) : hasFilters(query) ? (
           <EmptyState
-            title="No Movies match these filters"
-            action={{ href: "/movies", label: "Clear filters" }}
+            title={t("noMatch")}
+            action={{ href: "/movies", label: t("clearFilters") }}
           >
-            Try another title or remove a filter.
+            {t("noMatchHint")}
           </EmptyState>
         ) : (
-          <EmptyState title="The catalogue is empty">
-            Run <code>pnpm prisma db seed</code> or <code>pnpm import:tmdb</code> to add Movies.
+          <EmptyState title={t("emptyCatalogue")}>
+            {t.rich("emptyCatalogueHint", { code: (chunks) => <code>{chunks}</code> })}
           </EmptyState>
         )
       ) : (
@@ -116,16 +125,17 @@ function activeFilterChips(
   query: MovieQuery,
   genres: { id: number; name: string }[],
   keywords: { id: number; name: string }[],
+  fallback: { genre: string; keyword: string },
 ): Chip[] {
   const without = (patch: Partial<MovieQuery>) => browseHref({ ...query, ...patch, page: 1 });
   const chips: Chip[] = [];
   if (query.q) chips.push({ label: `“${query.q}”`, removeHref: without({ q: undefined }) });
   if (query.genreId) {
-    const name = genres.find((g) => g.id === query.genreId)?.name ?? "Genre";
+    const name = genres.find((g) => g.id === query.genreId)?.name ?? fallback.genre;
     chips.push({ label: name, removeHref: without({ genreId: undefined }) });
   }
   if (query.keywordId) {
-    const name = keywords.find((k) => k.id === query.keywordId)?.name ?? "Keyword";
+    const name = keywords.find((k) => k.id === query.keywordId)?.name ?? fallback.keyword;
     chips.push({ label: name, removeHref: without({ keywordId: undefined }) });
   }
   if (query.year) chips.push({ label: String(query.year), removeHref: without({ year: undefined }) });
@@ -133,8 +143,9 @@ function activeFilterChips(
 }
 
 function BrowseSkeleton() {
+  const t = useTranslations("Browse");
   return (
-    <div className="flex flex-col gap-4" aria-busy="true" aria-label="Loading Movies">
+    <div className="flex flex-col gap-4" aria-busy="true" aria-label={t("loading")}>
       <div className="h-10 motion-safe:animate-pulse rounded-sm bg-secondary" />
       <div className={GRID}>
         {Array.from({ length: 12 }, (_, i) => (

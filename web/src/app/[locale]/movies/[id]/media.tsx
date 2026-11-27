@@ -1,6 +1,7 @@
 "use client";
 
 import { ExternalLinkIcon, PlayIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import { useState } from "react";
@@ -15,6 +16,7 @@ type Trailer = { id: number; title: string; youtubeUrl: string };
  * iframe replaces it. Links that can't be embedded open YouTube.
  */
 export function TrailerPlayer({ trailer, movieTitle }: { trailer: Trailer; movieTitle: string }) {
+  const t = useTranslations("MovieMedia");
   const [playing, setPlaying] = useState(false);
   // maxresdefault (1280×720) is sharp but missing for some videos; then fall back to hqdefault
   // (480×360, always there).
@@ -29,7 +31,7 @@ export function TrailerPlayer({ trailer, movieTitle }: { trailer: Trailer; movie
         rel="noopener noreferrer"
         className="inline-flex items-center gap-2 text-gold-text underline underline-offset-2"
       >
-        Watch “{trailer.title}” on YouTube <ExternalLinkIcon className="size-4" aria-hidden="true" />
+        {t("watchOnYouTube", { title: trailer.title })} <ExternalLinkIcon className="size-4" aria-hidden="true" />
       </a>
     );
   }
@@ -37,7 +39,7 @@ export function TrailerPlayer({ trailer, movieTitle }: { trailer: Trailer; movie
     return (
       <iframe
         src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1`}
-        title={`${movieTitle}: ${trailer.title}`}
+        title={t("iframeTitle", { movie: movieTitle, trailer: trailer.title })}
         allow="autoplay; encrypted-media; picture-in-picture"
         allowFullScreen
         className="aspect-video w-full rounded-md border-0"
@@ -48,7 +50,7 @@ export function TrailerPlayer({ trailer, movieTitle }: { trailer: Trailer; movie
     <button
       type="button"
       onClick={() => setPlaying(true)}
-      aria-label={`Play trailer: ${movieTitle}, ${trailer.title}`}
+      aria-label={t("playLabel", { movie: movieTitle, trailer: trailer.title })}
       className="group relative flex aspect-video w-full flex-col items-center justify-center gap-3 overflow-hidden rounded-md bg-secondary"
     >
       {/* The video's YouTube cover, fetched by our own image optimizer: the browser still sends
@@ -72,7 +74,7 @@ export function TrailerPlayer({ trailer, movieTitle }: { trailer: Trailer; movie
         <PlayIcon className="ml-1 size-7 fill-current" aria-hidden="true" />
       </span>
       <span className="relative font-semibold text-white [text-shadow:0_1px_8px_rgb(0_0_0/0.7)]">
-        Play trailer
+        {t("play")}
       </span>
     </button>
   );
@@ -82,6 +84,7 @@ type CastMember = { creditId: number; personId: number; name: string; character:
 
 /** Billing order; the first 10, then "Show all". */
 export function CastList({ cast }: { cast: CastMember[] }) {
+  const t = useTranslations("MovieMedia");
   const [all, setAll] = useState(false);
   const shown = all ? cast : cast.slice(0, 10);
   return (
@@ -112,7 +115,7 @@ export function CastList({ cast }: { cast: CastMember[] }) {
       </ul>
       {cast.length > 10 && (
         <Button variant="ghost" className="mt-2 w-fit" aria-expanded={all} onClick={() => setAll((a) => !a)}>
-          {all ? "Show fewer" : `Show all ${cast.length}`}
+          {all ? t("showFewer") : t("showAll", { count: cast.length })}
         </Button>
       )}
     </>

@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { unstable_rethrow } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -33,7 +34,8 @@ async function load<T>(call: () => Promise<T>): Promise<Loaded<T>> {
 
 export async function TopRatedRow() {
   await connection();
-  const title = "Top rated";
+  const t = await getTranslations("Home");
+  const title = t("topRated");
   const result = await load(getTopRated);
   if (!result.ok) return <RowError title={title} />;
   // Skipped when no Movie has a Community Rating yet.
@@ -43,15 +45,13 @@ export async function TopRatedRow() {
 
 export async function RecentlyAddedRow() {
   await connection();
-  const title = "Recently added";
+  const t = await getTranslations("Home");
+  const title = t("recentlyAdded");
   const result = await load(getRecentlyAdded);
   if (!result.ok) return <RowError title={title} />;
   if (result.data.catalogueEmpty) {
     return (
-      <EmptyState title="No Movies yet">
-        Run <code>pnpm prisma db seed</code> or <code>pnpm import:tmdb</code> in the API to fill the
-        catalogue.
-      </EmptyState>
+      <EmptyState title={t("noMovies")}>{t.rich("noMoviesHint", { code: (chunks) => <code>{chunks}</code> })}</EmptyState>
     );
   }
   return <MovieRow title={title} seeAllHref={seeAll.recentlyAdded} movies={result.data.movies} />;
@@ -60,8 +60,9 @@ export async function RecentlyAddedRow() {
 export async function GenreRows() {
   await connection();
   const result = await load(getGenres);
+  const t = await getTranslations("Home");
   // The Genre lookup failed: one error in place of the Genre rows; the other rows are unaffected.
-  if (!result.ok) return <RowError title="Genres" />;
+  if (!result.ok) return <RowError title={t("genres")} />;
   return pickHomeGenres(result.data).map((genre) => (
     <Suspense key={genre.id} fallback={<MovieRowSkeleton title={genre.name} />}>
       <GenreRow genre={genre} />

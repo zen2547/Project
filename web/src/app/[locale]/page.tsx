@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { useTranslations } from "next-intl";
 import { Suspense } from "react";
 import { BrandIntro } from "@/components/home/brand-intro";
 import { GenreChips, GenreChipsSkeleton } from "@/components/home/genre-chips";
@@ -14,9 +15,10 @@ export const metadata: Metadata = { title: { absolute: `Lumen · ${SLOGAN}` } };
 // Genre chips, then rows. Every part streams in behind its own <Suspense>. Only the hero reads the
 // session; the chips and rows are cached for everyone.
 export default function HomePage() {
+  const t = useTranslations("Home");
   return (
     <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-8 px-4 py-6 md:gap-10 md:px-6 md:py-8 xl:px-8">
-      <h1 className="sr-only">Lumen home</h1>
+      <h1 className="sr-only">{t("heading")}</h1>
       <BrandIntro />
       <Suspense fallback={<HeroSkeleton />}>
         <HeroSection />
@@ -24,10 +26,10 @@ export default function HomePage() {
       <Suspense fallback={<GenreChipsSkeleton />}>
         <GenreChips />
       </Suspense>
-      <Suspense fallback={<MovieRowSkeleton title="Top rated" />}>
+      <Suspense fallback={<MovieRowSkeleton title={t("topRated")} />}>
         <TopRatedRow />
       </Suspense>
-      <Suspense fallback={<MovieRowSkeleton title="Recently added" />}>
+      <Suspense fallback={<MovieRowSkeleton title={t("recentlyAdded")} />}>
         <RecentlyAddedRow />
       </Suspense>
       <Suspense

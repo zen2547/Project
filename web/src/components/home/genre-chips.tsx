@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { unstable_rethrow } from "next/navigation";
 import { connection } from "next/server";
@@ -20,15 +21,14 @@ export async function GenreChips() {
     return null;
   }
   if (genres.length === 0) return null;
+  const t = await getTranslations("GenreChips");
   return (
-    <nav aria-label="Find by genre" className="flex items-center gap-4">
+    <nav aria-label={t("label")} className="flex items-center gap-4">
       <p
         className="hidden shrink-0 text-sm leading-4 font-medium text-muted-foreground sm:block"
         aria-hidden="true"
       >
-        Find by
-        <br />
-        genre
+        {t.rich("findBy", { br: () => <br /> })}
       </p>
       <ul className="-mx-4 flex gap-2 overflow-x-auto px-4 py-1 [scrollbar-width:none] sm:mx-0 sm:px-0 sm:[mask-image:linear-gradient(to_right,black_90%,transparent)] sm:pr-12 [&::-webkit-scrollbar]:hidden">
         {genres.map((genre) => (
