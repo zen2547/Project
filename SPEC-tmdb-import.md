@@ -33,6 +33,9 @@ model Person {
 pnpm import:tmdb               # TMDB "Top Rated", first 100 Movies
 pnpm import:tmdb --limit 20    # 1–500
 pnpm import:tmdb --existing    # re-import every Movie that already has a tmdbId
+pnpm import:tmdb --list popular --limit 200   # V3: top-rated (default) | popular | now-playing | thai
+pnpm import:tmdb --id 27205     # V3: one Movie by its TMDB id
+pnpm import:tmdb --search "Inception"   # V3: the best match for a title
 ```
 
 - Script: `prisma/import/import-tmdb.ts`, run with the same runner as the seed.
@@ -69,7 +72,7 @@ One `GET /movie/{id}?append_to_response=credits,keywords,videos,images,release_d
 | **Photos** | `images.backdrops` | the first 5; `https://image.tmdb.org/t/p/w1280{path}` |
 | `Person.name / bio / birthDate / photoUrl` | `/person/{id}`: `name`, `biography`, `birthday`, `profile_path` | `photoUrl` = `https://image.tmdb.org/t/p/w185{path}`; empty → `null` |
 
-**Never imported:** TMDB's `vote_average` / `vote_count` (the **Community Rating** comes only from our Reviews, see ADR 0003), Streaming Links (TMDB's watch-provider data comes from JustWatch under separate terms), popularity, budgets, other countries' Certifications.
+**Never imported:** TMDB's `vote_average` / `vote_count` (the **Community Rating** comes only from our Reviews, see ADR 0003), popularity, budgets, other countries' Certifications.
 
 ## Rules
 
@@ -87,6 +90,71 @@ One `GET /movie/{id}?append_to_response=credits,keywords,videos,images,release_d
 - The 12 seed Movies get their real `tmdbId` in `prisma/seed-data/movies.ts`. An Import then updates them instead of adding a second "Inception", and the 20 seed Reviews stay attached.
 - Seed People keep `tmdbId = null`; rule 5 links them on the first Import.
 - `pnpm prisma db seed` still **replaces the whole catalogue**, imported Movies included (it truncates catalogue tables). Order for a full local setup: `db seed`, then `import:tmdb`.
+
+## V3 delta: home use (more sources, Thai text, Where to watch)
+
+Agreed with Palm on 2026-11-27 (grilling session). Goal: Lumen as the family's "what shall we watch tonight" app. Thai text: [docs/web/SPEC-web-i18n.md](./docs/web/SPEC-web-i18n.md). Streaming data model and API: [SPEC-where-to-watch.md](./SPEC-where-to-watch.md). The schema changes for all three ship as **one migration**.
+
+### More sources (`--list`, `--id`, `--search`)
+
+| Argument | TMDB call | Notes |
+|---|---|---|
+| `--list top-rated` (default) | `/movie/top_rated` | unchanged behaviour |
+| `--list popular` | `/movie/popular` | |
+| `--list now-playing` | `/movie/now_playing?region=TH` | what is in Thai cinemas |
+| `--list thai` | `/discover/movie?with_original_language=th&sort_by=vote_count.desc` | Thai films, best known first |
+| `--id <n>` | `/movie/{n}` directly | one Movie; a 404 prints "No TMDB Movie with id n" and exits 1 |
+| `--search "<title>"` | `/search/movie?query=…` (first result) | prints the Movie it chose (`Imported: Inception (2010), TMDB 27205`); no result → readable message, exit 1 |
+
+- `--limit` works with `--list` only (1–500, default 100). `--id`, `--search`, `--existing` and `--list` are mutually exclusive; mixing them prints the usage line.
+- Same per-Movie path and rules as before (upsert by `tmdbId`, one transaction per Movie, politeness).
+
+### Thai text
+
+The details request gains `translations`: `append_to_response=credits,keywords,videos,images,release_dates,translations,watch/providers`.
+
+| Lumen | From TMDB | Rule |
+|---|---|---|
+| `Movie.titleTh` | `translations.translations[]` where `iso_639_1 = th` → `data.title` | `null` if missing, empty, or the same as `title` |
+| `Movie.synopsisTh` | same entry → `data.overview` | `null` if empty |
+| `Genre.nameTh` | `GET /genre/movie/list?language=th` (**once per run**) | set on the matching Genre by TMDB genre id → name; never cleared by an Import |
+
+### Where to watch (Streaming Links from TMDB)
+
+This **reverses** the V2 decision to leave Streaming Links out. TMDB lets non-commercial apps show watch-provider data when it is credited to JustWatch; Lumen is a personal, non-commercial app and the web shows "Data from JustWatch" next to it.
+
+From the same details request, `watch/providers.results.TH` (Thailand only):
+
+| TMDB group | **Access** |
+|---|---|
+| `flatrate` | Included |
+| `free`, `ads` | Free |
+| `rent` | Rent |
+| `buy` | Buy |
+
+- **Streaming Service:** matched by `tmdbProviderId`; otherwise claimed by exact name if one exists with `tmdbProviderId = null` (like rule 5); otherwise created with `logoUrl = https://image.tmdb.org/t/p/w92{logo_path}`.
+- **Streaming Link `url`:** the service's `searchUrl` template with `{query}` replaced by the URL-encoded `title` (English, as TMDB gives it); when the service has no template, the TMDB `link` for that Movie (TMDB's own "where to watch" page).
+- **Replaced on every Import:** all `imported` Streaming Links of that Movie are deleted and written again inside the Movie's transaction. Links an Admin added (`imported = false`) are never touched. `Movie.streamingCheckedAt` is set to now.
+- No `TH` entry → the Movie's imported links are cleared and `streamingCheckedAt` is still set (we checked; nothing is listed).
+
+### Rule changes
+
+- Rule 3 now reads: **Never touched:** Reviews, `ratingAvg` / `reviewCount`, Watchlist, Watched, My Services and Streaming Links an Admin added.
+- "Never imported" drops Streaming Links.
+
+### V3 testing
+
+- **Unit:** argument parsing (every combination, the usage line); the Thai mapping (missing / same-as-English / empty → `null`); the provider mapping (groups → Access, `free` and `ads` both Free, a provider in two groups gives two links); search URL building (encoding, fallback to the TMDB link).
+- **E2E** (fake client): `--id` imports exactly one Movie; `--search` with no result exits 1 and writes nothing; a second Import with a provider removed deletes that imported link but keeps an Admin link on the same Movie; `streamingCheckedAt` is set; Genre `nameTh` set from the genre list.
+
+### V3 success criteria
+
+- [ ] `--list popular`, `--list now-playing`, `--list thai` each import the requested number of Movies
+- [ ] `--id 27205` and `--search "Inception"` import Inception and print what was imported
+- [ ] A Movie with a Thai translation has `titleTh` / `synopsisTh`; one without has `null`
+- [ ] A Movie on Netflix (flatrate) in TH gets an Included Netflix link whose URL is a Netflix search for its title
+- [ ] Re-importing after a service drops a Movie removes that imported link and keeps Admin links
+- [ ] Rule 3 still holds: Reviews, Community Rating, Watchlist, Watched and My Services survive every Import
 
 ## Testing
 
@@ -108,7 +176,7 @@ One `GET /movie/{id}?append_to_response=credits,keywords,videos,images,release_d
 
 ## Out of Scope
 
-Scheduled or automatic Imports, importing from lists other than Top Rated (`--list popular` later), searching TMDB from the web app, Streaming Links from TMDB, TMDB ratings, People photos larger than w185, downloading images to our own storage, an Admin "Import this Movie" button.
+Scheduled or automatic Imports, searching TMDB from the web app (an Admin "Add from TMDB" button, which needs a new ADR because the API would call TMDB), streaming data for countries other than Thailand, TMDB ratings, People photos larger than w185, downloading images to our own storage, an Admin "Import this Movie" button.
 
 ## Open Questions
 

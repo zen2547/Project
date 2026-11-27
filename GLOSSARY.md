@@ -55,8 +55,16 @@ A platform where films can be watched, such as Netflix or Prime Video.
 _Avoid_: Provider, platform, channel
 
 **Streaming Link**:
-A **Movie**'s listing on one **Streaming Service**, with the address to watch it there.
+A **Movie**'s listing on one **Streaming Service** with one **Access**, and the address to find it there.
 _Avoid_: Watch option, offer, availability
+
+**Access**:
+How a **Streaming Link** lets you watch: Included (part of the subscription), Free (with ads), Rent or Buy. One **Streaming Service** can list the same **Movie** under more than one **Access**.
+_Avoid_: Monetization type, price type, offer
+
+**My Services**:
+The **Streaming Services** a **Member** says they have. A **Movie** is ready to watch for them when it has an Included or Free **Streaming Link** on one of them.
+_Avoid_: Subscriptions, home services, providers
 
 ### Reviewing
 
@@ -111,3 +119,21 @@ _Avoid_: Username, nickname, handle
 **Admin**:
 A **Member** who can also add, edit and remove **Movies**, **People**, **Genres**, **Keywords** and **Streaming Services**.
 _Avoid_: Moderator, staff
+
+## Thai
+
+The words the Thai interface uses, so every page says the same thing. "Lumen" and the slogan stay in English.
+
+| Term | Thai |
+|---|---|
+| **Movie** | หนัง |
+| **Member** | สมาชิก |
+| **Review** | รีวิว |
+| **Score** | คะแนน |
+| **Comment** | ความเห็น |
+| **Community Rating** | คะแนนจากสมาชิก |
+| **Watchlist** | อยากดู |
+| **Watched** | ดูแล้ว |
+| Where to watch | ดูได้ที่ไหน |
+| **Access**: Included / Free / Rent / Buy | รวมในแพ็กเกจ / ดูฟรี / เช่า / ซื้อ |
+| **My Services** | แอปของฉัน |
