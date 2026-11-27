@@ -31,7 +31,7 @@ export function PosterImage({ src, sizes, eager, preload, className }: Props) {
         if (img?.complete && img.naturalWidth > 0) setLoaded(true);
       }}
       className={cn(
-        "object-cover transition-[opacity,transform] duration-300 ease-(--ease-out-expo)",
+        "object-cover transition-[opacity,scale] duration-300 ease-(--ease-out-expo)",
         loaded ? "opacity-100" : "opacity-0",
         className,
       )}

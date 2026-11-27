@@ -83,7 +83,17 @@ async function Browse({ searchParams }: Pick<PageProps<"/movies">, "searchParams
         <>
           <ul className={GRID}>
             {result.data.map((movie, i) => (
-              <li key={movie.id}>
+              // The first 12 cards come in one after another (40ms apart) when a page of results
+              // arrives, so a new filter or page reads as a change; the rest are below the fold.
+              <li
+                key={movie.id}
+                className={
+                  i < 12
+                    ? "fill-mode-backwards motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95 motion-safe:duration-500 motion-safe:ease-(--ease-out-expo)"
+                    : undefined
+                }
+                style={i < 12 ? { animationDelay: `${i * 40}ms` } : undefined}
+              >
                 <MovieCard movie={movie} eager={i < 6} />
               </li>
             ))}

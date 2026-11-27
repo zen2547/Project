@@ -46,7 +46,7 @@ export function TrailerPlayer({ trailer, movieTitle }: { trailer: Trailer; movie
       aria-label={`Play trailer: ${movieTitle}, ${trailer.title}`}
       className="group flex aspect-video w-full flex-col items-center justify-center gap-3 rounded-md bg-secondary"
     >
-      <span className="flex size-16 items-center justify-center rounded-full bg-primary text-primary-foreground transition-transform group-hover:scale-105">
+      <span className="flex size-16 items-center justify-center rounded-full bg-primary text-primary-foreground transition-[scale,box-shadow] duration-300 ease-(--ease-out-expo) group-hover:shadow-[0_0_0_8px_color-mix(in_oklab,var(--rr-accent)_22%,transparent)] motion-safe:group-hover:scale-110 motion-safe:group-active:scale-95">
         <PlayIcon className="ml-1 size-7 fill-current" aria-hidden="true" />
       </span>
       <span className="font-semibold">Play trailer</span>

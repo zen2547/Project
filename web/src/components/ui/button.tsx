@@ -6,11 +6,12 @@ import { Loader2Icon } from "lucide-react";
 
 // Matches the Figma "Button" set: Type = primary / secondary / ghost / danger, md = 40px.
 const buttonVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-2 rounded-md border border-transparent text-base font-medium whitespace-nowrap transition-[color,background-color,border-color,box-shadow,transform] duration-150 ease-(--ease-out-expo) outline-none select-none motion-safe:active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "inline-flex shrink-0 items-center justify-center gap-2 rounded-md border border-transparent text-base font-medium whitespace-nowrap transition-[color,background-color,border-color,box-shadow,scale] duration-150 ease-(--ease-out-expo) outline-none select-none motion-safe:active:scale-[0.95] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
-        default: "bg-primary font-semibold text-primary-foreground hover:bg-primary/88",
+        default:
+          "bg-primary font-semibold text-primary-foreground hover:bg-primary/88 hover:shadow-[0_6px_20px_-6px_var(--rr-accent)] active:shadow-none",
         secondary: "border-input bg-secondary text-secondary-foreground hover:bg-secondary/70",
         ghost: "text-foreground hover:bg-secondary",
         destructive: "border-destructive bg-transparent text-destructive hover:bg-destructive/10",
@@ -35,7 +36,15 @@ type ButtonProps = React.ComponentProps<"button"> &
     pending?: boolean;
   };
 
-function Button({ className, variant, size, asChild = false, pending = false, children, ...props }: ButtonProps) {
+function Button({
+  className,
+  variant,
+  size,
+  asChild = false,
+  pending = false,
+  children,
+  ...props
+}: ButtonProps) {
   const Comp = asChild ? Slot.Root : "button";
   return (
     <Comp

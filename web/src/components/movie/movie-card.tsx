@@ -12,8 +12,9 @@ export type MovieCardData = {
 
 /**
  * The whole card is one link to the Movie page (Figma: MovieCard, Layout=grid).
- * Hover keeps the link still and moves only its poster (a 2px lift with a soft shadow, the image
- * easing in 3%), so the pointer never slips off the card's edge.
+ * Hover (or keyboard focus) keeps the link still and moves only its poster: it lifts 4px with a
+ * soft shadow and a thin gold rim, the image eases in 6%, and one beam of light sweeps across it
+ * like a projector. The link itself never moves, so the pointer can't slip off the card's edge.
  */
 export function MovieCard({ movie, eager }: { movie: MovieCardData; eager?: boolean }) {
   return (
@@ -22,14 +23,17 @@ export function MovieCard({ movie, eager }: { movie: MovieCardData; eager?: bool
       className="group relative flex min-w-0 flex-col gap-2 rounded-sm outline-offset-4"
       prefetch={false}
     >
-      <Poster
-        title={movie.title}
-        posterUrl={movie.posterUrl}
-        eager={eager}
-        hideTitle
-        className="shadow-none transition-[transform,box-shadow] duration-200 ease-(--ease-out-expo) group-hover:shadow-[0_10px_24px_-8px_rgb(0_0_0/0.55)] motion-safe:group-hover:-translate-y-0.5"
-        innerClassName="motion-safe:group-hover:scale-[1.03]"
-      />
+      <div className="relative overflow-hidden rounded-sm shadow-none ring-1 ring-transparent transition-[translate,box-shadow] duration-300 ease-(--ease-out-expo) group-hover:shadow-[0_16px_32px_-12px_rgb(0_0_0/0.65)] group-hover:ring-gold/45 group-focus-visible:ring-gold/45 motion-safe:group-hover:-translate-y-1 motion-safe:group-focus-visible:-translate-y-1">
+        <Poster
+          title={movie.title}
+          posterUrl={movie.posterUrl}
+          eager={eager}
+          hideTitle
+          className="rounded-none"
+          innerClassName="duration-500 motion-safe:group-hover:scale-[1.06] motion-safe:group-focus-visible:scale-[1.06]"
+        />
+        <span className="poster-beam" aria-hidden="true" />
+      </div>
       <span className="line-clamp-2 text-sm leading-5 font-semibold transition-colors duration-150 group-hover:text-gold-text">
         {movie.title}
       </span>

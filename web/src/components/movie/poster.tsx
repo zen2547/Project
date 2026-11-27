@@ -85,7 +85,10 @@ export function Poster({
       <div className="absolute inset-x-0 bottom-0 h-[40%] bg-gradient-to-t from-black/55 to-transparent" />
       {hideTitle ? (
         <ClapperboardIcon
-          className={cn("absolute top-1/2 left-1/2 size-8 -translate-1/2 text-white/35", innerClassName)}
+          className={cn(
+            "absolute top-1/2 left-1/2 size-8 -translate-1/2 text-white/35 transition-[scale] ease-(--ease-out-expo)",
+            innerClassName,
+          )}
           strokeWidth={1.5}
         />
       ) : (

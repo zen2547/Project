@@ -172,3 +172,32 @@
     }
   }
 }
+
+/*
+ * The projector beam: one soft band of light that crosses a MovieCard's poster when it is hovered
+ * or focused. It waits off the left edge; on hover it travels to the right (700ms). Leaving the
+ * card has no transition, so it jumps back unseen. Reduced motion: no beam at all.
+ */
+@utility poster-beam {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    105deg,
+    transparent 30%,
+    color-mix(in oklab, var(--rr-accent) 14%, transparent) 44%,
+    rgb(255 255 255 / 0.22) 50%,
+    color-mix(in oklab, var(--rr-accent) 14%, transparent) 56%,
+    transparent 70%
+  );
+  mix-blend-mode: screen;
+  translate: -120% 0;
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .group:hover &,
+    .group:focus-visible & {
+      translate: 120% 0;
+      transition: translate 700ms var(--ease-out-expo);
+    }
+  }
+}
