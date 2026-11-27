@@ -7,7 +7,14 @@ describe("formatRuntime", () => {
     [45, "45m"],
     [null, ""],
     [0, ""],
-  ])("%s → %s", (input, expected) => expect(formatRuntime(input)).toBe(expected));
+  ])("%s → %s", (input, expected) => expect(formatRuntime(input, "en")).toBe(expected));
+
+  it.each([
+    [148, "2 ชม. 28 นาที"],
+    [120, "2 ชม. 0 นาที"],
+    [45, "45 นาที"],
+    [null, ""],
+  ])("in Thai: %s → %s", (input, expected) => expect(formatRuntime(input, "th")).toBe(expected));
 });
 
 describe("certificationLabel", () => {
@@ -21,8 +28,13 @@ describe("certificationLabel", () => {
 
 describe("dates", () => {
   it("formats Review dates and birth dates in English", () => {
-    expect(formatDate("2026-11-12T23:30:00.000Z")).toBe("12 Nov 2026");
-    expect(formatLongDate("1970-07-30")).toBe("30 July 1970");
+    expect(formatDate("2026-11-12T23:30:00.000Z", "en")).toBe("12 Nov 2026");
+    expect(formatLongDate("1970-07-30", "en")).toBe("30 July 1970");
+  });
+
+  it("formats them in Thai with Thai month names but Christian-era years and Western digits", () => {
+    expect(formatDate("2026-11-27T08:00:00.000Z", "th")).toBe("27 พ.ย. 2026");
+    expect(formatLongDate("1970-07-30", "th")).toBe("30 กรกฎาคม 1970");
   });
 });
 
