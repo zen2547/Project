@@ -4,7 +4,14 @@ import { SlidersHorizontalIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
 import { browseHref, type MovieQuery, type Order, type Sort } from "@/lib/movie-query";
 
 type Genre = { id: number; name: string };
@@ -27,7 +34,8 @@ const control =
 export function BrowseFilters({ query, genres }: Props) {
   const router = useRouter();
   const [sheetOpen, setSheetOpen] = useState(false);
-  const go = (next: Partial<MovieQuery>) => router.push(browseHref({ ...query, ...next, page: 1 }), { scroll: false });
+  const go = (next: Partial<MovieQuery>) =>
+    router.push(browseHref({ ...query, ...next, page: 1 }), { scroll: false });
 
   const readForm = (form: HTMLFormElement): Partial<MovieQuery> => {
     const data = new FormData(form);
@@ -50,12 +58,19 @@ export function BrowseFilters({ query, genres }: Props) {
     if (option) go({ sort: option.sort, order: option.order });
   };
 
-  const sortSelect = (id: string) => (
+  // On mobile the label is visually hidden so the select lines up with the Filters button beside it.
+  const sortSelect = (id: string, hideLabel = false) => (
     <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="text-xs text-muted-foreground">
+      <label htmlFor={id} className={hideLabel ? "sr-only" : "text-xs text-muted-foreground"}>
         Sort
       </label>
-      <select id={id} name="sort" value={sortValue} onChange={(e) => onSort(e.target.value)} className={control}>
+      <select
+        id={id}
+        name="sort"
+        value={sortValue}
+        onChange={(e) => onSort(e.target.value)}
+        className={control}
+      >
         {SORT_OPTIONS.map((o) => (
           <option key={o.value} value={o.value}>
             {o.label}
@@ -75,7 +90,9 @@ export function BrowseFilters({ query, genres }: Props) {
           id={`${prefix}-genre`}
           name="genreId"
           defaultValue={query.genreId ?? ""}
-          onChange={prefix === "bar" ? (e) => go({ genreId: Number(e.target.value) || undefined }) : undefined}
+          onChange={
+            prefix === "bar" ? (e) => go({ genreId: Number(e.target.value) || undefined }) : undefined
+          }
           className={control}
         >
           <option value="">All Genres</option>
@@ -117,7 +134,15 @@ export function BrowseFilters({ query, genres }: Props) {
           <label htmlFor="bar-q" className="text-xs text-muted-foreground">
             Title
           </label>
-          <input id="bar-q" name="q" type="search" maxLength={100} defaultValue={query.q ?? ""} placeholder="e.g. dark" className={control} />
+          <input
+            id="bar-q"
+            name="q"
+            type="search"
+            maxLength={100}
+            defaultValue={query.q ?? ""}
+            placeholder="e.g. dark"
+            className={control}
+          />
         </div>
         {fields("bar")}
         {sortSelect("bar-sort")}
@@ -141,7 +166,15 @@ export function BrowseFilters({ query, genres }: Props) {
           <label htmlFor="m-q" className="sr-only">
             Search Movies by title
           </label>
-          <input id="m-q" name="q" type="search" maxLength={100} defaultValue={query.q ?? ""} placeholder="Search Movies by title" className={control} />
+          <input
+            id="m-q"
+            name="q"
+            type="search"
+            maxLength={100}
+            defaultValue={query.q ?? ""}
+            placeholder="Search Movies by title"
+            className={control}
+          />
         </form>
         <div className="grid grid-cols-2 items-end gap-2">
           <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
@@ -151,12 +184,19 @@ export function BrowseFilters({ query, genres }: Props) {
                 Filters{query.genreId || query.year ? " (on)" : ""}
               </Button>
             </SheetTrigger>
-            <SheetContent side="bottom" className="rounded-t-lg p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
+            <SheetContent
+              side="bottom"
+              className="rounded-t-lg p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]"
+            >
               <SheetHeader className="p-0">
                 <SheetTitle>Filters</SheetTitle>
                 <SheetDescription className="sr-only">Narrow the Movies by Genre and year</SheetDescription>
               </SheetHeader>
-              <form key={`sheet-${query.genreId ?? ""}-${query.year ?? ""}`} onSubmit={onSubmit} className="flex flex-col gap-3">
+              <form
+                key={`sheet-${query.genreId ?? ""}-${query.year ?? ""}`}
+                onSubmit={onSubmit}
+                className="flex flex-col gap-3"
+              >
                 <input type="hidden" name="q" value={query.q ?? ""} />
                 {fields("sheet")}
                 <div className="grid grid-cols-2 gap-2">
@@ -175,7 +215,7 @@ export function BrowseFilters({ query, genres }: Props) {
               </form>
             </SheetContent>
           </Sheet>
-          {sortSelect("m-sort")}
+          {sortSelect("m-sort", true)}
         </div>
       </div>
     </div>

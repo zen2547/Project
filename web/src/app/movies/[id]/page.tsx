@@ -69,7 +69,7 @@ async function Movie({ params, searchParams }: { params: Params; searchParams: S
     <article className="mx-auto w-full max-w-[1280px] px-4 md:px-8">
       {/* Hero */}
       <header className="grid grid-cols-[110px_minmax(0,1fr)] gap-4 py-6 md:grid-cols-[220px_minmax(0,1fr)] md:gap-8 md:py-8">
-        <Poster title={movie.title} posterUrl={movie.posterUrl} genre={firstGenre} size="lg" priority />
+        <Poster title={movie.title} posterUrl={movie.posterUrl} genre={firstGenre} size="lg" preload />
         <div className="flex min-w-0 flex-col gap-3">
           <h1 className="text-[26px] leading-tight font-bold md:text-[56px] md:leading-[60px]">
             {movie.title}
@@ -175,7 +175,7 @@ async function Movie({ params, searchParams }: { params: Params; searchParams: S
 
           <Section title="Reviews">
             <div className="flex flex-col gap-6">
-              <Suspense fallback={<div className="h-40 animate-pulse rounded-md bg-secondary" />}>
+              <Suspense fallback={<div className="h-40 motion-safe:animate-pulse rounded-md bg-secondary" />}>
                 <PersonalReview movieId={id} signIn={returnHere} />
               </Suspense>
               <Suspense fallback={<ReviewListSkeleton />}>
@@ -324,8 +324,8 @@ function ReviewListSkeleton() {
     <div className="flex flex-col gap-4" aria-hidden="true">
       {[0, 1, 2].map((i) => (
         <div key={i} className="flex flex-col gap-2">
-          <div className="h-3 w-40 animate-pulse rounded-sm bg-secondary" />
-          <div className="h-3 w-full animate-pulse rounded-sm bg-secondary" />
+          <div className="h-3 w-40 motion-safe:animate-pulse rounded-sm bg-secondary" />
+          <div className="h-3 w-full motion-safe:animate-pulse rounded-sm bg-secondary" />
         </div>
       ))}
     </div>
@@ -339,11 +339,11 @@ function MovieSkeleton() {
       aria-busy="true"
       aria-label="Loading Movie"
     >
-      <div className="aspect-[2/3] animate-pulse rounded-sm bg-secondary" />
+      <div className="aspect-[2/3] motion-safe:animate-pulse rounded-sm bg-secondary" />
       <div className="flex flex-col gap-3">
-        <div className="h-9 w-4/5 animate-pulse rounded-sm bg-secondary" />
-        <div className="h-4 w-1/2 animate-pulse rounded-sm bg-secondary" />
-        <div className="h-6 w-2/5 animate-pulse rounded-sm bg-secondary" />
+        <div className="h-9 w-4/5 motion-safe:animate-pulse rounded-sm bg-secondary" />
+        <div className="h-4 w-1/2 motion-safe:animate-pulse rounded-sm bg-secondary" />
+        <div className="h-6 w-2/5 motion-safe:animate-pulse rounded-sm bg-secondary" />
         <LibraryButtonsPlaceholder />
       </div>
     </div>

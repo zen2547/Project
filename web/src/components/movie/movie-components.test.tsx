@@ -18,7 +18,9 @@ describe("Poster", () => {
   });
 
   it("uses the real poster image (decorative) when there is one", () => {
-    const { container } = render(<Poster title="Inception" posterUrl="https://image.tmdb.org/t/p/w500/x.jpg" />);
+    const { container } = render(
+      <Poster title="Inception" posterUrl="https://image.tmdb.org/t/p/w500/x.jpg" />,
+    );
     const img = container.querySelector("img");
     expect(img).toHaveAttribute("alt", "");
     expect(screen.queryByText("Inception")).not.toBeInTheDocument();
@@ -44,7 +46,11 @@ describe("RatingBadge", () => {
 
 describe("MovieCard", () => {
   it("is one link to the Movie page with title, year and rating", () => {
-    render(<MovieCard movie={{ id: 4, title: "Inception", releaseYear: 2010, communityRating: { average: 8.7, count: 5 } }} />);
+    render(
+      <MovieCard
+        movie={{ id: 4, title: "Inception", releaseYear: 2010, communityRating: { average: 8.7, count: 5 } }}
+      />,
+    );
     const link = screen.getByRole("link");
     expect(link).toHaveAttribute("href", "/movies/4");
     expect(link).toHaveTextContent("Inception");

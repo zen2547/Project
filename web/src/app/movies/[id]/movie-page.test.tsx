@@ -13,7 +13,9 @@ const toastError = vi.fn<(m: string) => void>();
 const toastSuccess = vi.fn<(m: string) => void>();
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push, refresh }) }));
-vi.mock("sonner", () => ({ toast: { error: (m: string) => toastError(m), success: (m: string) => toastSuccess(m) } }));
+vi.mock("sonner", () => ({
+  toast: { error: (m: string) => toastError(m), success: (m: string) => toastSuccess(m) },
+}));
 vi.mock("./actions", () => ({ setInWatchlist, setWatched, saveReview, deleteReview }));
 
 const { LibraryButtons } = await import("./library-buttons");
@@ -29,7 +31,9 @@ beforeEach(() => {
 describe("LibraryButtons", () => {
   it("adds to the Watchlist at once (aria-pressed) and calls the action", async () => {
     setInWatchlist.mockResolvedValue({ ok: true });
-    render(<LibraryButtons movieId={4} initial={{ inWatchlist: false, watched: false }} signInHref={SIGN_IN} />);
+    render(
+      <LibraryButtons movieId={4} initial={{ inWatchlist: false, watched: false }} signInHref={SIGN_IN} />,
+    );
     await userEvent.click(screen.getByRole("button", { name: "Watchlist" }));
     expect(screen.getByRole("button", { name: "In Watchlist" })).toHaveAttribute("aria-pressed", "true");
     expect(setInWatchlist).toHaveBeenCalledWith(4, true);
@@ -37,9 +41,13 @@ describe("LibraryButtons", () => {
 
   it("flips back with a toast when the call fails", async () => {
     setWatched.mockResolvedValue({ ok: false, reason: "failed" });
-    render(<LibraryButtons movieId={4} initial={{ inWatchlist: true, watched: false }} signInHref={SIGN_IN} />);
+    render(
+      <LibraryButtons movieId={4} initial={{ inWatchlist: true, watched: false }} signInHref={SIGN_IN} />,
+    );
     await userEvent.click(screen.getByRole("button", { name: "Mark Watched" }));
-    await waitFor(() => expect(screen.getByRole("button", { name: "Mark Watched" })).toHaveAttribute("aria-pressed", "false"));
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Mark Watched" })).toHaveAttribute("aria-pressed", "false"),
+    );
     expect(toastError).toHaveBeenCalledWith("Couldn't update your Watched list. Try again.");
   });
 
@@ -52,7 +60,9 @@ describe("LibraryButtons", () => {
 
   it("marking Watched keeps the Movie in the Watchlist", async () => {
     setWatched.mockResolvedValue({ ok: true });
-    render(<LibraryButtons movieId={4} initial={{ inWatchlist: true, watched: false }} signInHref={SIGN_IN} />);
+    render(
+      <LibraryButtons movieId={4} initial={{ inWatchlist: true, watched: false }} signInHref={SIGN_IN} />,
+    );
     await userEvent.click(screen.getByRole("button", { name: "Mark Watched" }));
     expect(screen.getByRole("button", { name: "In Watchlist" })).toHaveAttribute("aria-pressed", "true");
   });
@@ -85,7 +95,14 @@ describe("ReviewPanel", () => {
   });
 
   it("pre-fills Edit with the current Score and Comment", async () => {
-    render(<ReviewPanel movieId={4} member myReview={{ score: 9, comment: "The kick scene." }} signInHref={SIGN_IN} />);
+    render(
+      <ReviewPanel
+        movieId={4}
+        member
+        myReview={{ score: 9, comment: "The kick scene." }}
+        signInHref={SIGN_IN}
+      />,
+    );
     await userEvent.click(screen.getByRole("button", { name: "Edit" }));
     expect(screen.getByRole("radio", { name: "Score 9 of 10" })).toBeChecked();
     expect(screen.getByLabelText("Comment (optional)")).toHaveValue("The kick scene.");
@@ -120,7 +137,12 @@ describe("ReviewPanel", () => {
 });
 
 describe("CastList", () => {
-  const cast = Array.from({ length: 12 }, (_, i) => ({ creditId: i, personId: 100 + i, name: `Actor ${i}`, character: `Role ${i}` }));
+  const cast = Array.from({ length: 12 }, (_, i) => ({
+    creditId: i,
+    personId: 100 + i,
+    name: `Actor ${i}`,
+    character: `Role ${i}`,
+  }));
 
   it("shows the first 10 in billing order, then all of them", async () => {
     render(<CastList cast={cast} />);

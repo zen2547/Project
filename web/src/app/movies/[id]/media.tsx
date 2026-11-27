@@ -18,7 +18,12 @@ export function TrailerPlayer({ trailer, movieTitle }: { trailer: Trailer; movie
 
   if (!id) {
     return (
-      <a href={trailer.youtubeUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-gold-text underline underline-offset-2">
+      <a
+        href={trailer.youtubeUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="inline-flex items-center gap-2 text-gold-text underline underline-offset-2"
+      >
         Watch “{trailer.title}” on YouTube <ExternalLinkIcon className="size-4" aria-hidden="true" />
       </a>
     );
@@ -60,13 +65,22 @@ export function CastList({ cast }: { cast: CastMember[] }) {
       <ul className="grid gap-3 sm:grid-cols-2">
         {shown.map((c) => (
           <li key={c.creditId}>
-            <Link href={`/people/${c.personId}`} className="flex items-center gap-3 rounded-md p-1 hover:bg-secondary" prefetch={false}>
-              <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-secondary text-sm font-semibold text-muted-foreground" aria-hidden="true">
+            <Link
+              href={`/people/${c.personId}`}
+              className="flex items-center gap-3 rounded-md p-1 hover:bg-secondary"
+              prefetch={false}
+            >
+              <span
+                className="flex size-11 shrink-0 items-center justify-center rounded-full bg-secondary text-sm font-semibold text-muted-foreground"
+                aria-hidden="true"
+              >
                 {initials(c.name)}
               </span>
               <span className="min-w-0">
                 <span className="block truncate font-semibold">{c.name}</span>
-                {c.character && <span className="block truncate text-sm text-muted-foreground">{c.character}</span>}
+                {c.character && (
+                  <span className="block truncate text-sm text-muted-foreground">{c.character}</span>
+                )}
               </span>
             </Link>
           </li>

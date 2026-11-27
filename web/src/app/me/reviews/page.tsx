@@ -95,10 +95,10 @@ function RowsSkeleton() {
     <div className="flex flex-col gap-4" aria-busy="true" aria-label="Loading your Reviews">
       {[0, 1, 2].map((i) => (
         <div key={i} className="grid grid-cols-[64px_minmax(0,1fr)] gap-4">
-          <div className="aspect-[2/3] animate-pulse rounded-sm bg-secondary" />
+          <div className="aspect-[2/3] motion-safe:animate-pulse rounded-sm bg-secondary" />
           <div className="flex flex-col gap-2">
-            <div className="h-4 w-1/2 animate-pulse rounded-sm bg-secondary" />
-            <div className="h-3 w-full animate-pulse rounded-sm bg-secondary" />
+            <div className="h-4 w-1/2 motion-safe:animate-pulse rounded-sm bg-secondary" />
+            <div className="h-3 w-full motion-safe:animate-pulse rounded-sm bg-secondary" />
           </div>
         </div>
       ))}

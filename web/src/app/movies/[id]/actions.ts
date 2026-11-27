@@ -31,7 +31,9 @@ export async function setInWatchlist(id: number, on: boolean): Promise<ActionRes
   const movie = movieId.parse(id);
   return asMember((api) => {
     const params = { params: { path: { movieId: movie } } };
-    return unwrap(on ? api.PUT("/me/watchlist/{movieId}", params) : api.DELETE("/me/watchlist/{movieId}", params));
+    return unwrap(
+      on ? api.PUT("/me/watchlist/{movieId}", params) : api.DELETE("/me/watchlist/{movieId}", params),
+    );
   });
 }
 
@@ -40,7 +42,9 @@ export async function setWatched(id: number, on: boolean): Promise<ActionResult>
   const movie = movieId.parse(id);
   return asMember((api) => {
     const params = { params: { path: { movieId: movie } } };
-    return unwrap(on ? api.PUT("/me/watched/{movieId}", params) : api.DELETE("/me/watched/{movieId}", params));
+    return unwrap(
+      on ? api.PUT("/me/watched/{movieId}", params) : api.DELETE("/me/watched/{movieId}", params),
+    );
   });
 }
 
@@ -57,9 +61,16 @@ const reviewSchema = z.object({
 });
 
 /** PUT /movies/:id/review (create or replace), then refresh the cached Movie page (Community Rating). */
-export async function saveReview(id: number, _prev: ReviewFormState, formData: FormData): Promise<ReviewFormState> {
+export async function saveReview(
+  id: number,
+  _prev: ReviewFormState,
+  formData: FormData,
+): Promise<ReviewFormState> {
   const movie = movieId.parse(id);
-  const parsed = reviewSchema.safeParse({ score: formData.get("score") ?? undefined, comment: formData.get("comment") ?? "" });
+  const parsed = reviewSchema.safeParse({
+    score: formData.get("score") ?? undefined,
+    comment: formData.get("comment") ?? "",
+  });
   if (!parsed.success) {
     const fieldErrors: ReviewFormState["fieldErrors"] = {};
     for (const issue of parsed.error.issues) {
@@ -70,12 +81,21 @@ export async function saveReview(id: number, _prev: ReviewFormState, formData: F
   }
   const comment = parsed.data.comment || undefined;
   const result = await asMember((api) =>
-    unwrap(api.PUT("/movies/{movieId}/review", { params: { path: { movieId: movie } }, body: { score: parsed.data.score, comment } })),
+    unwrap(
+      api.PUT("/movies/{movieId}/review", {
+        params: { path: { movieId: movie } },
+        body: { score: parsed.data.score, comment },
+      }),
+    ),
   );
   if (!result.ok) {
     return result.reason === "signed-out"
       ? { signedOut: true }
-      : { error: result.message ? `Couldn't save your Review: ${result.message}` : "Couldn't save your Review. Your text is kept; try again." };
+      : {
+          error: result.message
+            ? `Couldn't save your Review: ${result.message}`
+            : "Couldn't save your Review. Your text is kept; try again.",
+        };
   }
   updateTag(movieTag(movie));
   return { status: "saved" };
@@ -84,7 +104,9 @@ export async function saveReview(id: number, _prev: ReviewFormState, formData: F
 /** DELETE /movies/:id/review. The Movie stays Watched (V1 rule). */
 export async function deleteReview(id: number): Promise<ActionResult> {
   const movie = movieId.parse(id);
-  const result = await asMember((api) => unwrap(api.DELETE("/movies/{movieId}/review", { params: { path: { movieId: movie } } })));
+  const result = await asMember((api) =>
+    unwrap(api.DELETE("/movies/{movieId}/review", { params: { path: { movieId: movie } } })),
+  );
   if (result.ok) updateTag(movieTag(movie));
   return result;
 }

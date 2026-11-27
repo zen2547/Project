@@ -7,7 +7,12 @@ import { Button } from "@/components/ui/button";
 
 // The theme is only known in the browser, so render a neutral button until hydrated.
 const subscribe = () => () => {};
-const useHydrated = () => useSyncExternalStore(subscribe, () => true, () => false);
+const useHydrated = () =>
+  useSyncExternalStore(
+    subscribe,
+    () => true,
+    () => false,
+  );
 
 export function ThemeToggle() {
   const { resolvedTheme, setTheme } = useTheme();
@@ -16,7 +21,12 @@ export function ThemeToggle() {
   const next = isDark ? "light" : "dark";
 
   return (
-    <Button variant="ghost" size="icon" aria-label={`Switch to ${next} theme`} onClick={() => setTheme(next)}>
+    <Button
+      variant="outline"
+      size="icon"
+      aria-label={`Switch to ${next} theme`}
+      onClick={() => setTheme(next)}
+    >
       {isDark ? <SunIcon /> : <MoonIcon />}
     </Button>
   );

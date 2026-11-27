@@ -118,20 +118,20 @@ export function PersonSkeleton() {
   return (
     <div className="flex flex-col gap-10" aria-hidden="true" data-testid="person-skeleton">
       <div className="flex items-center gap-4 md:gap-6">
-        <div className="size-20 animate-pulse rounded-full bg-secondary md:size-32" />
+        <div className="size-20 motion-safe:animate-pulse rounded-full bg-secondary md:size-32" />
         <div className="flex flex-1 flex-col gap-2">
-          <div className="h-8 w-2/3 max-w-80 animate-pulse rounded-sm bg-secondary" />
-          <div className="h-4 w-40 animate-pulse rounded-sm bg-secondary" />
+          <div className="h-8 w-2/3 max-w-80 motion-safe:animate-pulse rounded-sm bg-secondary" />
+          <div className="h-4 w-40 motion-safe:animate-pulse rounded-sm bg-secondary" />
         </div>
       </div>
       <div className="flex flex-col gap-3">
-        <div className="h-7 w-32 animate-pulse rounded-sm bg-secondary" />
+        <div className="h-7 w-32 motion-safe:animate-pulse rounded-sm bg-secondary" />
         {Array.from({ length: 5 }, (_, i) => (
           <div key={i} className="flex items-center gap-3 py-2">
-            <div className="aspect-[2/3] w-12 animate-pulse rounded-sm bg-secondary" />
+            <div className="aspect-[2/3] w-12 motion-safe:animate-pulse rounded-sm bg-secondary" />
             <div className="flex flex-1 flex-col gap-2">
-              <div className="h-4 w-1/2 animate-pulse rounded-sm bg-secondary" />
-              <div className="h-3 w-24 animate-pulse rounded-sm bg-secondary" />
+              <div className="h-4 w-1/2 motion-safe:animate-pulse rounded-sm bg-secondary" />
+              <div className="h-3 w-24 motion-safe:animate-pulse rounded-sm bg-secondary" />
             </div>
           </div>
         ))}

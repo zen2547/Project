@@ -3,7 +3,7 @@ import { z } from "zod";
 // SPEC-web-browse "URL ↔ API": every filter lives in the URL. Invalid values are dropped (or
 // defaulted) instead of being sent to the API, so a hand-edited URL never shows an error page.
 
-export const BROWSE_LIMIT = 24; // fills rows of 2, 3, 4 and 6 cards
+export const BROWSE_LIMIT = 48; // fills rows of 2, 3, 4 and 6 cards (API max is 50)
 export const SORTS = ["newest", "rating", "year"] as const;
 export type Sort = (typeof SORTS)[number];
 export type Order = "asc" | "desc";

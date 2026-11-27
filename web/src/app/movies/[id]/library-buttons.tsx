@@ -25,7 +25,11 @@ export function LibraryButtons({ movieId, initial, signInHref }: Props) {
   const [, startTransition] = useTransition();
   const guest = initial === null;
 
-  const toggle = (key: keyof State, action: (id: number, on: boolean) => Promise<ActionResult>, failText: string) => {
+  const toggle = (
+    key: keyof State,
+    action: (id: number, on: boolean) => Promise<ActionResult>,
+    failText: string,
+  ) => {
     if (guest) {
       router.push(signInHref);
       return;
@@ -51,7 +55,15 @@ export function LibraryButtons({ movieId, initial, signInHref }: Props) {
         className={inWl ? "bg-foreground text-background hover:bg-foreground/90" : undefined}
         onClick={() => toggle("inWatchlist", setInWatchlist, "Couldn't update your Watchlist. Try again.")}
       >
-        {inWl ? <CheckIcon aria-hidden="true" /> : <PlusIcon aria-hidden="true" />}
+        {inWl ? (
+          <CheckIcon
+            key="wl-on"
+            aria-hidden="true"
+            className="animate-in fade-in duration-200 ease-(--ease-out-expo) motion-safe:zoom-in-50"
+          />
+        ) : (
+          <PlusIcon key="wl-off" aria-hidden="true" />
+        )}
         {inWl ? "In Watchlist" : "Watchlist"}
       </Button>
       <Button
@@ -60,7 +72,13 @@ export function LibraryButtons({ movieId, initial, signInHref }: Props) {
         className={isW ? "bg-foreground text-background hover:bg-foreground/90" : undefined}
         onClick={() => toggle("watched", setWatched, "Couldn't update your Watched list. Try again.")}
       >
-        {isW && <CheckIcon aria-hidden="true" />}
+        {isW && (
+          <CheckIcon
+            key="w-on"
+            aria-hidden="true"
+            className="animate-in fade-in duration-200 ease-(--ease-out-expo) motion-safe:zoom-in-50"
+          />
+        )}
         {isW ? "Watched" : "Mark Watched"}
       </Button>
     </div>

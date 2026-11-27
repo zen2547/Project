@@ -12,7 +12,7 @@ export function AuthPage({ mode, searchParams }: { mode: "sign-in" | "sign-up"; 
   return (
     <div className="mx-auto flex w-full max-w-[400px] flex-col gap-6 px-4 py-10">
       <h1 className="text-[28px] leading-8 font-bold">{mode === "sign-up" ? "Create your account" : "Sign in"}</h1>
-      <Suspense fallback={<div className="h-80 animate-pulse rounded-md bg-secondary" aria-hidden="true" />}>
+      <Suspense fallback={<div className="h-80 motion-safe:animate-pulse rounded-md bg-secondary" aria-hidden="true" />}>
         <AuthFormForRequest mode={mode} searchParams={searchParams} />
       </Suspense>
     </div>

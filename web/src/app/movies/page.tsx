@@ -8,7 +8,7 @@ import { MovieCard, MovieCardSkeleton } from "@/components/movie/movie-card";
 import { Pagination } from "@/components/pagination";
 import { currentYear } from "@/lib/current-year";
 import { listGenres, listKeywords, listMovies } from "@/lib/data/movies";
-import { BROWSE_LIMIT, browseHref, hasFilters, parseMovieQuery, type MovieQuery } from "@/lib/movie-query";
+import { browseHref, hasFilters, parseMovieQuery, type MovieQuery } from "@/lib/movie-query";
 import { BrowseFilters } from "./browse-filters";
 
 export const metadata: Metadata = { title: "Browse Movies" };
@@ -63,9 +63,15 @@ async function Browse({ searchParams }: Pick<PageProps<"/movies">, "searchParams
 
       {result.data.length === 0 ? (
         query.page > lastPage && result.meta.total > 0 ? (
-          <EmptyState title="There's no page that far" action={{ href: browseHref({ ...query, page: 1 }), label: "Go to page 1" }} />
+          <EmptyState
+            title="There's no page that far"
+            action={{ href: browseHref({ ...query, page: 1 }), label: "Go to page 1" }}
+          />
         ) : hasFilters(query) ? (
-          <EmptyState title="No Movies match these filters" action={{ href: "/movies", label: "Clear filters" }}>
+          <EmptyState
+            title="No Movies match these filters"
+            action={{ href: "/movies", label: "Clear filters" }}
+          >
             Try another title or remove a filter.
           </EmptyState>
         ) : (
@@ -76,9 +82,9 @@ async function Browse({ searchParams }: Pick<PageProps<"/movies">, "searchParams
       ) : (
         <>
           <ul className={GRID}>
-            {result.data.map((movie) => (
+            {result.data.map((movie, i) => (
               <li key={movie.id}>
-                <MovieCard movie={movie} />
+                <MovieCard movie={movie} eager={i < 6} />
               </li>
             ))}
           </ul>
@@ -96,7 +102,11 @@ async function Browse({ searchParams }: Pick<PageProps<"/movies">, "searchParams
 
 type Chip = { label: string; removeHref: string };
 
-function activeFilterChips(query: MovieQuery, genres: { id: number; name: string }[], keywords: { id: number; name: string }[]): Chip[] {
+function activeFilterChips(
+  query: MovieQuery,
+  genres: { id: number; name: string }[],
+  keywords: { id: number; name: string }[],
+): Chip[] {
   const without = (patch: Partial<MovieQuery>) => browseHref({ ...query, ...patch, page: 1 });
   const chips: Chip[] = [];
   if (query.q) chips.push({ label: `“${query.q}”`, removeHref: without({ q: undefined }) });
@@ -115,9 +125,9 @@ function activeFilterChips(query: MovieQuery, genres: { id: number; name: string
 function BrowseSkeleton() {
   return (
     <div className="flex flex-col gap-4" aria-busy="true" aria-label="Loading Movies">
-      <div className="h-10 animate-pulse rounded-sm bg-secondary" />
+      <div className="h-10 motion-safe:animate-pulse rounded-sm bg-secondary" />
       <div className={GRID}>
-        {Array.from({ length: BROWSE_LIMIT }, (_, i) => (
+        {Array.from({ length: 12 }, (_, i) => (
           <MovieCardSkeleton key={i} />
         ))}
       </div>

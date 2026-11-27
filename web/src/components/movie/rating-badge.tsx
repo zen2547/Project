@@ -7,9 +7,21 @@ export type CommunityRating = { average: number; count: number } | null;
  * The Community Rating: ReelRate Members' Scores only. "No ratings yet" when there are none,
  * never 0. The star is decorative; screen readers hear "8.7 out of 10".
  */
-export function RatingBadge({ rating, size = "sm", className }: { rating: CommunityRating; size?: "sm" | "lg"; className?: string }) {
+export function RatingBadge({
+  rating,
+  size = "sm",
+  className,
+}: {
+  rating: CommunityRating;
+  size?: "sm" | "lg";
+  className?: string;
+}) {
   if (!rating) {
-    return <span className={cn("text-muted-foreground", size === "sm" ? "text-xs" : "text-sm", className)}>No ratings yet</span>;
+    return (
+      <span className={cn("text-muted-foreground", size === "sm" ? "text-xs" : "text-sm", className)}>
+        No ratings yet
+      </span>
+    );
   }
   const value = rating.average.toFixed(1);
   if (size === "sm") {

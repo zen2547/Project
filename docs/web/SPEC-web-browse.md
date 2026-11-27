@@ -8,7 +8,7 @@ Anyone can scan the catalogue as a grid of **Movies**, search by title, filter b
 
 ## URL ↔ API
 
-`/movies?q=&genreId=&keywordId=&year=&sort=&order=&page=` → `GET /movies` with the same names, plus `limit=24`.
+`/movies?q=&genreId=&keywordId=&year=&sort=&order=&page=` → `GET /movies` with the same names, plus `limit=48`.
 
 | Param | Valid | Invalid or missing |
 |---|---|---|
@@ -21,7 +21,7 @@ Anyone can scan the catalogue as a grid of **Movies**, search by title, filter b
 
 Parsing is one Zod schema in `lib/movie-query.ts` (unit-tested). Invalid values are dropped rather than sent to the API, so a hand-edited URL never shows a 400 error page.
 
-`limit=24` divides evenly into rows of 2, 3, 4 and 6 cards.
+`limit=48` divides evenly into rows of 2, 3, 4 and 6 cards (API max is 50).
 
 ## Layout
 
@@ -42,7 +42,7 @@ Parsing is one Zod schema in `lib/movie-query.ts` (unit-tested). Invalid values 
 
 | State | What shows |
 |---|---|
-| Loading | `loading.tsx`: 24 Skeleton cards, filter bar visible |
+| Loading | `loading.tsx`: 12 Skeleton cards, filter bar visible |
 | Empty (with filters) | EmptyState "No Movies match these filters" + "Clear filters" |
 | Empty (no filters) | EmptyState "The catalogue is empty" + a hint to run the seed or the Import (local dev) |
 | Error | `error.tsx` + "Try again" |
@@ -50,7 +50,7 @@ Parsing is one Zod schema in `lib/movie-query.ts` (unit-tested). Invalid values 
 
 ## Success Criteria
 
-- [ ] `/movies?page=2` shows the second 24 Movies; Back returns to page 1
+- [ ] `/movies?page=2` shows the second 48 Movies; Back returns to page 1
 - [ ] Choosing a Genre → URL has `genreId`, `page` resets to 1, only that Genre's Movies show
 - [ ] Copying the URL into a new tab shows the same results and the same filter values
 - [ ] `/movies?page=abc&sort=foo` shows page 1 sorted by newest (no error page)

@@ -114,6 +114,9 @@
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-heading: var(--font-archivo), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 
+  /* Motion (design-tokens §3): quick feedback, confident deceleration, no bounce. */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
   --radius-sm: 6px;
   --radius-md: 10px;
   --radius-lg: 16px;
@@ -141,13 +144,30 @@
     outline: 2px solid var(--rr-focus);
     outline-offset: 2px;
   }
+  /* Browser surfaces carry the palette too. */
+  ::selection {
+    background: var(--rr-accent);
+    color: var(--rr-on-accent);
+  }
+  input,
+  textarea {
+    caret-color: var(--rr-accent-text);
+  }
+  html {
+    scrollbar-color: var(--rr-border-input) var(--rr-bg);
+  }
+
+  /*
+   * Reduced motion: no movement (transforms, slides, zooms, looping pulses), but colour and opacity
+   * feedback stays, so a pressed button or a loaded poster still reads as a change.
+   * Movement in components is opt-in through Tailwind's motion-safe: variant.
+   */
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
     *::after {
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
     }
   }
