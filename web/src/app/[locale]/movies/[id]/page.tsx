@@ -6,6 +6,9 @@ import { Link } from "@/i18n/navigation";
 import { notFound } from "next/navigation";
 import { Suspense, type ComponentProps, type ReactNode } from "react";
 import { AmbientBackdrop, AmbientImage } from "@/components/ambient-backdrop";
+import { BackdropParallax } from "@/components/motion/backdrop-parallax";
+import { Reveal } from "@/components/motion/reveal";
+import { TiltPoster } from "@/components/motion/tilt-poster";
 import { Poster } from "@/components/movie/poster";
 import { RatingBadge } from "@/components/movie/rating-badge";
 import { Pagination } from "@/components/pagination";
@@ -18,6 +21,7 @@ import { certificationLabel, formatDate, formatRuntime } from "@/lib/format";
 import { browseHref } from "@/lib/movie-query";
 import { genreName, movieSynopsis, movieTitle } from "@/lib/movie-text";
 import { signInHref } from "@/lib/return-to";
+import { cn } from "@/lib/utils";
 import { MovieHeading } from "./movie-heading";
 import { LibraryButtons, LibraryButtonsPlaceholder } from "./library-buttons";
 import { CastList, TrailerPlayer } from "./media";
@@ -81,11 +85,27 @@ async function Movie({ params, searchParams }: { params: Params; searchParams: S
   const synopsis = movieSynopsis(movie, locale);
   const firstGenre = movie.genres[0] ? genreName(movie.genres[0], locale) : undefined;
 
-  const tint = movie.photos[0]?.url ?? movie.posterUrl;
+  const backdrop = movie.photos[0]?.url;
+  const tint = backdrop ?? movie.posterUrl;
   const watch = { title, links: movie.streamingLinks, checkedAt: movie.streamingCheckedAt };
 
   return (
-    <article className="mx-auto w-full max-w-[1280px] px-4 md:px-8">
+    <>
+      {/* The film's backdrop opens behind the header (SPEC-web-motion, 2). Only Movies with a Photo get it. */}
+      {backdrop && (
+        <div className="relative" data-vt-backdrop="">
+          <BackdropParallax className="h-[clamp(320px,56vh,520px)]">
+            <Image src={backdrop} alt="" fill sizes="100vw" preload loading="eager" className="object-cover" />
+          </BackdropParallax>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-background/80 via-background/25 to-transparent"
+          />
+        </div>
+      )}
+      <article
+        className={cn("relative mx-auto w-full max-w-[1280px] px-4 md:px-8", backdrop && "-mt-36 md:-mt-52")}
+      >
       {/* A faint page tint from this Movie's backdrop (or poster). */}
       {tint && (
         <AmbientBackdrop>
@@ -97,9 +117,11 @@ async function Movie({ params, searchParams }: { params: Params; searchParams: S
       )}
       {/* Hero */}
       <header className="grid grid-cols-[110px_minmax(0,1fr)] gap-4 py-6 md:grid-cols-[220px_minmax(0,1fr)] md:gap-8 md:py-8">
-        <Poster title={title} posterUrl={movie.posterUrl} genre={firstGenre} size="lg" preload />
+        <TiltPoster transitionName={`poster-${id}`} movieId={id}>
+          <Poster title={title} posterUrl={movie.posterUrl} genre={firstGenre} size="lg" preload={!backdrop} eager />
+        </TiltPoster>
         <div className="flex min-w-0 flex-col gap-3">
-          <MovieHeading movie={movie} />
+          <MovieHeading movie={movie} transitionName={`title-${id}`} />
           {meta && <p className="text-sm text-muted-foreground">{meta}</p>}
           {movie.genres.length > 0 && (
             <ul className="flex flex-wrap gap-2" aria-label={t("genres")}>
@@ -159,7 +181,7 @@ async function Movie({ params, searchParams }: { params: Params; searchParams: S
           )}
 
           {movie.photos.length > 0 && (
-            <Section id="photos" title={t("photos")}>
+            <Section id="photos" title={t("photos")} items="ul > li">
               <ul className="grid auto-cols-[70%] grid-flow-col gap-3 overflow-x-auto pb-2 md:auto-cols-[calc((100%-36px)/4)]">
                 {movie.photos.map((p) => (
                   <li key={p.id} className="relative aspect-video overflow-hidden rounded-md bg-secondary">
@@ -177,7 +199,7 @@ async function Movie({ params, searchParams }: { params: Params; searchParams: S
           )}
 
           {credits && credits.cast.length > 0 && (
-            <Section id="cast" title={t("cast")}>
+            <Section id="cast" title={t("cast")} items="ul > li">
               <CastList cast={credits.cast} />
             </Section>
           )}
@@ -223,6 +245,7 @@ async function Movie({ params, searchParams }: { params: Params; searchParams: S
         )}
       </div>
     </article>
+    </>
   );
 }
 
@@ -300,23 +323,31 @@ function Section({
   id,
   title,
   hideTitle,
+  items,
   children,
 }: {
   id: string;
   title: string;
   hideTitle?: boolean;
+  /** Which elements rise after the heading (see Reveal); default: the section's direct children. */
+  items?: string;
   children: ReactNode;
 }) {
   return (
-    <section aria-labelledby={id} className="border-t border-border py-6 first:border-t-0 first:pt-0">
+    <Reveal aria-labelledby={id} items={items} className="border-t border-border py-6 first:border-t-0 first:pt-0">
+      {/* scroll-mt: html has scroll-padding-top for the 56px sticky header; this adds a little air. */}
       <h2
         id={id}
-        className={hideTitle ? "sr-only" : "mb-4 text-xl font-semibold md:text-[28px] md:leading-[34px]"}
+        className={
+          hideTitle ? "sr-only" : "mb-4 scroll-mt-4 text-xl font-semibold md:text-[28px] md:leading-[34px]"
+        }
       >
         {title}
       </h2>
-      {children}
-    </section>
+      {/* One wrapper React owns: Reveal moves this, never the content of a Suspense boundary that may
+          not have hydrated yet (that would trip a hydration mismatch). */}
+      <div>{children}</div>
+    </Reveal>
   );
 }
 
