@@ -1,6 +1,7 @@
 "use client";
 
 import { SlidersHorizontalIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
@@ -17,12 +18,12 @@ import { browseHref, type MovieQuery, type Order, type Sort } from "@/lib/movie-
 type Genre = { id: number; name: string };
 type Props = { query: MovieQuery; genres: Genre[] };
 
-const SORT_OPTIONS: { value: string; label: string; sort: Sort; order: Order }[] = [
-  { value: "newest:desc", label: "Newest added", sort: "newest", order: "desc" },
-  { value: "rating:desc", label: "Top rated", sort: "rating", order: "desc" },
-  { value: "year:desc", label: "Release year, newest first", sort: "year", order: "desc" },
-  { value: "year:asc", label: "Release year, oldest first", sort: "year", order: "asc" },
-];
+const SORT_OPTIONS = [
+  { value: "newest:desc", label: "sortNewest", sort: "newest", order: "desc" },
+  { value: "rating:desc", label: "sortRating", sort: "rating", order: "desc" },
+  { value: "year:desc", label: "sortYearDesc", sort: "year", order: "desc" },
+  { value: "year:asc", label: "sortYearAsc", sort: "year", order: "asc" },
+] as const satisfies { value: string; label: string; sort: Sort; order: Order }[];
 
 const control =
   "h-10 w-full rounded-sm border border-input bg-secondary px-3 text-base focus-visible:outline-2 focus-visible:outline-ring";
@@ -32,6 +33,7 @@ const control =
  * Without JavaScript the form still works as a plain GET to /movies.
  */
 export function BrowseFilters({ query, genres }: Props) {
+  const t = useTranslations("BrowseFilters");
   const router = useRouter();
   const [sheetOpen, setSheetOpen] = useState(false);
   const go = (next: Partial<MovieQuery>) =>
@@ -62,7 +64,7 @@ export function BrowseFilters({ query, genres }: Props) {
   const sortSelect = (id: string, hideLabel = false) => (
     <div className="flex flex-col gap-1">
       <label htmlFor={id} className={hideLabel ? "sr-only" : "text-xs text-muted-foreground"}>
-        Sort
+        {t("sort")}
       </label>
       <select
         id={id}
@@ -73,7 +75,7 @@ export function BrowseFilters({ query, genres }: Props) {
       >
         {SORT_OPTIONS.map((o) => (
           <option key={o.value} value={o.value}>
-            {o.label}
+            {t(o.label)}
           </option>
         ))}
       </select>
@@ -84,7 +86,7 @@ export function BrowseFilters({ query, genres }: Props) {
     <>
       <div className="flex flex-col gap-1">
         <label htmlFor={`${prefix}-genre`} className="text-xs text-muted-foreground">
-          Genre
+          {t("genre")}
         </label>
         <select
           id={`${prefix}-genre`}
@@ -95,7 +97,7 @@ export function BrowseFilters({ query, genres }: Props) {
           }
           className={control}
         >
-          <option value="">All Genres</option>
+          <option value="">{t("allGenres")}</option>
           {genres.map((g) => (
             <option key={g.id} value={g.id}>
               {g.name}
@@ -105,14 +107,14 @@ export function BrowseFilters({ query, genres }: Props) {
       </div>
       <div className="flex flex-col gap-1">
         <label htmlFor={`${prefix}-year`} className="text-xs text-muted-foreground">
-          Year
+          {t("year")}
         </label>
         <input
           id={`${prefix}-year`}
           name="year"
           inputMode="numeric"
           pattern="[0-9]{4}"
-          placeholder="Any"
+          placeholder={t("yearAny")}
           defaultValue={query.year ?? ""}
           className={control}
         />
@@ -128,11 +130,11 @@ export function BrowseFilters({ query, genres }: Props) {
         action="/movies"
         onSubmit={onSubmit}
         className="hidden items-end gap-3 md:grid md:grid-cols-[2fr_1fr_110px_1.2fr_auto]"
-        aria-label="Filter Movies"
+        aria-label={t("filterForm")}
       >
         <div className="flex flex-col gap-1">
           <label htmlFor="bar-q" className="text-xs text-muted-foreground">
-            Title
+            {t("title")}
           </label>
           <input
             id="bar-q"
@@ -140,14 +142,14 @@ export function BrowseFilters({ query, genres }: Props) {
             type="search"
             maxLength={100}
             defaultValue={query.q ?? ""}
-            placeholder="e.g. dark"
+            placeholder={t("titlePlaceholder")}
             className={control}
           />
         </div>
         {fields("bar")}
         {sortSelect("bar-sort")}
         <Button type="submit" variant="secondary">
-          Apply
+          {t("apply")}
         </Button>
       </form>
 
@@ -161,10 +163,10 @@ export function BrowseFilters({ query, genres }: Props) {
             const q = String(new FormData(e.currentTarget).get("q") ?? "").trim();
             go({ q: q || undefined });
           }}
-          aria-label="Search Movies"
+          aria-label={t("searchForm")}
         >
           <label htmlFor="m-q" className="sr-only">
-            Search Movies by title
+            {t("searchLabel")}
           </label>
           <input
             id="m-q"
@@ -172,7 +174,7 @@ export function BrowseFilters({ query, genres }: Props) {
             type="search"
             maxLength={100}
             defaultValue={query.q ?? ""}
-            placeholder="Search Movies by title"
+            placeholder={t("searchLabel")}
             className={control}
           />
         </form>
@@ -181,7 +183,7 @@ export function BrowseFilters({ query, genres }: Props) {
             <SheetTrigger asChild>
               <Button variant="secondary" className="w-full">
                 <SlidersHorizontalIcon aria-hidden="true" />
-                Filters{query.genreId || query.year ? " (on)" : ""}
+                {query.genreId || query.year ? t("filtersOn") : t("filters")}
               </Button>
             </SheetTrigger>
             <SheetContent
@@ -189,8 +191,8 @@ export function BrowseFilters({ query, genres }: Props) {
               className="rounded-t-lg p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]"
             >
               <SheetHeader className="p-0">
-                <SheetTitle>Filters</SheetTitle>
-                <SheetDescription className="sr-only">Narrow the Movies by Genre and year</SheetDescription>
+                <SheetTitle>{t("filters")}</SheetTitle>
+                <SheetDescription className="sr-only">{t("filtersDescription")}</SheetDescription>
               </SheetHeader>
               <form
                 key={`sheet-${query.genreId ?? ""}-${query.year ?? ""}`}
@@ -208,9 +210,9 @@ export function BrowseFilters({ query, genres }: Props) {
                       setSheetOpen(false);
                     }}
                   >
-                    Clear
+                    {t("clear")}
                   </Button>
-                  <Button type="submit">Show Movies</Button>
+                  <Button type="submit">{t("show")}</Button>
                 </div>
               </form>
             </SheetContent>

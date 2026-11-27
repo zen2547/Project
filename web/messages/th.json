@@ -6,5 +6,277 @@
   "LanguageSwitch": {
     "label": "EN",
     "ariaLabel": "Switch to English"
+  },
+  "Common": {
+    "browseMovies": "เลือกดูหนัง",
+    "signIn": "เข้าสู่ระบบ",
+    "signOut": "ออกจากระบบ",
+    "movieCount": "{count} เรื่อง",
+    "close": "ปิด",
+    "loading": "กำลังโหลด",
+    "tmdbNotice": "ผลิตภัณฑ์นี้ใช้ TMDB API แต่ไม่ได้รับการรับรองหรือสนับสนุนจาก TMDB",
+    "myWatchlist": "อยากดูของฉัน",
+    "myWatched": "ดูแล้วของฉัน",
+    "myReviews": "รีวิวของฉัน",
+    "signedInAs": "เข้าสู่ระบบเป็น {name}"
+  },
+  "Logo": {
+    "homeAriaLabel": "Lumen หน้าแรก"
+  },
+  "SiteHeader": {
+    "mainNav": "เมนูหลัก",
+    "browse": "เลือกดู",
+    "searchMovies": "ค้นหาหนัง"
+  },
+  "SiteSearch": {
+    "label": "ค้นหาหนังจากชื่อ",
+    "placeholder": "ค้นหาหนังจากชื่อ"
+  },
+  "MobileMenu": {
+    "open": "เปิดเมนู",
+    "title": "เมนู",
+    "description": "การนำทางของเว็บไซต์",
+    "navLabel": "เมนูมือถือ",
+    "browse": "เลือกดู",
+    "about": "เกี่ยวกับ"
+  },
+  "ThemeToggle": {
+    "toLight": "เปลี่ยนเป็นธีมสว่าง",
+    "toDark": "เปลี่ยนเป็นธีมมืด"
+  },
+  "Footer": {
+    "about": "เกี่ยวกับ Lumen"
+  },
+  "Pagination": {
+    "label": "การแบ่งหน้า",
+    "previous": "หน้าก่อนหน้า",
+    "next": "หน้าถัดไป",
+    "pageOf": "หน้า {page} จาก {pages}",
+    "page": "หน้า {page}"
+  },
+  "NotFound": {
+    "title": "ไม่พบหน้านี้",
+    "hint": "ลิงก์อาจเก่าแล้ว หรือหนังเรื่องนี้ถูกนำออกจากคลังหนัง",
+    "home": "ไปหน้าแรก"
+  },
+  "Error": {
+    "title": "โหลดหน้านี้ไม่สำเร็จ",
+    "hint": "ตรวจสอบว่า Lumen API ทำงานอยู่ แล้วลองใหม่อีกครั้ง",
+    "retry": "ลองอีกครั้ง"
+  },
+  "About": {
+    "metaTitle": "เกี่ยวกับ",
+    "title": "เกี่ยวกับ Lumen",
+    "intro": "Lumen คือคลังหนังที่สมาชิกเขียนรีวิวได้ โดยให้คะแนน 1 ถึง 10 และจะเขียนความเห็นด้วยหรือไม่ก็ได้ คะแนนจากสมาชิกของหนังแต่ละเรื่องคือค่าเฉลี่ยของคะแนนเหล่านั้น นับเฉพาะสมาชิก Lumen เท่านั้น",
+    "data": "ข้อมูลหนังและบุคคลในวงการมาจาก TMDB"
+  },
+  "Home": {
+    "heading": "Lumen หน้าแรก",
+    "topRated": "คะแนนสูงสุด",
+    "recentlyAdded": "เพิ่มล่าสุด",
+    "heroWatchlist": "จากรายการอยากดูของคุณ",
+    "heroTopRated": "หนังคะแนนสูงสุด",
+    "genres": "แนวหนัง",
+    "noMovies": "ยังไม่มีหนัง",
+    "noMoviesHint": "รัน <code>pnpm prisma db seed</code> หรือ <code>pnpm import:tmdb</code> ใน API เพื่อเพิ่มหนังลงในคลัง"
+  },
+  "GenreChips": {
+    "label": "เลือกตามแนวหนัง",
+    "findBy": "เลือกตาม<br></br>แนวหนัง"
+  },
+  "Hero": {
+    "featured": "หนังแนะนำ",
+    "slide": "{index} จาก {count}",
+    "showMovie": "ดู {title}",
+    "previous": "หนังเรื่องก่อนหน้า",
+    "next": "หนังเรื่องถัดไป",
+    "playTrailer": "ดูตัวอย่าง: {title}",
+    "loading": "กำลังโหลด"
+  },
+  "MovieRow": {
+    "scrollBack": "เลื่อน {title} ย้อนกลับ",
+    "scrollForward": "เลื่อน {title} ไปข้างหน้า",
+    "seeAllLabel": "ดู {title} ทั้งหมด",
+    "seeAll": "ดูทั้งหมด",
+    "rowLabel": "{title} เลื่อนไปด้านข้างได้",
+    "loadFailed": "โหลดแถวนี้ไม่สำเร็จ",
+    "retry": "ลองอีกครั้ง"
+  },
+  "RatingBadge": {
+    "none": "ยังไม่มีคะแนน",
+    "srSmall": "คะแนนจากสมาชิก {value} เต็ม 10",
+    "summary": "/ 10 · {count} รีวิว",
+    "srLarge": "คะแนนจากสมาชิก {value} เต็ม 10 จาก {count} รีวิว"
+  },
+  "ScorePicker": {
+    "label": "คะแนน",
+    "option": "คะแนน {score} จาก 10"
+  },
+  "MoviePage": {
+    "metaNotFound": "ไม่พบหนังเรื่องนี้",
+    "metaFallback": "หนัง",
+    "genres": "แนวหนัง",
+    "overview": "เรื่องย่อ",
+    "director": "{count, plural, other {ผู้กำกับ}}",
+    "writer": "{count, plural, other {ผู้เขียนบท}}",
+    "stars": "นักแสดงนำ",
+    "trailer": "ตัวอย่างหนัง",
+    "photos": "รูปภาพ",
+    "stillFrom": "ภาพจากเรื่อง {title}",
+    "cast": "นักแสดง",
+    "keywords": "คีย์เวิร์ด",
+    "reviews": "รีวิว",
+    "whereToWatch": "ดูได้ที่ไหน",
+    "opensNewTab": "(เปิดในแท็บใหม่)",
+    "noReviews": "ยังไม่มีรีวิว มาเป็นคนแรกกัน",
+    "edited": "แก้ไขแล้ว",
+    "reviewsPages": "หน้ารีวิว",
+    "loading": "กำลังโหลดหนัง"
+  },
+  "MovieMedia": {
+    "watchOnYouTube": "ดู “{title}” บน YouTube",
+    "iframeTitle": "{movie}: {trailer}",
+    "playLabel": "เล่นตัวอย่าง: {movie}, {trailer}",
+    "play": "เล่นตัวอย่าง",
+    "showFewer": "แสดงน้อยลง",
+    "showAll": "แสดงทั้งหมด {count}"
+  },
+  "LibraryButtons": {
+    "inWatchlist": "อยู่ในอยากดู",
+    "watchlist": "อยากดู",
+    "watched": "ดูแล้ว",
+    "markWatched": "ทำเครื่องหมายว่าดูแล้ว",
+    "watchlistFailed": "อัปเดตรายการอยากดูไม่สำเร็จ ลองใหม่อีกครั้ง",
+    "watchedFailed": "อัปเดตรายการดูแล้วไม่สำเร็จ ลองใหม่อีกครั้ง"
+  },
+  "ReviewPanel": {
+    "rateThis": "ให้คะแนนหนังเรื่องนี้",
+    "signInToReview": "เข้าสู่ระบบเพื่อเขียนรีวิว",
+    "yourReview": "รีวิวของคุณ",
+    "editYourReview": "แก้ไขรีวิวของคุณ",
+    "noComment": "ไม่มีความเห็น",
+    "edit": "แก้ไข",
+    "delete": "ลบ",
+    "kept": "เราเก็บสิ่งที่คุณกำลังเขียนไว้ให้แล้ว",
+    "commentLabel": "ความเห็น (ไม่บังคับ)",
+    "commentPlaceholder": "คุณคิดยังไงกับเรื่องนี้?",
+    "tooLong": "ความเห็นยาวเกิน 2,000 ตัวอักษร",
+    "counter": "{count, number} / 2,000",
+    "save": "บันทึกการแก้ไข",
+    "post": "โพสต์รีวิว",
+    "cancel": "ยกเลิก",
+    "saved": "บันทึกรีวิวแล้ว",
+    "deleted": "ลบรีวิวแล้ว หนังยังอยู่ในรายการดูแล้ว",
+    "deleteFailed": "ลบรีวิวไม่สำเร็จ ลองใหม่อีกครั้ง",
+    "deleteTitle": "ลบรีวิวของคุณไหม?",
+    "deleteBody": "คะแนนของคุณจะถูกนำออกจากคะแนนจากสมาชิก หนังยังอยู่ในรายการดูแล้วของคุณ",
+    "saveFailed": "บันทึกรีวิวไม่สำเร็จ ข้อความของคุณยังอยู่ ลองใหม่อีกครั้ง",
+    "saveFailedWith": "บันทึกรีวิวไม่สำเร็จ: {reason}"
+  },
+  "Browse": {
+    "title": "เลือกดูหนัง",
+    "activeFilters": "ตัวกรองที่ใช้อยู่",
+    "removeFilter": "เอาตัวกรอง {label} ออก",
+    "noPage": "ไม่มีหน้าที่ไกลขนาดนั้น",
+    "goToFirst": "ไปหน้า 1",
+    "noMatch": "ไม่พบหนังที่ตรงกับตัวกรอง",
+    "noMatchHint": "ลองใช้ชื่ออื่น หรือเอาตัวกรองออก",
+    "clearFilters": "ล้างตัวกรอง",
+    "emptyCatalogue": "ยังไม่มีหนังในคลัง",
+    "emptyCatalogueHint": "รัน <code>pnpm prisma db seed</code> หรือ <code>pnpm import:tmdb</code> เพื่อเพิ่มหนัง",
+    "loading": "กำลังโหลดหนัง",
+    "genreFallback": "แนวหนัง",
+    "keywordFallback": "คีย์เวิร์ด"
+  },
+  "BrowseFilters": {
+    "filterForm": "กรองหนัง",
+    "searchForm": "ค้นหาหนัง",
+    "title": "ชื่อเรื่อง",
+    "titlePlaceholder": "เช่น dark",
+    "searchLabel": "ค้นหาหนังจากชื่อ",
+    "genre": "แนวหนัง",
+    "allGenres": "ทุกแนว",
+    "year": "ปี",
+    "yearAny": "ทั้งหมด",
+    "sort": "เรียงตาม",
+    "sortNewest": "เพิ่มล่าสุด",
+    "sortRating": "คะแนนสูงสุด",
+    "sortYearDesc": "ปีที่ออกฉาย ใหม่สุดก่อน",
+    "sortYearAsc": "ปีที่ออกฉาย เก่าสุดก่อน",
+    "apply": "ใช้",
+    "filters": "ตัวกรอง",
+    "filtersOn": "ตัวกรอง (เปิดอยู่)",
+    "filtersDescription": "คัดหนังตามแนวและปี",
+    "clear": "ล้าง",
+    "show": "ดูหนัง"
+  },
+  "Library": {
+    "watchlistTitle": "อยากดูของฉัน",
+    "watchlistEmpty": "รายการอยากดูของคุณยังว่างอยู่",
+    "watchlistHint": "เพิ่มหนังด้วยปุ่ม “อยากดู” ในหน้าหนังแต่ละเรื่อง",
+    "watchedTitle": "ดูแล้วของฉัน",
+    "watchedEmpty": "ยังไม่มีหนังที่ทำเครื่องหมายว่าดูแล้ว",
+    "watchedHint": "ทำเครื่องหมายว่าดูแล้ว หรือเขียนรีวิว หนังเรื่องนั้นจะมาอยู่ที่นี่",
+    "remove": "ลบ",
+    "removeLabel": "ลบ {title}",
+    "removedWatchlist": "ลบ {title} ออกจากรายการอยากดูแล้ว",
+    "removedWatched": "ลบ {title} ออกจากรายการดูแล้ว",
+    "removeFailedWatchlist": "ลบ {title} ออกจากรายการอยากดูไม่สำเร็จ ลองใหม่อีกครั้ง",
+    "removeFailedWatched": "ลบ {title} ออกจากรายการดูแล้วไม่สำเร็จ ลองใหม่อีกครั้ง"
+  },
+  "MyReviews": {
+    "title": "รีวิวของฉัน",
+    "empty": "คุณยังไม่ได้เขียนรีวิว",
+    "emptyHint": "เลือกคะแนนในหน้าหนังเรื่องไหนก็ได้ เพื่อเขียนรีวิวแรกของคุณ",
+    "loading": "กำลังโหลดรีวิวของคุณ"
+  },
+  "AuthPage": {
+    "signInMeta": "เข้าสู่ระบบ",
+    "signUpMeta": "สมัครสมาชิก",
+    "signInTitle": "เข้าสู่ระบบ",
+    "signUpTitle": "สร้างบัญชีของคุณ",
+    "comeBack": "เสร็จแล้วคุณจะกลับมาที่หน้าเดิม",
+    "created": "สร้างบัญชีแล้ว กรุณาเข้าสู่ระบบ"
+  },
+  "AuthForm": {
+    "email": "อีเมล",
+    "password": "รหัสผ่าน",
+    "passwordHint": "อย่างน้อย 8 ตัวอักษร",
+    "showPassword": "แสดงรหัสผ่าน",
+    "hidePassword": "ซ่อนรหัสผ่าน",
+    "displayName": "ชื่อที่แสดง",
+    "displayNameHint": "แสดงบนรีวิวของคุณ 2 ถึง 40 ตัวอักษร",
+    "createAccount": "สร้างบัญชี",
+    "signIn": "เข้าสู่ระบบ",
+    "alreadyMember": "เป็นสมาชิกอยู่แล้ว?",
+    "newToLumen": "เพิ่งมาใช้ Lumen?",
+    "createAnAccount": "สร้างบัญชี"
+  },
+  "Errors": {
+    "generic": "มีบางอย่างผิดพลาด ลองใหม่อีกครั้ง",
+    "invalidCredentials": "อีเมลหรือรหัสผ่านไม่ถูกต้อง",
+    "emailTaken": "อีเมลนี้ถูกใช้แล้ว",
+    "displayNameTaken": "มีคนใช้ชื่อที่แสดงนี้แล้ว",
+    "passwordTooShort": "รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร",
+    "reviewTooLong": "ความเห็นต้องไม่เกิน 2,000 ตัวอักษร",
+    "rateLimited": "ลองบ่อยเกินไป รอสักครู่แล้วลองใหม่",
+    "notFound": "ไม่พบสิ่งที่คุณหา",
+    "unreachable": "ตอนนี้เชื่อมต่อ Lumen ไม่ได้ ลองใหม่อีกครั้งในอีกสักครู่",
+    "validEmail": "กรอกอีเมลให้ถูกต้อง",
+    "enterPassword": "กรอกรหัสผ่าน",
+    "displayNameLength": "ใช้ 2 ถึง 40 ตัวอักษร",
+    "pickScore": "เลือกคะแนน"
+  },
+  "Person": {
+    "metaFallback": "บุคคล",
+    "born": "เกิดวันที่ {date}",
+    "biography": "ประวัติ",
+    "noMovies": "ยังไม่มีหนังของคนนี้ในคลัง",
+    "readMore": "อ่านต่อ",
+    "showLess": "แสดงน้อยลง",
+    "as": "รับบท {character}",
+    "director": "ผู้กำกับ",
+    "writer": "ผู้เขียนบท",
+    "cast": "นักแสดง"
   }
 }

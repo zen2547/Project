@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -18,10 +19,11 @@ const SCORES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
  * options, and each option is announced as "Score 7 of 10". One row of 32×40 targets that wraps
  * to two rows of five on narrow screens.
  */
-export function ScorePicker({ name = "score", value, onChange, disabled, label = "Score" }: Props) {
+export function ScorePicker({ name = "score", value, onChange, disabled, label }: Props) {
+  const t = useTranslations("ScorePicker");
   return (
     <fieldset className="min-w-0" disabled={disabled}>
-      <legend className="mb-2 text-sm text-muted-foreground">{label}</legend>
+      <legend className="mb-2 text-sm text-muted-foreground">{label ?? t("label")}</legend>
       <div className="grid grid-cols-5 gap-1 min-[360px]:flex min-[360px]:flex-wrap">
         {SCORES.map((score) => {
           const id = `${name}-${score}`;
@@ -35,7 +37,7 @@ export function ScorePicker({ name = "score", value, onChange, disabled, label =
                 value={score}
                 checked={checked}
                 onChange={() => onChange?.(score)}
-                aria-label={`Score ${score} of 10`}
+                aria-label={t("option", { score })}
                 className="peer absolute inset-0 cursor-pointer opacity-0 disabled:cursor-not-allowed"
               />
               <span

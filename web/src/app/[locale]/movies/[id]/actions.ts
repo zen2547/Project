@@ -51,10 +51,13 @@ export async function setWatched(id: number, on: boolean): Promise<ActionResult>
 export type ReviewFormState = {
   status?: "saved" | "deleted";
   signedOut?: boolean;
-  error?: string;
+  /** The save failed; `message` is the API's own text (if any). The panel translates it (lib/api/messages). */
+  error?: { message?: string };
   fieldErrors?: { score?: string; comment?: string };
 };
 
+// These messages are English on purpose: they are looked up in lib/api/messages and shown in the
+// Member's language by the Review panel.
 const reviewSchema = z.object({
   score: z.coerce.number({ error: "Pick a Score" }).int().min(1, "Pick a Score").max(10, "Pick a Score"),
   comment: z.string().trim().max(2000, "Keep the Comment under 2,000 characters").optional(),
@@ -91,11 +94,7 @@ export async function saveReview(
   if (!result.ok) {
     return result.reason === "signed-out"
       ? { signedOut: true }
-      : {
-          error: result.message
-            ? `Couldn't save your Review: ${result.message}`
-            : "Couldn't save your Review. Your text is kept; try again.",
-        };
+      : { error: { message: result.message } };
   }
   updateTag(movieTag(movie));
   return { status: "saved" };

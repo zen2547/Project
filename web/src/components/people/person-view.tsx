@@ -1,15 +1,21 @@
+import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import { Poster } from "@/components/movie/poster";
 import type { FilmographyEntry, PersonPage } from "@/lib/api/types";
 import { formatLongDate } from "@/lib/format";
+import { asLocale } from "@/lib/locale";
 import { groupFilmography, initialsOf } from "@/lib/data/people";
 import { PersonBio } from "./person-bio";
 
 // The Person page body (docs/web/SPEC-web-people.md → Layout). Presentational: the route loads
 // the data, this only renders it.
 
+const ROLE_KEY = { DIRECTOR: "director", WRITER: "writer", CAST: "cast" } as const;
+
 export function PersonView({ person }: { person: PersonPage }) {
+  const t = useTranslations("Person");
+  const locale = asLocale(useLocale());
   const sections = groupFilmography(person.filmography);
   return (
     <article className="flex flex-col gap-10">
@@ -18,7 +24,7 @@ export function PersonView({ person }: { person: PersonPage }) {
         <div className="flex min-w-0 flex-col gap-1">
           <h1 className="text-[28px] leading-8 font-bold md:text-[40px] md:leading-[44px]">{person.name}</h1>
           {person.birthDate && (
-            <p className="text-sm text-muted-foreground">Born {formatLongDate(person.birthDate)}</p>
+            <p className="text-sm text-muted-foreground">{t("born", { date: formatLongDate(person.birthDate, locale) })}</p>
           )}
         </div>
       </header>
@@ -26,7 +32,7 @@ export function PersonView({ person }: { person: PersonPage }) {
       {person.bio && (
         <section aria-labelledby="bio-heading" className="flex max-w-[70ch] flex-col gap-2">
           <h2 id="bio-heading" className="sr-only">
-            Biography
+            {t("biography")}
           </h2>
           <PersonBio text={person.bio} />
         </section>
@@ -34,7 +40,7 @@ export function PersonView({ person }: { person: PersonPage }) {
 
       {sections.length === 0 ? (
         <p role="status" className="text-muted-foreground">
-          No Movies in the catalogue yet
+          {t("noMovies")}
         </p>
       ) : (
         sections.map((section) => (
@@ -47,7 +53,7 @@ export function PersonView({ person }: { person: PersonPage }) {
               id={`films-${section.role}`}
               className="text-[22px] leading-7 font-semibold md:text-[28px] md:leading-[34px]"
             >
-              {section.heading}
+              {t(ROLE_KEY[section.role])}
             </h2>
             <ul className="flex flex-col">
               {section.entries.map((entry) => (
@@ -91,6 +97,7 @@ export function PersonPhoto({ name, photoUrl }: { name: string; photoUrl: string
 
 /** FilmographyItem (design-tokens): poster thumbnail, title (link), year, "as …" for Cast. */
 function FilmographyItem({ entry }: { entry: FilmographyEntry }) {
+  const t = useTranslations("Person");
   const { movie } = entry;
   return (
     <li className="border-b border-border last:border-b-0">
@@ -106,7 +113,7 @@ function FilmographyItem({ entry }: { entry: FilmographyEntry }) {
           <span className="font-semibold group-hover:text-gold-text">{movie.title}</span>
           <span className="text-sm text-muted-foreground">
             {movie.releaseYear}
-            {entry.role === "CAST" && entry.character && <> · as {entry.character}</>}
+            {entry.role === "CAST" && entry.character && <> · {t("as", { character: entry.character })}</>}
           </span>
         </div>
       </Link>

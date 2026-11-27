@@ -30,15 +30,10 @@ export type FilmographyRole = FilmographyEntry["role"];
 
 export type FilmographySection = {
   role: FilmographyRole;
-  heading: string;
   entries: FilmographyEntry[];
 };
 
-const SECTIONS: { role: FilmographyRole; heading: string }[] = [
-  { role: "DIRECTOR", heading: "Director" },
-  { role: "WRITER", heading: "Writer" },
-  { role: "CAST", heading: "Cast" },
-];
+const SECTIONS: FilmographyRole[] = ["DIRECTOR", "WRITER", "CAST"];
 
 /**
  * One section per role that has Credits, Director → Writer → Cast, newest Movie first
@@ -46,9 +41,8 @@ const SECTIONS: { role: FilmographyRole; heading: string }[] = [
  * shows it in both sections (rule 2).
  */
 export function groupFilmography(filmography: FilmographyEntry[]): FilmographySection[] {
-  return SECTIONS.map(({ role, heading }) => ({
+  return SECTIONS.map((role) => ({
     role,
-    heading,
     entries: filmography
       .filter((entry) => entry.role === role)
       .toSorted(

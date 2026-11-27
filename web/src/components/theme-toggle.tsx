@@ -1,6 +1,7 @@
 "use client";
 
 import { MoonIcon, SunIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
 import { useSyncExternalStore } from "react";
 import { Button } from "@/components/ui/button";
@@ -15,6 +16,7 @@ const useHydrated = () =>
   );
 
 export function ThemeToggle() {
+  const t = useTranslations("ThemeToggle");
   const { resolvedTheme, setTheme } = useTheme();
   const hydrated = useHydrated();
   const isDark = !hydrated || resolvedTheme !== "light";
@@ -24,7 +26,7 @@ export function ThemeToggle() {
     <Button
       variant="outline"
       size="icon"
-      aria-label={`Switch to ${next} theme`}
+      aria-label={t(next === "light" ? "toLight" : "toDark")}
       onClick={() => setTheme(next)}
     >
       {isDark ? <SunIcon /> : <MoonIcon />}
