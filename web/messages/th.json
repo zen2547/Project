@@ -312,6 +312,8 @@
     "inLumen": "มีใน Lumen แล้ว",
     "signInPrompt": "เข้าสู่ระบบเพื่อเพิ่มหนังจาก TMDB",
     "loading": "กำลังโหลดหนังจาก TMDB",
-    "list": "หนังจาก TMDB"
+    "list": "หนังจาก TMDB",
+    "added": "เพิ่มแล้ว",
+    "addedToast": "เพิ่ม {title} เข้า Lumen แล้ว"
   }
 }

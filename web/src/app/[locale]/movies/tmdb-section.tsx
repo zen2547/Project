@@ -9,7 +9,7 @@ import { searchTmdb } from "@/lib/data/tmdb";
 import { browseHref, type MovieQuery } from "@/lib/movie-query";
 import { signInHref } from "@/lib/return-to";
 import { getAccessToken } from "@/lib/session/server";
-import { AddToLuminButton } from "./add-to-lumen-button";
+import { AddToLumenButton } from "./add-to-lumen-button";
 
 const GRID = "grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6";
 
@@ -103,7 +103,7 @@ function TmdbCard({
     <div className="flex min-w-0 flex-col gap-2">
       {poster}
       {text}
-      <AddToLuminButton tmdbId={item.tmdbId} title={item.title} signInHref={returnHref} />
+      <AddToLumenButton tmdbId={item.tmdbId} title={item.title} signInHref={returnHref} />
     </div>
   );
 }

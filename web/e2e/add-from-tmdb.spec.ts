@@ -53,21 +53,31 @@ test("a Member adds a film from TMDB while searching and lands on its Movie page
   await expect(page.getByRole("button", { name: /เพิ่มเข้า Lumen/ })).toBeVisible();
   await expectNoSeriousAxeViolations(page);
 
-  // One press: "Adding…", then the Movie page with everything the Import brings.
+  // One press adds it and the Member stays on the search (to add more): the button becomes an
+  // "Added" link to the new Movie page, which has everything the Import brings.
   // (Visiting /th made Thai the remembered language, so switch back with the header switch.)
   await page.getByRole("button", { name: "Switch to English" }).click();
   await expect(page).toHaveURL(/\/movies\?q=/);
   await expect(page).not.toHaveURL(/\/th\//);
   await page.getByRole("button", { name: `Add to Lumen: ${film.title}` }).click();
+  // The card turns into a link to the film ("Added", or "In Lumen" once the section re-renders).
+  await expect(page.getByRole("button", { name: `Add to Lumen: ${film.title}` })).toHaveCount(0);
+  const added = page.getByRole("link", { name: new RegExp(`(Added: ${film.title}|${film.title}.*In Lumen)`) });
+  await expect(added).toBeVisible();
+  await expect(page).toHaveURL(/\/movies\?q=/);
+  await added.click();
   await expect(page).toHaveURL(/\/movies\/\d+$/);
   await expect(page.getByRole("heading", { name: film.title, level: 1 })).toBeVisible();
   await expect(page.getByText("Jon Vale").first()).toBeVisible();
   await expect(page.getByRole("link", { name: `Search for ${film.title} on Netflix` })).toBeVisible();
   const moviePath = new URL(page.url()).pathname;
 
-  // Searching again shows it as a link into Lumen, not a button.
+  // Searching again shows it as a link into Lumen, not a button. (The Lumen results refresh in the
+  // background, so the first search after adding may still lead with the TMDB section.)
   await page.goto(search);
-  await expect(page.getByRole("heading", { name: "More from TMDB", level: 2 })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: /^(More from TMDB|Not in Lumen yet\. Here's what TMDB has:)$/, level: 2 }),
+  ).toBeVisible();
   await expect(page.getByRole("button", { name: /Add to Lumen/ })).toHaveCount(0);
   await expect(page.getByRole("link", { name: /In Lumen/ })).toHaveAttribute("href", moviePath);
 });

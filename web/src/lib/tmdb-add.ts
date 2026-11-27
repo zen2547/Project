@@ -11,10 +11,10 @@ export type AddFromTmdbError = Extract<
 >;
 
 /** `signed-out`: the session ended, so the page sends the Member to Sign in instead of a toast. */
-export type AddFromTmdbResult = { error: AddFromTmdbError | "signed-out" };
+export type AddFromTmdbResult = { movieId: number } | { error: AddFromTmdbError | "signed-out" };
 
 /** What the Member should read for each way POST /tmdb/movies/:tmdbId can fail. */
-export function addErrorFor(error: unknown): AddFromTmdbResult["error"] {
+export function addErrorFor(error: unknown): AddFromTmdbError | "signed-out" {
   if (!isApiError(error)) return "generic";
   switch (error.status) {
     case 401:

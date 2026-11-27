@@ -312,6 +312,8 @@
     "inLumen": "In Lumen",
     "signInPrompt": "Sign in to add films from TMDB",
     "loading": "Loading films from TMDB",
-    "list": "Films from TMDB"
+    "list": "Films from TMDB",
+    "added": "Added",
+    "addedToast": "Added {title} to Lumen"
   }
 }

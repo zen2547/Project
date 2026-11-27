@@ -9,9 +9,10 @@ import { intlWrapper } from "@/test/intl";
 // SPEC-add-from-tmdb → Web. The session, the API call and the Server Action are mocked.
 const getAccessToken = vi.fn<() => Promise<string | null>>();
 const searchTmdb = vi.fn<(token: string, q: string) => Promise<TmdbSearchItem[]>>();
-const addFromTmdb = vi.fn<(locale: string, tmdbId: number) => Promise<AddFromTmdbResult>>();
+const addFromTmdb = vi.fn<(tmdbId: number) => Promise<AddFromTmdbResult>>();
 const push = vi.fn<(href: string) => void>();
 const toastError = vi.fn<(m: string) => void>();
+const toastSuccess = vi.fn<(m: string) => void>();
 
 vi.mock("@/lib/session/server", () => ({ getAccessToken }));
 vi.mock("@/lib/data/tmdb", () => ({ searchTmdb }));
@@ -20,10 +21,12 @@ vi.mock("@/i18n/navigation", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/i18n/navigation")>()),
   useRouter: () => ({ push }),
 }));
-vi.mock("sonner", () => ({ toast: { error: (m: string) => toastError(m) } }));
+vi.mock("sonner", () => ({
+  toast: { error: (m: string) => toastError(m), success: (m: string) => toastSuccess(m) },
+}));
 
 const { TmdbSection } = await import("./tmdb-section");
-const { AddToLuminButton } = await import("./add-to-lumen-button");
+const { AddToLumenButton } = await import("./add-to-lumen-button");
 
 const query = { ...parseMovieQuery({ q: "oppen" }, 2026), q: "oppen" };
 const SIGN_IN = "/sign-in?returnTo=%2Fmovies%3Fq%3Doppen";
@@ -117,15 +120,15 @@ describe("TmdbSection", () => {
   });
 });
 
-describe("AddToLuminButton", () => {
-  it("adds in the page's language and says 'Adding…' while it works", async () => {
+describe("AddToLumenButton", () => {
+  it("says 'Adding…' while it works", async () => {
     let finish: (r: AddFromTmdbResult) => void = () => {};
     addFromTmdb.mockReturnValue(new Promise((resolve) => (finish = resolve)));
-    render(<AddToLuminButton tmdbId={872585} title="Oppenheimer" signInHref={SIGN_IN} />);
+    render(<AddToLumenButton tmdbId={872585} title="Oppenheimer" signInHref={SIGN_IN} />);
 
     await userEvent.click(screen.getByRole("button", { name: "Add to Lumen: Oppenheimer" }));
-    expect(addFromTmdb).toHaveBeenCalledWith("en", 872585);
-    const busy = await screen.findByRole("button", { name: "Adding…" });
+    expect(addFromTmdb).toHaveBeenCalledWith(872585);
+    const busy = await screen.findByRole("button", { name: "Adding…: Oppenheimer" });
     expect(busy).toBeDisabled();
     expect(busy).toHaveAttribute("aria-busy", "true");
 
@@ -133,15 +136,14 @@ describe("AddToLuminButton", () => {
     await waitFor(() => expect(screen.getByRole("button", { name: /Add to Lumen/ })).toBeEnabled());
   });
 
-  it("says 'กำลังเพิ่ม…' in Thai and passes the Thai locale", async () => {
+  it("says 'กำลังเพิ่ม…' in Thai", async () => {
     let finish: (r: AddFromTmdbResult) => void = () => {};
     addFromTmdb.mockReturnValue(new Promise((resolve) => (finish = resolve)));
-    render(<AddToLuminButton tmdbId={5} title="Oppenheimer" signInHref={SIGN_IN} />, {
+    render(<AddToLumenButton tmdbId={5} title="Oppenheimer" signInHref={SIGN_IN} />, {
       wrapper: intlWrapper("th"),
     });
     await userEvent.click(screen.getByRole("button", { name: /เพิ่มเข้า Lumen/ }));
-    expect(addFromTmdb).toHaveBeenCalledWith("th", 5);
-    expect(await screen.findByRole("button", { name: "กำลังเพิ่ม…" })).toBeDisabled();
+        expect(await screen.findByRole("button", { name: /กำลังเพิ่ม…/ })).toBeDisabled();
     // Let the action finish: React runs async transitions one after another.
     finish({ error: "generic" });
     await waitFor(() => expect(screen.getByRole("button", { name: /เพิ่มเข้า Lumen/ })).toBeEnabled());
@@ -155,7 +157,7 @@ describe("AddToLuminButton", () => {
     ["tmdbUnreachable", "TMDB isn't answering right now. Try again in a moment."],
   ] as const)("a %s failure shows a toast and the button comes back", async (error, text) => {
     addFromTmdb.mockResolvedValue({ error });
-    render(<AddToLuminButton tmdbId={5} title="Oppenheimer" signInHref={SIGN_IN} />);
+    render(<AddToLumenButton tmdbId={5} title="Oppenheimer" signInHref={SIGN_IN} />);
     await userEvent.click(screen.getByRole("button"));
     await waitFor(() => expect(toastError).toHaveBeenCalledWith(text));
     await waitFor(() => expect(screen.getByRole("button", { name: /Add to Lumen/ })).toBeEnabled());
@@ -163,16 +165,40 @@ describe("AddToLuminButton", () => {
 
   it("shows the toast in Thai", async () => {
     addFromTmdb.mockResolvedValue({ error: "tmdbRateLimited" });
-    render(<AddToLuminButton tmdbId={5} title="Oppenheimer" signInHref={SIGN_IN} />, {
+    render(<AddToLumenButton tmdbId={5} title="Oppenheimer" signInHref={SIGN_IN} />, {
       wrapper: intlWrapper("th"),
     });
     await userEvent.click(screen.getByRole("button"));
     await waitFor(() => expect(toastError).toHaveBeenCalledWith("เพิ่มหนังหลายเรื่องแล้ว รอสักครู่แล้วลองใหม่"));
   });
 
+  it("stays on the search: once added the button becomes an 'Added' link to the Movie", async () => {
+    addFromTmdb.mockResolvedValue({ movieId: 42 });
+    render(<AddToLumenButton tmdbId={5} title="Oppenheimer" signInHref={SIGN_IN} />);
+    await userEvent.click(screen.getByRole("button", { name: "Add to Lumen: Oppenheimer" }));
+    const added = await screen.findByRole("link", { name: "Added: Oppenheimer" });
+    expect(added).toHaveAttribute("href", "/movies/42");
+    expect(push).not.toHaveBeenCalled();
+    expect(toastSuccess).toHaveBeenCalledWith("Added Oppenheimer to Lumen");
+  });
+
+  it("adds several in a row: each button keeps its own state", async () => {
+    addFromTmdb.mockImplementation(async (id) => ({ movieId: id * 10 }));
+    render(
+      <>
+        <AddToLumenButton tmdbId={1} title="First" signInHref={SIGN_IN} />
+        <AddToLumenButton tmdbId={2} title="Second" signInHref={SIGN_IN} />
+      </>,
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Add to Lumen: First" }));
+    await userEvent.click(screen.getByRole("button", { name: "Add to Lumen: Second" }));
+    expect(await screen.findByRole("link", { name: "Added: First" })).toHaveAttribute("href", "/movies/10");
+    expect(await screen.findByRole("link", { name: "Added: Second" })).toHaveAttribute("href", "/movies/20");
+  });
+
   it("sends a Member whose session ended to Sign in, with no toast", async () => {
     addFromTmdb.mockResolvedValue({ error: "signed-out" });
-    render(<AddToLuminButton tmdbId={5} title="Oppenheimer" signInHref={SIGN_IN} />);
+    render(<AddToLumenButton tmdbId={5} title="Oppenheimer" signInHref={SIGN_IN} />);
     await userEvent.click(screen.getByRole("button"));
     await waitFor(() => expect(push).toHaveBeenCalledWith(SIGN_IN));
     expect(toastError).not.toHaveBeenCalled();

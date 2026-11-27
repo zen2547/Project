@@ -4,7 +4,7 @@ Agreed with Palm on 2026-11-27: the family searches for a film, it isn't in Lume
 
 ## Objective
 
-On the search results page (`/movies?q=…`), a signed-in **Member** also sees matching films from TMDB that Lumen doesn't have, and can add one with a single button. A few seconds later they are on its Movie page, complete with Credits, Trailers, Photos, Thai text and Where to watch. Anyone can still search; only Members can add.
+On the search results page (`/movies?q=…`), a signed-in **Member** also sees matching films from TMDB that Lumen doesn't have, and can add one with a single button. They stay on the search, so they can add several in a row; each added film's button becomes an "Added" link to its Movie page, complete with Credits, Trailers, Photos, Thai text and Where to watch. Anyone can still search; only Members can add.
 
 ## API
 
@@ -22,7 +22,7 @@ On the search results page (`/movies?q=…`), a signed-in **Member** also sees m
 ## Web
 
 - On `/movies` with a `q`, under the Lumen results: a section **"More from TMDB" / "เพิ่มเติมจาก TMDB"** (its own `<Suspense>`, reads the session).
-  - **Member:** up to 10 TMDB results (poster, title, year). Already in Lumen → a link to the Movie. Not yet → an **"Add to Lumen" / "เพิ่มเข้า Lumen"** button: a Server Action calls `POST /tmdb/movies/:tmdbId`, shows a pending state ("กำลังเพิ่ม…"), then navigates to the Movie page in the current language. Errors show a toast (404, 422, 429, 503, unreachable) and the button comes back.
+  - **Member:** up to 10 TMDB results (poster, title, year). Already in Lumen → a link to the Movie. Not yet → an **"Add to Lumen" / "เพิ่มเข้า Lumen"** button: a Server Action calls `POST /tmdb/movies/:tmdbId`, shows a pending state ("กำลังเพิ่ม…"), then stays on the search: the button becomes an **"Added" / "เพิ่มแล้ว"** link to the new Movie page and a toast confirms it, so a Member can add several films in a row (clicks queue up; each button shows its own state). Errors show a toast (404, 422, 429, 503, unreachable) and the button comes back.
   - **Guest:** one line, "Sign in to add films from TMDB" with a Sign in link that returns to this search.
   - When Lumen found nothing, the section moves up and the empty state says "Not in Lumen yet. Here's what TMDB has:".
   - Hidden when TMDB returns nothing or the API answers 503.
@@ -36,7 +36,7 @@ On the search results page (`/movies?q=…`), a signed-in **Member** also sees m
 
 ## Success Criteria
 
-- [ ] A Member searching "Oppenheimer" (not in Lumen) sees it under "More from TMDB" and, after "Add to Lumen", lands on its Movie page with Credits, Trailer, Photos and Where to watch
+- [ ] A Member searching "Oppenheimer" (not in Lumen) sees it under "More from TMDB"; "Add to Lumen" keeps them on the search, the button becomes an "Added" link, and that link opens its Movie page with Credits, Trailer, Photos and Where to watch
 - [ ] Searching again shows it as a link, not a button; adding it twice returns 200 with the same `movieId`
 - [ ] A Guest sees the Sign in line, never the button; `POST /tmdb/movies/:id` as a Guest → 401
 - [ ] Without `TMDB_ACCESS_TOKEN` the endpoints return 503, the section is hidden, and the API starts and serves everything else
