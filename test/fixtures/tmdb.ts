@@ -1,8 +1,13 @@
-import type { TmdbClient } from '../../prisma/import/tmdb-client.js';
+import {
+  TmdbNotFoundError,
+  type ImportList,
+  type TmdbClient,
+} from '../../prisma/import/tmdb-client.js';
 import type {
   TmdbCast,
   TmdbMovie,
   TmdbPerson,
+  TmdbProvider,
 } from '../../prisma/import/tmdb-types.js';
 
 // Hand-written TMDB-shaped JSON for the Import's e2e tests. The real TMDB is
@@ -19,6 +24,27 @@ export const PEOPLE = {
   actor2: { id: 880002, name: 'Fixture Actor' },
   doomed: { id: 880003, name: 'Doomed Actor' },
 } satisfies Record<string, { id: number; name: string }>;
+
+export const PROVIDERS = {
+  netflix: { provider_id: 8, provider_name: 'Netflix', logo_path: '/nf.jpg' },
+  appleTv: { provider_id: 2, provider_name: 'Apple TV', logo_path: '/atv.jpg' },
+  youtube: { provider_id: 192, provider_name: 'YouTube', logo_path: '/yt.jpg' },
+  obscure: {
+    provider_id: 999,
+    provider_name: 'Obscure Plus',
+    logo_path: '/ob.jpg',
+  },
+} satisfies Record<string, TmdbProvider>;
+
+/** TMDB's Thai genre names for the genres the fixtures use. */
+export const GENRE_NAMES_TH = new Map([
+  [878, 'ไซไฟ'],
+  [18, 'ดราม่า'],
+  [28, 'แอ็คชัน'],
+]);
+
+export const watchLink = (tmdbId: number) =>
+  `https://www.themoviedb.org/movie/${tmdbId}/watch?locale=TH`;
 
 const castOf = (people: { id: number; name: string }[]): TmdbCast[] =>
   people.map((p, order) => ({
@@ -107,6 +133,29 @@ export function inception(
         },
       ],
     },
+    translations: {
+      translations: [
+        { iso_639_1: 'fr', data: { title: 'Origine', overview: 'Un voleur.' } },
+        {
+          iso_639_1: 'th',
+          data: { title: 'อินเซ็ปชัน', overview: 'โคบขโมยความลับจากความฝัน' },
+        },
+      ],
+    },
+    // Netflix twice (flatrate + rent = two links), YouTube in free AND ads
+    // (one Free link). The US entry must be ignored.
+    'watch/providers': {
+      results: {
+        TH: {
+          link: watchLink(27205),
+          flatrate: [PROVIDERS.netflix],
+          rent: [PROVIDERS.netflix, PROVIDERS.appleTv],
+          free: [PROVIDERS.youtube],
+          ads: [PROVIDERS.youtube],
+        },
+        US: { link: 'https://example.com/us', buy: [PROVIDERS.obscure] },
+      },
+    },
   };
 }
 
@@ -143,6 +192,20 @@ export function fixtureOne(): TmdbMovie {
     release_dates: {
       results: [{ iso_3166_1: 'US', release_dates: [{ certification: 'R' }] }],
     },
+    translations: {
+      translations: [
+        { iso_639_1: 'th', data: { title: 'The Fixture', overview: '' } },
+      ],
+    },
+    // Obscure Plus has no search template: its link falls back to TMDB's page.
+    'watch/providers': {
+      results: {
+        TH: {
+          link: watchLink(990001),
+          flatrate: [PROVIDERS.netflix, PROVIDERS.obscure],
+        },
+      },
+    },
   };
 }
 
@@ -154,6 +217,11 @@ export function fixtureTwo(): TmdbMovie {
     release_date: '2015-11-20',
     runtime: 0,
     genres: [{ id: 878, name: 'Science Fiction' }],
+    'watch/providers': {
+      results: {
+        US: { link: 'https://example.com/us', flatrate: [PROVIDERS.netflix] },
+      },
+    },
     credits: {
       cast: castOf([PEOPLE.actor2]),
       crew: [
@@ -192,26 +260,44 @@ export function personFixture(p: { id: number; name: string }): TmdbPerson {
 /** Serves fixtures in place of TMDB and records what was asked for. */
 export class FakeTmdbClient implements TmdbClient {
   readonly personCalls: number[] = [];
+  readonly listCalls: { list: ImportList; limit: number }[] = [];
+  genreCalls = 0;
   private readonly people = new Map(
     Object.values(PEOPLE).map((p) => [p.id, personFixture(p)]),
   );
 
-  constructor(private readonly movies: TmdbMovie[]) {}
+  constructor(
+    private readonly movies: TmdbMovie[],
+    private readonly genreNames: Map<number, string> = GENRE_NAMES_TH,
+  ) {}
 
-  async topRatedMovieIds(limit: number): Promise<number[]> {
+  async listMovieIds(list: ImportList, limit: number): Promise<number[]> {
+    this.listCalls.push({ list, limit });
     return this.movies.map((m) => m.id).slice(0, limit);
+  }
+
+  async searchMovieId(query: string): Promise<number | null> {
+    const wanted = query.trim().toLowerCase();
+    return (
+      this.movies.find((m) => m.title.toLowerCase() === wanted)?.id ?? null
+    );
+  }
+
+  async genreNamesTh(): Promise<Map<number, string>> {
+    this.genreCalls += 1;
+    return new Map(this.genreNames);
   }
 
   async movie(id: number): Promise<TmdbMovie> {
     const movie = this.movies.find((m) => m.id === id);
-    if (!movie) throw new Error(`TMDB 404 on /movie/${id}`);
+    if (!movie) throw new TmdbNotFoundError(`TMDB 404 on /movie/${id}`);
     return structuredClone(movie);
   }
 
   async person(id: number): Promise<TmdbPerson> {
     this.personCalls.push(id);
     const person = this.people.get(id);
-    if (!person) throw new Error(`TMDB 404 on /person/${id}`);
+    if (!person) throw new TmdbNotFoundError(`TMDB 404 on /person/${id}`);
     return structuredClone(person);
   }
 }

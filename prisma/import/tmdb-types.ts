@@ -31,7 +31,30 @@ export type TmdbReleaseDates = {
   }[];
 };
 
-// GET /movie/{id}?append_to_response=credits,keywords,videos,images,release_dates
+export type TmdbTranslations = {
+  translations?: {
+    iso_639_1: string;
+    data?: { title?: string | null; overview?: string | null };
+  }[];
+};
+
+export type TmdbProvider = {
+  provider_id: number;
+  provider_name: string;
+  logo_path?: string | null;
+};
+
+// One country of `watch/providers.results` (data from JustWatch).
+export type TmdbWatchRegion = {
+  link?: string | null;
+  flatrate?: TmdbProvider[];
+  free?: TmdbProvider[];
+  ads?: TmdbProvider[];
+  rent?: TmdbProvider[];
+  buy?: TmdbProvider[];
+};
+
+// GET /movie/{id}?append_to_response=credits,keywords,videos,images,release_dates,translations,watch/providers
 export type TmdbMovie = {
   id: number;
   title: string;
@@ -45,6 +68,8 @@ export type TmdbMovie = {
   videos?: { results?: TmdbVideo[] };
   images?: { backdrops?: { file_path: string }[] };
   release_dates?: TmdbReleaseDates;
+  translations?: TmdbTranslations;
+  'watch/providers'?: { results?: Record<string, TmdbWatchRegion> };
 };
 
 // GET /person/{id}
@@ -56,9 +81,12 @@ export type TmdbPerson = {
   profile_path?: string | null;
 };
 
-// GET /movie/top_rated?page=N
+// GET /movie/top_rated?page=N (also popular, now_playing, discover, search)
 export type TmdbMoviePage = {
   page: number;
   total_pages: number;
   results: { id: number }[];
 };
+
+// GET /genre/movie/list?language=th
+export type TmdbGenreList = { genres: { id: number; name: string }[] };
