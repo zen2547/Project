@@ -201,3 +201,23 @@
     }
   }
 }
+
+/*
+ * The site header's frosted glass (every page). Translucent over whatever is behind it (on Home,
+ * the blurred hero backdrop); once the page scrolls (ScrollState sets data-scrolled on <html>) it
+ * turns more opaque with a clearer edge, so text passing under it stays readable.
+ */
+@utility glass-bar {
+  background-color: color-mix(in oklab, var(--background) 50%, transparent);
+  backdrop-filter: blur(20px) saturate(1.5);
+  -webkit-backdrop-filter: blur(20px) saturate(1.5);
+  border-bottom: 1px solid color-mix(in oklab, var(--foreground) 6%, transparent);
+  transition:
+    background-color 300ms var(--ease-out-expo),
+    border-color 300ms var(--ease-out-expo);
+
+  :root[data-scrolled] & {
+    background-color: color-mix(in oklab, var(--background) 80%, transparent);
+    border-bottom-color: color-mix(in oklab, var(--foreground) 12%, transparent);
+  }
+}

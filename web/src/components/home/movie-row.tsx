@@ -47,7 +47,7 @@ export function MovieRow({ title, seeAllHref, movies }: Props) {
       <RowHeader id={headingId} title={title}>
         <div className="hidden items-center gap-1 md:flex">
           <Button
-            variant="ghost"
+            variant="glass"
             size="icon-sm"
             aria-label={`Scroll ${title} back`}
             disabled={edges.start}
@@ -56,7 +56,7 @@ export function MovieRow({ title, seeAllHref, movies }: Props) {
             <ChevronLeftIcon />
           </Button>
           <Button
-            variant="ghost"
+            variant="glass"
             size="icon-sm"
             aria-label={`Scroll ${title} forward`}
             disabled={edges.end}

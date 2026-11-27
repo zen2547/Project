@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { Logo } from "@/components/logo";
 import { MobileMenu } from "@/components/mobile-menu";
 import { SignInLink } from "@/components/sign-in-link";
+import { ScrollState } from "@/components/scroll-state";
 import { SiteSearch } from "@/components/site-search";
 import { ThemeToggle } from "@/components/theme-toggle";
 
@@ -21,7 +22,10 @@ export function SiteHeader({ account }: { account?: ReactNode }) {
       <Link href="/sign-in" className={cn(buttonVariants({ variant: "secondary" }), "hidden md:inline-flex")}>
         Sign in
       </Link>
-      <span className={cn(buttonVariants({ variant: "secondary", size: "icon" }), "opacity-60 md:hidden")} aria-hidden="true">
+      <span
+        className={cn(buttonVariants({ variant: "secondary", size: "icon" }), "opacity-60 md:hidden")}
+        aria-hidden="true"
+      >
         <MenuIcon />
       </span>
     </>
@@ -33,7 +37,8 @@ export function SiteHeader({ account }: { account?: ReactNode }) {
     </>
   );
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/80">
+    <header className="glass-bar sticky top-0 z-40">
+      <ScrollState />
       <div className="mx-auto flex h-14 w-full max-w-[1280px] items-center gap-3 px-4 md:px-8">
         <Logo />
         <nav aria-label="Main" className="hidden md:block">
@@ -60,7 +65,14 @@ export function SiteHeader({ account }: { account?: ReactNode }) {
 
 function SearchGlyph() {
   return (
-    <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+    <svg
+      viewBox="0 0 24 24"
+      className="size-4"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      aria-hidden="true"
+    >
       <circle cx="11" cy="11" r="7" />
       <path d="m20 20-3.5-3.5" strokeLinecap="round" />
     </svg>

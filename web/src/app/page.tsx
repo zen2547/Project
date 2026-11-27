@@ -1,21 +1,23 @@
 import { Suspense } from "react";
+import { GenreChips, GenreChipsSkeleton } from "@/components/home/genre-chips";
+import { HeroSection, HeroSkeleton } from "@/components/home/hero-section";
 import { GenreRows, RecentlyAddedRow, TopRatedRow } from "@/components/home/home-rows";
 import { MovieRowSkeleton } from "@/components/home/row-states";
-import { SiteSearch } from "@/components/site-search";
 import { HOME_GENRES } from "@/lib/data/home";
 
-// Home (docs/web/SPEC-web-home.md): a hero with search, then rows that each load on their own.
-// The hero is static (prerendered); the rows stream in. No cookies are read, so it's the same for everyone.
+// Home (docs/web/SPEC-web-home.md): the hero (the Member's Watchlist, or the highest rated Movies),
+// Genre chips, then rows. Every part streams in behind its own <Suspense>. Only the hero reads the
+// session; the chips and rows are cached for everyone.
 export default function HomePage() {
   return (
-    <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-10 px-4 py-8 md:gap-12 md:px-6 md:py-12 xl:px-8">
-      <div className="flex flex-col gap-5">
-        <h1 className="max-w-[22ch] text-[32px] leading-9 font-bold md:text-[56px] md:leading-[60px]">
-          See how Members rate every Movie, then add your own Score.
-        </h1>
-        <SiteSearch id="home-search" className="w-full max-w-xl" />
-      </div>
-
+    <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-8 px-4 py-6 md:gap-10 md:px-6 md:py-8 xl:px-8">
+      <h1 className="sr-only">ReelRate home</h1>
+      <Suspense fallback={<HeroSkeleton />}>
+        <HeroSection />
+      </Suspense>
+      <Suspense fallback={<GenreChipsSkeleton />}>
+        <GenreChips />
+      </Suspense>
       <Suspense fallback={<MovieRowSkeleton title="Top rated" />}>
         <TopRatedRow />
       </Suspense>

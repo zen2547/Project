@@ -10,17 +10,19 @@ export type CommunityRating = { average: number; count: number } | null;
 export function RatingBadge({
   rating,
   size = "sm",
+  onImage = false,
   className,
 }: {
   rating: CommunityRating;
   size?: "sm" | "lg";
+  /** On a dark image scrim: secondary text turns white/75 instead of the theme's muted colour. */
+  onImage?: boolean;
   className?: string;
 }) {
+  const muted = onImage ? "text-white/75" : "text-muted-foreground";
   if (!rating) {
     return (
-      <span className={cn("text-muted-foreground", size === "sm" ? "text-xs" : "text-sm", className)}>
-        No ratings yet
-      </span>
+      <span className={cn(muted, size === "sm" ? "text-xs" : "text-sm", className)}>No ratings yet</span>
     );
   }
   const value = rating.average.toFixed(1);
@@ -40,7 +42,7 @@ export function RatingBadge({
       <span className="font-heading text-xl font-bold tabular-nums" aria-hidden="true">
         {value}
       </span>
-      <span className="text-sm text-muted-foreground" aria-hidden="true">
+      <span className={cn("text-sm", muted)} aria-hidden="true">
         / 10 · {reviews}
       </span>
       <span className="sr-only">

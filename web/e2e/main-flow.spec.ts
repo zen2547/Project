@@ -12,9 +12,13 @@ const member = () => {
 async function expectNoSeriousAxeViolations(page: Page) {
   // Check from the top: the sticky header overlapping content mid-scroll makes axe report false target-size hits.
   await page.evaluate(() => window.scrollTo(0, 0));
-  const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
+  const results = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
+    .analyze();
   const serious = results.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
-  expect(serious.map((v) => `${v.id}: ${v.help} → ${v.nodes.map((n) => n.target.join(" ")).join(" | ")}`)).toEqual([]);
+  expect(
+    serious.map((v) => `${v.id}: ${v.help} → ${v.nodes.map((n) => n.target.join(" ")).join(" | ")}`),
+  ).toEqual([]);
 }
 
 test("Guest browses, signs up from a Movie, uses the Watchlist, reviews and signs out", async ({ page }) => {
@@ -23,11 +27,17 @@ test("Guest browses, signs up from a Movie, uses the Watchlist, reviews and sign
   // Flow A: Browse → search → Movie
   await page.goto("/movies");
   await expect(page.getByRole("heading", { name: "Browse Movies", level: 1 })).toBeVisible();
-  const search = page.getByRole("searchbox", { name: /Search Movies by title|Title/ }).filter({ visible: true }).first();
+  const search = page
+    .getByRole("searchbox", { name: /Search Movies by title|Title/ })
+    .filter({ visible: true })
+    .first();
   await search.fill("inception");
   await search.press("Enter");
   await expect(page).toHaveURL(/\/movies\?q=inception/);
-  await page.getByRole("link", { name: /^Inception/ }).first().click();
+  await page
+    .getByRole("link", { name: /^Inception/ })
+    .first()
+    .click();
   await expect(page.getByRole("heading", { name: "Inception", level: 1 })).toBeVisible();
   const moviePath = new URL(page.url()).pathname;
 
@@ -57,15 +67,29 @@ test("Guest browses, signs up from a Movie, uses the Watchlist, reviews and sign
   await page.getByLabel("Comment (optional)").fill("Rewatched it for the end-to-end test.");
   await page.getByRole("button", { name: "Post Review" }).click();
   await expect(page.getByRole("heading", { name: "Your Review" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Watched", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("button", { name: "Watched", exact: true })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
   await expect.poll(() => reviewCount(page)).toBe(countBefore + 1);
 
   await expectNoSeriousAxeViolations(page);
 
+  // Home opens on the Member's Watchlist (SPEC-web-home → Hero)
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "From your Watchlist", level: 2 })).toBeVisible();
+  await expect(
+    page
+      .getByRole("region", { name: "Featured Movies" })
+      .getByRole("heading", { name: "Inception", level: 3 }),
+  ).toBeVisible();
+
   // My Reviews lists it; My Watchlist has the Movie
   await page.goto("/me/reviews");
   await expect(page.getByRole("link", { name: /Inception \(2010\)/ })).toBeVisible();
-  await expect(page.getByText("Rewatched it for the end-to-end test.").filter({ visible: true })).toBeVisible();
+  await expect(
+    page.getByText("Rewatched it for the end-to-end test.").filter({ visible: true }),
+  ).toBeVisible();
   await page.goto("/me/watchlist");
   await expect(page.getByRole("button", { name: "Remove Inception" })).toBeVisible();
 
@@ -84,7 +108,15 @@ test("Guest browses, signs up from a Movie, uses the Watchlist, reviews and sign
 });
 
 test("public pages have no serious accessibility violations", async ({ page }) => {
-  for (const path of ["/", "/movies", "/movies?q=zzzz", "/about", "/sign-in", "/sign-up", "/this-page-does-not-exist"]) {
+  for (const path of [
+    "/",
+    "/movies",
+    "/movies?q=zzzz",
+    "/about",
+    "/sign-in",
+    "/sign-up",
+    "/this-page-does-not-exist",
+  ]) {
     await page.goto(path);
     await page.waitForLoadState("networkidle");
     await expectNoSeriousAxeViolations(page);
@@ -93,12 +125,15 @@ test("public pages have no serious accessibility violations", async ({ page }) =
   // Home rows have loaded real cards (not just skeletons)
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Top rated" })).toBeVisible();
-  await expect(page.locator("main a[href^=\"/movies/\"]").first()).toBeVisible();
+  await expect(page.locator('main a[href^="/movies/"]').first()).toBeVisible();
   await expectNoSeriousAxeViolations(page);
 
   // A Movie page and a Person page, reached the way a visitor would
   await page.goto("/movies?q=inception");
-  await page.getByRole("link", { name: /^Inception/ }).first().click();
+  await page
+    .getByRole("link", { name: /^Inception/ })
+    .first()
+    .click();
   await expect(page.getByRole("heading", { name: "Inception", level: 1 })).toBeVisible();
   await expectNoSeriousAxeViolations(page);
   await page.getByRole("link", { name: "Christopher Nolan" }).first().click();
@@ -110,7 +145,11 @@ test("public pages have no serious accessibility violations", async ({ page }) =
 });
 
 async function reviewCount(page: Page): Promise<number> {
-  const label = await page.getByText(/Community Rating .* from \d+ Reviews?/).first().textContent().catch(() => null);
+  const label = await page
+    .getByText(/Community Rating .* from \d+ Reviews?/)
+    .first()
+    .textContent()
+    .catch(() => null);
   const match = label?.match(/from (\d+) Review/);
   return match ? Number(match[1]) : 0;
 }
