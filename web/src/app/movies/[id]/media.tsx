@@ -1,6 +1,7 @@
 "use client";
 
 import { ExternalLinkIcon, PlayIcon } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -9,8 +10,9 @@ import { youtubeId } from "@/lib/format";
 type Trailer = { id: number; title: string; youtubeUrl: string };
 
 /**
- * Click-to-play (SPEC-web-movie rule 5): nothing from YouTube loads until the play button is
- * pressed, then a youtube-nocookie iframe replaces it. Links that can't be embedded open YouTube.
+ * Click-to-play (SPEC-web-movie rule 5): the browser loads nothing from YouTube until the play
+ * button is pressed (the cover comes through our own image optimizer), then a youtube-nocookie
+ * iframe replaces it. Links that can't be embedded open YouTube.
  */
 export function TrailerPlayer({ trailer, movieTitle }: { trailer: Trailer; movieTitle: string }) {
   const [playing, setPlaying] = useState(false);
@@ -44,12 +46,30 @@ export function TrailerPlayer({ trailer, movieTitle }: { trailer: Trailer; movie
       type="button"
       onClick={() => setPlaying(true)}
       aria-label={`Play trailer: ${movieTitle}, ${trailer.title}`}
-      className="group flex aspect-video w-full flex-col items-center justify-center gap-3 rounded-md bg-secondary"
+      className="group relative flex aspect-video w-full flex-col items-center justify-center gap-3 overflow-hidden rounded-md bg-secondary"
     >
-      <span className="flex size-16 items-center justify-center rounded-full bg-primary text-primary-foreground transition-[scale,box-shadow] duration-300 ease-(--ease-out-expo) group-hover:shadow-[0_0_0_8px_color-mix(in_oklab,var(--rr-accent)_22%,transparent)] motion-safe:group-hover:scale-110 motion-safe:group-active:scale-95">
+      {/* The video's YouTube cover, fetched by our own image optimizer: the browser still sends
+          nothing to YouTube until play is pressed (rule 5). */}
+      <Image
+        src={`https://i.ytimg.com/vi/${id}/hqdefault.jpg`}
+        alt=""
+        fill
+        sizes="(min-width: 1024px) 760px, 100vw"
+        className="object-cover transition-[scale] duration-500 ease-(--ease-out-expo) motion-safe:group-hover:scale-[1.03]"
+      />
+      <span
+        className="absolute inset-0 bg-black/35 transition-colors duration-300 group-hover:bg-black/20"
+        aria-hidden="true"
+      />
+      <span className="absolute inset-x-0 top-0 truncate bg-gradient-to-b from-black/70 to-transparent px-4 pt-3 pb-8 text-left text-sm font-medium text-white">
+        {trailer.title}
+      </span>
+      <span className="relative flex size-16 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-[0_8px_24px_-6px_rgb(0_0_0/0.6)] transition-[scale,box-shadow] duration-300 ease-(--ease-out-expo) group-hover:shadow-[0_0_0_8px_color-mix(in_oklab,var(--rr-accent)_30%,transparent)] motion-safe:group-hover:scale-110 motion-safe:group-active:scale-95">
         <PlayIcon className="ml-1 size-7 fill-current" aria-hidden="true" />
       </span>
-      <span className="font-semibold">Play trailer</span>
+      <span className="relative font-semibold text-white [text-shadow:0_1px_8px_rgb(0_0_0/0.7)]">
+        Play trailer
+      </span>
     </button>
   );
 }

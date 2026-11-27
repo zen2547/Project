@@ -4,6 +4,7 @@ import { ChevronLeftIcon, ChevronRightIcon, PlayIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useId, useState, type KeyboardEvent } from "react";
+import { AmbientBackdrop, AmbientImage } from "@/components/ambient-backdrop";
 import { RatingBadge } from "@/components/movie/rating-badge";
 import type { HeroMovie } from "@/lib/data/hero";
 import { cn } from "@/lib/utils";
@@ -175,32 +176,24 @@ function Slide({
   );
 }
 
-/**
- * The page background: every hero image, tiny and heavily blurred, stacked behind the page; only the
- * current one shows, so changing slide crossfades the whole page's tint. Fixed, so it stays put
- * while the rows scroll over it. Decorative.
- */
+/** The page tint: every hero image stacked, only the current one showing, so it crossfades. */
 function Ambient({ movies, index }: { movies: HeroMovie[]; index: number }) {
   return (
-    <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+    <AmbientBackdrop>
       {movies.map((movie, i) => {
         const src = heroImage(movie);
         if (!src) return null;
         return (
-          <Image
+          <AmbientImage
             key={movie.id}
             src={src}
-            alt=""
-            fill
-            sizes="160px"
             className={cn(
-              "scale-125 object-cover blur-3xl saturate-150 transition-opacity duration-1000 motion-reduce:transition-none",
+              "transition-opacity duration-1000 motion-reduce:transition-none",
               i === index ? "opacity-35 dark:opacity-50" : "opacity-0",
             )}
           />
         );
       })}
-      <div className="absolute inset-0 bg-gradient-to-b from-background/20 via-background/65 to-background" />
-    </div>
+    </AmbientBackdrop>
   );
 }

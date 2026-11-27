@@ -20,7 +20,7 @@ vi.mock("./actions", () => ({ setInWatchlist, setWatched, saveReview, deleteRevi
 
 const { LibraryButtons } = await import("./library-buttons");
 const { ReviewPanel } = await import("./review-panel");
-const { CastList } = await import("./media");
+const { CastList, TrailerPlayer } = await import("./media");
 const SIGN_IN = "/sign-in?returnTo=%2Fmovies%2F4";
 
 beforeEach(() => {
@@ -150,5 +150,26 @@ describe("CastList", () => {
     expect(screen.getAllByRole("link")[0]).toHaveAttribute("href", "/people/100");
     await userEvent.click(screen.getByRole("button", { name: "Show all 12" }));
     expect(screen.getAllByRole("link")).toHaveLength(12);
+  });
+});
+
+describe("TrailerPlayer (SPEC-web-movie rule 5)", () => {
+  const trailer = { id: 1, title: "Trailer #1", youtubeUrl: "https://www.youtube.com/watch?v=MONVPR1dnRQ" };
+
+  it("shows the video's cover through our own image optimizer, and no iframe until play", async () => {
+    const { container } = render(<TrailerPlayer trailer={trailer} movieTitle="Inception" />);
+    const cover = container.querySelector("img");
+    expect(cover?.getAttribute("src")).toMatch(
+      /^\/_next\/image\?url=https%3A%2F%2Fi\.ytimg\.com%2Fvi%2FMONVPR1dnRQ%2F/,
+    );
+    expect(screen.getByText("Trailer #1")).toBeInTheDocument();
+    expect(container.querySelector("iframe")).toBeNull();
+
+    await userEvent.click(screen.getByRole("button", { name: "Play trailer: Inception, Trailer #1" }));
+
+    expect(container.querySelector("iframe")).toHaveAttribute(
+      "src",
+      "https://www.youtube-nocookie.com/embed/MONVPR1dnRQ?autoplay=1",
+    );
   });
 });

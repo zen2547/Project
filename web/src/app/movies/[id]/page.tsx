@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
+import { AmbientBackdrop, AmbientImage } from "@/components/ambient-backdrop";
 import { Poster } from "@/components/movie/poster";
 import { RatingBadge } from "@/components/movie/rating-badge";
 import { Pagination } from "@/components/pagination";
@@ -65,8 +66,19 @@ async function Movie({ params, searchParams }: { params: Params; searchParams: S
     .join(" · ");
   const firstGenre = movie.genres[0]?.name;
 
+  const tint = movie.photos[0]?.url ?? movie.posterUrl;
+
   return (
     <article className="mx-auto w-full max-w-[1280px] px-4 md:px-8">
+      {/* A faint page tint from this Movie's backdrop (or poster). */}
+      {tint && (
+        <AmbientBackdrop>
+          <AmbientImage
+            src={tint}
+            className="opacity-30 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-1000 dark:opacity-50"
+          />
+        </AmbientBackdrop>
+      )}
       {/* Hero */}
       <header className="grid grid-cols-[110px_minmax(0,1fr)] gap-4 py-6 md:grid-cols-[220px_minmax(0,1fr)] md:gap-8 md:py-8">
         <Poster title={movie.title} posterUrl={movie.posterUrl} genre={firstGenre} size="lg" preload />

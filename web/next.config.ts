@@ -6,8 +6,12 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   images: {
-    // Posters, backdrops and People photos come from the TMDB Import (ADR 0003).
-    remotePatterns: [{ protocol: "https", hostname: "image.tmdb.org", pathname: "/t/p/**" }],
+    // Posters, backdrops and People photos come from the TMDB Import (ADR 0003). Trailer covers
+    // come from YouTube through the optimizer, so the browser never calls YouTube before play.
+    remotePatterns: [
+      { protocol: "https", hostname: "image.tmdb.org", pathname: "/t/p/**" },
+      { protocol: "https", hostname: "i.ytimg.com", pathname: "/vi/**" },
+    ],
   },
   turbopack: {
     rules: {
