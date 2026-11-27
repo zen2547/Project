@@ -10,6 +10,7 @@ import { isApiError } from "@/lib/api/errors";
 import { getMyReviews } from "@/lib/data/me";
 import { formatDate } from "@/lib/format";
 import { asLocale } from "@/lib/locale";
+import { movieTitle } from "@/lib/movie-text";
 import { signInHref } from "@/lib/return-to";
 import { getAccessToken } from "@/lib/session/server";
 import { pageNumber } from "../library-page";
@@ -67,14 +68,14 @@ async function MyReviews({ searchParams }: Pick<PageProps<"/[locale]/me/reviews"
       <ul className="divide-y divide-border">
         {reviews.data.map((r) => (
           <li key={r.id} className="grid grid-cols-[64px_minmax(0,1fr)] gap-4 py-4">
-            <Poster title={r.movie.title} posterUrl={r.movie.posterUrl} size="sm" />
+            <Poster title={movieTitle(r.movie, locale)} posterUrl={r.movie.posterUrl} size="sm" />
             <div className="flex min-w-0 flex-col gap-1.5">
               <Link
                 href={`/movies/${r.movie.id}`}
                 className="w-fit font-semibold hover:text-gold-text"
                 prefetch={false}
               >
-                {r.movie.title} ({r.movie.releaseYear})
+                {movieTitle(r.movie, locale)} ({r.movie.releaseYear})
               </Link>
               <div className="flex items-center gap-2">
                 <span className="inline-flex h-6 min-w-8 items-center justify-center rounded-full bg-primary px-2 text-sm font-semibold text-primary-foreground tabular-nums">

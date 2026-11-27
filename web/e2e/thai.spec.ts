@@ -74,6 +74,9 @@ test.describe("a Thai browser", () => {
     await expect(page).toHaveURL(/\/th\/movies\/\d+$/);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(page.getByRole("heading", { name: "รีวิว", level: 2, exact: true })).toBeVisible();
+    // Where to watch in Thai: the section, and a service link named in Thai.
+    await expect(page.getByRole("heading", { name: "ดูได้ที่ไหน", level: 2 })).toBeVisible();
+    await expect(page.getByRole("link", { name: /^ค้นหา .+ บน Netflix$/ })).toBeVisible();
     await expectNoSeriousAxeViolations(page);
 
     // The switch keeps the Movie.

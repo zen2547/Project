@@ -65,6 +65,18 @@ describe("Home hero (SPEC-web-home.md → Hero)", () => {
     expect(getTopRated).not.toHaveBeenCalled();
   });
 
+  it("gives the Thai title and Genre name on a Thai page, and English otherwise", async () => {
+    vi.mocked(getAccessToken).mockResolvedValue(null);
+    vi.mocked(getMovie).mockImplementation(async (id) =>
+      moviePage(id, { titleTh: "หนัง", genres: [{ id: 3, name: "Drama", nameTh: "ดราม่า" }] }),
+    );
+
+    const th = await getHero("th");
+    expect(th.movies[0]).toMatchObject({ title: "หนัง", genre: "ดราม่า" });
+    const en = await getHero("en");
+    expect(en.movies[0]).toMatchObject({ title: "Movie 1", genre: "Drama" });
+  });
+
   it("[criterion 6] a Guest gets the highest rated Movies and the Watchlist is never asked for", async () => {
     vi.mocked(getAccessToken).mockResolvedValue(null);
 

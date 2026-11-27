@@ -1,8 +1,10 @@
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { unstable_rethrow } from "next/navigation";
 import { connection } from "next/server";
 import { getGenres } from "@/lib/data/home";
+import { asLocale } from "@/lib/locale";
+import { genreName } from "@/lib/movie-text";
 
 /** Frosted glass on whatever is behind it; reads in both themes. */
 export const GLASS = "border border-foreground/10 bg-background/45 backdrop-blur-md backdrop-saturate-150";
@@ -22,6 +24,7 @@ export async function GenreChips() {
   }
   if (genres.length === 0) return null;
   const t = await getTranslations("GenreChips");
+  const locale = asLocale(await getLocale());
   return (
     <nav aria-label={t("label")} className="flex items-center gap-4">
       <p
@@ -38,7 +41,7 @@ export async function GenreChips() {
               prefetch={false}
               className={`${GLASS} inline-flex h-9 items-center rounded-full px-4 text-sm font-medium transition-[background-color,border-color,scale] duration-200 ease-(--ease-out-expo) hover:border-gold/50 hover:bg-background/70 motion-safe:active:scale-95`}
             >
-              {genre.name}
+              {genreName(genre, locale)}
             </Link>
           </li>
         ))}

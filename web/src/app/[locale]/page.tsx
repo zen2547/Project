@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { BrandIntro } from "@/components/home/brand-intro";
 import { GenreChips, GenreChipsSkeleton } from "@/components/home/genre-chips";
 import { HeroSection, HeroSkeleton } from "@/components/home/hero-section";
-import { GenreRows, RecentlyAddedRow, TopRatedRow } from "@/components/home/home-rows";
+import { GenreRows, ReadyTonightRow, RecentlyAddedRow, TopRatedRow } from "@/components/home/home-rows";
 import { MovieRowSkeleton } from "@/components/home/row-states";
 import { SLOGAN } from "@/components/logo";
 import { HOME_GENRES } from "@/lib/data/home";
@@ -12,8 +12,8 @@ import { HOME_GENRES } from "@/lib/data/home";
 export const metadata: Metadata = { title: { absolute: `Lumen · ${SLOGAN}` } };
 
 // Home (docs/web/SPEC-web-home.md): the hero (the Member's Watchlist, or the highest rated Movies),
-// Genre chips, then rows. Every part streams in behind its own <Suspense>. Only the hero reads the
-// session; the chips and rows are cached for everyone.
+// Genre chips, then rows. Every part streams in behind its own <Suspense>. The hero and "Ready to watch
+// tonight" read the session; the chips and rows are cached for everyone.
 export default function HomePage() {
   const t = useTranslations("Home");
   return (
@@ -22,6 +22,9 @@ export default function HomePage() {
       <BrandIntro />
       <Suspense fallback={<HeroSkeleton />}>
         <HeroSection />
+      </Suspense>
+      <Suspense fallback={null}>
+        <ReadyTonightRow />
       </Suspense>
       <Suspense fallback={<GenreChipsSkeleton />}>
         <GenreChips />

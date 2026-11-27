@@ -5,6 +5,7 @@ import { Poster } from "@/components/movie/poster";
 import type { FilmographyEntry, PersonPage } from "@/lib/api/types";
 import { formatLongDate } from "@/lib/format";
 import { asLocale } from "@/lib/locale";
+import { movieTitle } from "@/lib/movie-text";
 import { groupFilmography, initialsOf } from "@/lib/data/people";
 import { PersonBio } from "./person-bio";
 
@@ -99,6 +100,7 @@ export function PersonPhoto({ name, photoUrl }: { name: string; photoUrl: string
 function FilmographyItem({ entry }: { entry: FilmographyEntry }) {
   const t = useTranslations("Person");
   const { movie } = entry;
+  const title = movieTitle(movie, asLocale(useLocale()));
   return (
     <li className="border-b border-border last:border-b-0">
       <Link
@@ -107,10 +109,10 @@ function FilmographyItem({ entry }: { entry: FilmographyEntry }) {
         className="group flex min-h-11 items-center gap-3 rounded-sm py-2 hover:bg-secondary/60"
       >
         <div className="w-12 shrink-0">
-          <Poster title={movie.title} posterUrl={movie.posterUrl} size="sm" />
+          <Poster title={title} posterUrl={movie.posterUrl} size="sm" />
         </div>
         <div className="flex min-w-0 flex-col">
-          <span className="font-semibold group-hover:text-gold-text">{movie.title}</span>
+          <span className="font-semibold group-hover:text-gold-text">{title}</span>
           <span className="text-sm text-muted-foreground">
             {movie.releaseYear}
             {entry.role === "CAST" && entry.character && <> · {t("as", { character: entry.character })}</>}

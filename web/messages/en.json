@@ -78,6 +78,7 @@
     "heroTopRated": "Highest rated",
     "genres": "Genres",
     "noMovies": "No Movies yet",
+    "readyTonight": "Ready to watch tonight",
     "noMoviesHint": "Run <code>pnpm prisma db seed</code> or <code>pnpm import:tmdb</code> in the API to fill the catalogue."
   },
   "GenreChips": {
@@ -133,6 +134,17 @@
     "reviewsPages": "Reviews pages",
     "loading": "Loading Movie"
   },
+  "WhereToWatch": {
+    "included": "Included",
+    "free": "Free",
+    "rentBuy": "Rent or buy",
+    "rent": "Rent",
+    "buy": "Buy",
+    "rentAndBuy": "Rent · Buy",
+    "searchOn": "Search for {title} on {service}",
+    "mine": "On your apps",
+    "updated": "Updated {date} · Data from JustWatch"
+  },
   "MovieMedia": {
     "watchOnYouTube": "Watch “{title}” on YouTube",
     "iframeTitle": "{movie}: {trailer}",
@@ -186,7 +198,8 @@
     "emptyCatalogueHint": "Run <code>pnpm prisma db seed</code> or <code>pnpm import:tmdb</code> to add Movies.",
     "loading": "Loading Movies",
     "genreFallback": "Genre",
-    "keywordFallback": "Keyword"
+    "keywordFallback": "Keyword",
+    "readyChip": "On my apps"
   },
   "BrowseFilters": {
     "filterForm": "Filter Movies",
@@ -207,6 +220,7 @@
     "filters": "Filters",
     "filtersOn": "Filters (on)",
     "filtersDescription": "Narrow the Movies by Genre and year",
+    "readyOnMyApps": "Ready to watch on my apps",
     "clear": "Clear",
     "show": "Show Movies"
   },
@@ -229,6 +243,12 @@
     "empty": "You haven't written a Review yet",
     "emptyHint": "Pick a Score on any Movie page to write your first.",
     "loading": "Loading your Reviews"
+  },
+  "MyServices": {
+    "title": "My apps",
+    "hint": "Tick the streaming apps you have. Lumen uses them to show what you can watch tonight.",
+    "saveFailed": "Couldn't save your apps. Try again.",
+    "signedOut": "Your session ended. Sign in again to save your apps."
   },
   "AuthPage": {
     "signInMeta": "Sign in",

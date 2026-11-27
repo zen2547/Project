@@ -1,11 +1,12 @@
 import { useTranslations } from "next-intl";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { getHero } from "@/lib/data/hero";
+import { asLocale } from "@/lib/locale";
 import { HomeHero } from "./hero";
 
 // Reads the session (the Watchlist), so the page renders it behind its own <Suspense>.
 export async function HeroSection() {
-  const hero = await getHero();
+  const hero = await getHero(asLocale(await getLocale()));
   if (hero.movies.length === 0) return null;
   const t = await getTranslations("Home");
   return <HomeHero heading={hero.source === "watchlist" ? t("heroWatchlist") : t("heroTopRated")} movies={hero.movies} />;
