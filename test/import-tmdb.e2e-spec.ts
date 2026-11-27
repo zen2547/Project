@@ -782,3 +782,97 @@ describe('TMDB Import V3: sources, Thai text, where to watch (e2e, fake TMDB cli
     });
   });
 });
+
+// A Streaming Service's searchUrl comes from KNOWN_SEARCH_URLS (by TMDB
+// provider id): set on create, filled when null, never overwritten.
+describe('TMDB Import: known search URLs (e2e, fake TMDB client)', () => {
+  let ctx: TestContext;
+  const PRIME = {
+    provider_id: 119,
+    provider_name: 'Amazon Prime Video',
+    logo_path: '/prime.jpg',
+  };
+  const APPLE = {
+    provider_id: 350,
+    provider_name: 'Apple TV',
+    logo_path: '/apple.jpg',
+  };
+
+  const service = (name: string) =>
+    ctx.prisma.streamingService.findUniqueOrThrow({ where: { name } });
+
+  beforeAll(async () => {
+    ctx = await createTestApp();
+    await seedCatalogue(ctx.prisma);
+    // An Admin-chosen template, and a seed service that lost its template.
+    await ctx.prisma.streamingService.update({
+      where: { name: 'Netflix' },
+      data: { searchUrl: 'https://example.com/netflix?q={query}' },
+    });
+    await ctx.prisma.streamingService.update({
+      where: { name: 'Apple TV' },
+      data: { searchUrl: null },
+    });
+
+    const movie = fixtureOne();
+    const th = movie['watch/providers']?.results?.['TH'];
+    if (th) th.flatrate = [PROVIDERS.netflix, PRIME, APPLE];
+    await importFromTmdb(ctx.prisma, new FakeTmdbClient([movie]), {
+      limit: 100,
+    });
+  });
+
+  afterAll(async () => {
+    await closeTestApp(ctx);
+  });
+
+  it('creating a service for a known provider sets its searchUrl', async () => {
+    const prime = await service('Amazon Prime Video');
+    expect(prime.tmdbProviderId).toBe(119);
+    expect(prime.searchUrl).toBe(
+      'https://www.primevideo.com/search?phrase={query}',
+    );
+  });
+
+  it('an existing service with a null searchUrl is filled (claimed by name)', async () => {
+    const apple = await service('Apple TV');
+    expect(apple.tmdbProviderId).toBe(350);
+    expect(apple.searchUrl).toBe('https://tv.apple.com/th/search?term={query}');
+  });
+
+  it('an existing non-null searchUrl is never overwritten, and the link uses it', async () => {
+    expect((await service('Netflix')).searchUrl).toBe(
+      'https://example.com/netflix?q={query}',
+    );
+    const link = await ctx.prisma.streamingLink.findFirstOrThrow({
+      where: { movie: { tmdbId: 990001 }, service: { name: 'Netflix' } },
+    });
+    expect(link.url).toBe('https://example.com/netflix?q=The%20Fixture');
+  });
+
+  it('a service found by tmdbProviderId with a null searchUrl is filled on a later Import', async () => {
+    await ctx.prisma.streamingService.update({
+      where: { name: 'Amazon Prime Video' },
+      data: { searchUrl: null },
+    });
+    const movie = fixtureOne();
+    const th = movie['watch/providers']?.results?.['TH'];
+    if (th) th.flatrate = [PRIME];
+    await importFromTmdb(ctx.prisma, new FakeTmdbClient([movie]), {
+      limit: 100,
+    });
+    expect((await service('Amazon Prime Video')).searchUrl).toBe(
+      'https://www.primevideo.com/search?phrase={query}',
+    );
+  });
+
+  it('a provider with no known template (YouTube) stays null', async () => {
+    const movie = fixtureOne();
+    const th = movie['watch/providers']?.results?.['TH'];
+    if (th) th.flatrate = [PROVIDERS.youtube];
+    await importFromTmdb(ctx.prisma, new FakeTmdbClient([movie]), {
+      limit: 100,
+    });
+    expect((await service('YouTube')).searchUrl).toBeNull();
+  });
+});

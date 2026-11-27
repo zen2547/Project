@@ -4,6 +4,7 @@ import type {
 } from '../../src/prisma/generated/prisma/client.js';
 import type { Access } from '../../src/prisma/generated/prisma/enums.js';
 import { ImportConfigError } from './import-options.js';
+import { KNOWN_SEARCH_URLS } from './known-search-urls.js';
 import {
   TmdbNotFoundError,
   type ImportList,
@@ -355,17 +356,32 @@ const tmdbWatchPage = (tmdbId: number) =>
 
 // Streaming Service: by tmdbProviderId; else claim a seed/Admin service with
 // the exact name and no tmdbProviderId; else create it with TMDB's logo.
-// Existing rows are never renamed or re-logoed.
+// Existing rows are never renamed or re-logoed. A missing searchUrl is filled
+// from KNOWN_SEARCH_URLS (created, claimed or found); a set one is never
+// overwritten (an Admin may have chosen it).
 async function streamingServiceOf(
   tx: Tx,
   provider: ImportedProvider,
 ): Promise<{ id: number; searchUrl: string | null }> {
   const select = { id: true, searchUrl: true } as const;
+  const known = KNOWN_SEARCH_URLS.get(provider.providerTmdbId) ?? null;
+  const fillSearchUrl = async (row: {
+    id: number;
+    searchUrl: string | null;
+  }) => {
+    if (row.searchUrl !== null || known === null) return row;
+    await tx.streamingService.update({
+      where: { id: row.id },
+      data: { searchUrl: known },
+    });
+    return { id: row.id, searchUrl: known };
+  };
+
   const byProviderId = await tx.streamingService.findUnique({
     where: { tmdbProviderId: provider.providerTmdbId },
     select,
   });
-  if (byProviderId) return byProviderId;
+  if (byProviderId) return fillSearchUrl(byProviderId);
 
   const byName = await tx.streamingService.findUnique({
     where: { name: provider.name },
@@ -378,6 +394,7 @@ async function streamingServiceOf(
         where: { id: byName.id },
         data: { tmdbProviderId: provider.providerTmdbId },
       });
+      return fillSearchUrl(byName);
     }
     return byName;
   }
@@ -389,6 +406,7 @@ async function streamingServiceOf(
       logoUrl: provider.logoPath
         ? `https://image.tmdb.org/t/p/w92${provider.logoPath}`
         : null,
+      searchUrl: known,
     },
     select,
   });
