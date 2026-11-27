@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { useTranslations } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
-import { Link, redirect } from "@/i18n/navigation";
+import { redirect } from "@/i18n/navigation";
+import { CardTransitionLink } from "@/components/motion/card-transition-link";
 import { Suspense } from "react";
 import { EmptyState } from "@/components/empty-state";
 import { Poster } from "@/components/movie/poster";
@@ -48,16 +49,14 @@ async function MyReviews({ searchParams }: Pick<PageProps<"/[locale]/me/reviews"
   try {
     reviews = await getMyReviews(token, page);
   } catch (error) {
-    if (isApiError(error, "unauthorized")) return redirect({ href: signInHref(path), locale: await getLocale() });
+    if (isApiError(error, "unauthorized"))
+      return redirect({ href: signInHref(path), locale: await getLocale() });
     throw error;
   }
 
   if (reviews.meta.total === 0) {
     return (
-      <EmptyState
-        title={t("empty")}
-        action={{ href: "/movies", label: tc("browseMovies") }}
-      >
+      <EmptyState title={t("empty")} action={{ href: "/movies", label: tc("browseMovies") }}>
         {t("emptyHint")}
       </EmptyState>
     );
@@ -67,16 +66,18 @@ async function MyReviews({ searchParams }: Pick<PageProps<"/[locale]/me/reviews"
     <>
       <ul className="divide-y divide-border">
         {reviews.data.map((r) => (
-          <li key={r.id} className="grid grid-cols-[64px_minmax(0,1fr)] gap-4 py-4">
+          <li key={r.id} data-vt-card="" className="grid grid-cols-[64px_minmax(0,1fr)] gap-4 py-4">
             <Poster title={movieTitle(r.movie, locale)} posterUrl={r.movie.posterUrl} size="sm" />
             <div className="flex min-w-0 flex-col gap-1.5">
-              <Link
+              <CardTransitionLink
+                movieId={r.movie.id}
+                data-vt-title=""
                 href={`/movies/${r.movie.id}`}
                 className="w-fit font-semibold hover:text-gold-text"
                 prefetch={false}
               >
                 {movieTitle(r.movie, locale)} ({r.movie.releaseYear})
-              </Link>
+              </CardTransitionLink>
               <div className="flex items-center gap-2">
                 <span className="inline-flex h-6 min-w-8 items-center justify-center rounded-full bg-primary px-2 text-sm font-semibold text-primary-foreground tabular-nums">
                   <span className="sr-only">{ts("option", { score: r.score })}</span>

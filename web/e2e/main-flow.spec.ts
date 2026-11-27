@@ -12,6 +12,15 @@ const member = () => {
 async function expectNoSeriousAxeViolations(page: Page) {
   // Check from the top: the sticky header overlapping content mid-scroll makes axe report false target-size hits.
   await page.evaluate(() => window.scrollTo(0, 0));
+  // Sections rise in as they are scrolled to (opacity 0 → 1 over ~1s): axe reads contrast from the
+  // final colours, so let any reveal in flight finish first (sections not yet reached sit at
+  // exactly 0 until scrolled to, and axe skips invisible text).
+  await page.waitForFunction(() =>
+    Array.from(document.querySelectorAll<HTMLElement>("[data-reveal] [style*='opacity']")).every((el) => {
+      const opacity = Number(el.style.opacity);
+      return Number.isNaN(opacity) || opacity === 0 || opacity >= 1;
+    }),
+  );
   const results = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
     .analyze();

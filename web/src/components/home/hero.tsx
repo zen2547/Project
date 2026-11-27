@@ -4,6 +4,7 @@ import { ChevronLeftIcon, ChevronRightIcon, PlayIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
+import { CardTransitionLink } from "@/components/motion/card-transition-link";
 import { useId, useState, type KeyboardEvent } from "react";
 import { AmbientBackdrop, AmbientImage } from "@/components/ambient-backdrop";
 import { RatingBadge } from "@/components/movie/rating-badge";
@@ -154,13 +155,15 @@ function Slide({
             {movie.genre && <span>{movie.genre}</span>}
           </p>
           <h3 className="font-heading text-[32px] leading-9 font-bold text-balance md:text-[48px] md:leading-[52px]">
-            <Link
+            <CardTransitionLink
+              movieId={movie.id}
+              data-vt-title=""
               href={`/movies/${movie.id}`}
               className="rounded-sm hover:underline hover:decoration-2 hover:underline-offset-4"
               prefetch={false}
             >
               {movie.title}
-            </Link>
+            </CardTransitionLink>
           </h3>
           <RatingBadge rating={movie.communityRating} size="lg" onImage className="text-white" />
         </div>
