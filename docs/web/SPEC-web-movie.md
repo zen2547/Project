@@ -17,7 +17,7 @@ One page tells you everything about a **Movie**: what it is, who made it, how th
 1. **Hero:** poster (or PosterPlaceholder), title, `releaseYear · Certification · 2h 28m`, Genre Chips (link to `/movies?genreId=`), CommunityRatingBadge ("8.7 / 10 · 5 Reviews" or "No ratings yet"). The library buttons slot in here.
 2. **Overview:** synopsis; "Director(s)", "Writer(s)" and "Stars" rows, each name linking to `/people/[id]`.
 3. **Where to watch:** Streaming Links as service logos or names (open in a new tab, `rel="noopener noreferrer"`). The section is hidden when there are none.
-4. **Trailers:** the first Trailer as a click-to-play YouTube embed (`youtube-nocookie.com`, loaded only after a click), showing the video's cover and title until then; further ones as links. The cover (`i.ytimg.com/vi/<id>/hqdefault.jpg`) is fetched by the Next image optimizer, so the browser itself never calls YouTube before play.
+4. **Trailers:** the first Trailer as a click-to-play YouTube embed (`youtube-nocookie.com`, loaded only after a click), showing the video's cover and title until then; further ones as links. The cover (`i.ytimg.com/vi/<id>/maxresdefault.jpg`, or `hqdefault.jpg` when a video has no HD one) is fetched by the Next image optimizer, so the browser itself never calls YouTube before play.
 5. **Photos:** a horizontal strip, opening a simple viewer. Hidden when empty.
 6. **Cast:** CreditRows (photo, name → Person page, character) in billing order. The first 10 show, with "Show all" expanding the rest.
 7. **Keywords:** Chips linking to `/movies?keywordId=`.

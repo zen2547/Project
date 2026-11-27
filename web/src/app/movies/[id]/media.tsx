@@ -16,6 +16,9 @@ type Trailer = { id: number; title: string; youtubeUrl: string };
  */
 export function TrailerPlayer({ trailer, movieTitle }: { trailer: Trailer; movieTitle: string }) {
   const [playing, setPlaying] = useState(false);
+  // maxresdefault (1280×720) is sharp but missing for some videos; then fall back to hqdefault
+  // (480×360, always there).
+  const [cover, setCover] = useState<"maxresdefault" | "hqdefault">("maxresdefault");
   const id = youtubeId(trailer.youtubeUrl);
 
   if (!id) {
@@ -51,7 +54,8 @@ export function TrailerPlayer({ trailer, movieTitle }: { trailer: Trailer; movie
       {/* The video's YouTube cover, fetched by our own image optimizer: the browser still sends
           nothing to YouTube until play is pressed (rule 5). */}
       <Image
-        src={`https://i.ytimg.com/vi/${id}/hqdefault.jpg`}
+        src={`https://i.ytimg.com/vi/${id}/${cover}.jpg`}
+        onError={() => setCover("hqdefault")}
         alt=""
         fill
         sizes="(min-width: 1024px) 760px, 100vw"
