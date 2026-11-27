@@ -480,6 +480,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/services": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description **Access:** Member */
+        get: operations["MyServicesController_list"];
+        /** @description **Access:** Member */
+        put: operations["MyServicesController_replace"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/movies/{movieId}/reviews": {
         parameters: {
             query?: never;
@@ -567,6 +585,8 @@ export interface components {
         MovieListItem: {
             id: number;
             title: string;
+            /** @description Thai title */
+            titleTh: string | null;
             releaseYear: number;
             certification: components["schemas"]["Certification"];
             runtimeMinutes: number | null;
@@ -590,10 +610,14 @@ export interface components {
         MoviePage: {
             id: number;
             title: string;
+            /** @description Thai title */
+            titleTh: string | null;
             releaseYear: number;
             certification: components["schemas"]["Certification"];
             runtimeMinutes: number | null;
             synopsis: string | null;
+            /** @description Thai synopsis */
+            synopsisTh: string | null;
             /** Format: uri */
             posterUrl: string | null;
             genres: components["schemas"]["Genre"][];
@@ -615,11 +639,19 @@ export interface components {
             trailers: components["schemas"]["Trailer"][];
             photos: components["schemas"]["Photo"][];
             communityRating: components["schemas"]["CommunityRating"];
+            /** @description Sorted Included, Free, Rent, Buy, then by service name */
             streamingLinks: components["schemas"]["StreamingLink"][];
+            /**
+             * Format: date-time
+             * @description When the Import last read where-to-watch data for this Movie; null if never
+             */
+            streamingCheckedAt: string | null;
         };
         Genre: {
             id: number;
             name: string;
+            /** @description Thai name */
+            nameTh: string | null;
         };
         Keyword: {
             id: number;
@@ -638,16 +670,22 @@ export interface components {
             caption: string | null;
         };
         StreamingLink: {
-            service: components["schemas"]["StreamingService"];
+            service: components["schemas"]["StreamingServiceRef"];
+            access: components["schemas"]["Access"];
             /** Format: uri */
             url: string;
         };
-        StreamingService: {
+        StreamingServiceRef: {
             id: number;
             name: string;
             /** Format: uri */
             logoUrl: string | null;
         };
+        /**
+         * @description INCLUDED in the subscription, FREE (maybe with ads), RENT or BUY
+         * @enum {string}
+         */
+        Access: "INCLUDED" | "FREE" | "RENT" | "BUY";
         MovieCredits: {
             directors: components["schemas"]["Credit"][];
             writers: components["schemas"]["Credit"][];
@@ -688,6 +726,8 @@ export interface components {
                 movie: {
                     id: number;
                     title: string;
+                    /** @description Thai title */
+                    titleTh: string | null;
                     releaseYear: number;
                     /** Format: uri */
                     posterUrl: string | null;
@@ -703,6 +743,17 @@ export interface components {
             /** Format: date */
             birthDate: string | null;
         };
+        StreamingService: {
+            id: number;
+            name: string;
+            /** Format: uri */
+            logoUrl: string | null;
+            /**
+             * Format: uri
+             * @description https template with {query} (the Movie title) for a search on the service; null when unknown
+             */
+            searchUrl: string | null;
+        };
         Watchlist: {
             data: components["schemas"]["WatchlistItem"][];
             meta: components["schemas"]["PageMeta"];
@@ -715,6 +766,8 @@ export interface components {
         MovieCard: {
             id: number;
             title: string;
+            /** @description Thai title */
+            titleTh: string | null;
             releaseYear: number;
             /** Format: uri */
             posterUrl: string | null;
@@ -736,6 +789,10 @@ export interface components {
                 score: number;
                 comment: string | null;
             } | null;
+        };
+        /** @description The Member's own Streaming Services, sorted by name */
+        MyServices: {
+            data: components["schemas"]["StreamingServiceRef"][];
         };
         MovieReviews: {
             data: components["schemas"]["PublicReview"][];
@@ -780,6 +837,8 @@ export interface components {
             movie: {
                 id: number;
                 title: string;
+                /** @description Thai title */
+                titleTh: string | null;
                 releaseYear: number;
                 /** Format: uri */
                 posterUrl: string | null;
@@ -1001,6 +1060,7 @@ export interface operations {
                 q?: string;
                 genreId?: number;
                 keywordId?: number;
+                serviceIds?: string;
                 year?: number;
                 sort?: "rating" | "year" | "newest";
                 order?: "asc" | "desc";
@@ -1044,11 +1104,13 @@ export interface operations {
             content: {
                 "application/json": {
                     title: string;
+                    titleTh?: string;
                     releaseYear: number;
                     /** @enum {string} */
                     certification?: "G" | "PG" | "PG_13" | "R" | "NC_17" | "NOT_RATED";
                     runtimeMinutes?: number;
                     synopsis?: string;
+                    synopsisTh?: string;
                     /** Format: uri */
                     posterUrl?: string;
                     genreIds?: number[];
@@ -1204,11 +1266,13 @@ export interface operations {
             content: {
                 "application/json": {
                     title?: string;
+                    titleTh?: string | null;
                     releaseYear?: number;
                     /** @enum {string} */
                     certification?: "G" | "PG" | "PG_13" | "R" | "NC_17" | "NOT_RATED";
                     runtimeMinutes?: number | null;
                     synopsis?: string | null;
+                    synopsisTh?: string | null;
                     /** Format: uri */
                     posterUrl?: string | null;
                     genreIds?: number[];
@@ -1765,6 +1829,11 @@ export interface operations {
                 "application/json": {
                     /** Format: uri */
                     url: string;
+                    /**
+                     * @default INCLUDED
+                     * @enum {string}
+                     */
+                    access?: "INCLUDED" | "FREE" | "RENT" | "BUY";
                 };
             };
         };
@@ -1818,7 +1887,9 @@ export interface operations {
     };
     MediaController_deleteStreamingLink: {
         parameters: {
-            query?: never;
+            query?: {
+                access?: "INCLUDED" | "FREE" | "RENT" | "BUY";
+            };
             header?: never;
             path: {
                 movieId: number;
@@ -2169,6 +2240,7 @@ export interface operations {
             content: {
                 "application/json": {
                     name: string;
+                    nameTh?: string | null;
                 };
             };
         };
@@ -2289,6 +2361,7 @@ export interface operations {
             content: {
                 "application/json": {
                     name: string;
+                    nameTh?: string | null;
                 };
             };
         };
@@ -2593,6 +2666,8 @@ export interface operations {
                     name: string;
                     /** Format: uri */
                     logoUrl?: string;
+                    /** Format: uri */
+                    searchUrl?: string;
                 };
             };
         };
@@ -2715,6 +2790,8 @@ export interface operations {
                     name?: string;
                     /** Format: uri */
                     logoUrl?: string | null;
+                    /** Format: uri */
+                    searchUrl?: string | null;
                 };
             };
         };
@@ -3085,6 +3162,79 @@ export interface operations {
             };
             /** @description Not found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    MyServicesController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyServices"];
+                };
+            };
+            /** @description Missing, invalid or expired access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    MyServicesController_replace: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    serviceIds: number[];
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyServices"];
+                };
+            };
+            /** @description Unknown Streaming Service id */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Missing, invalid or expired access token */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };
