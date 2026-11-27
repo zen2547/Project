@@ -14,6 +14,11 @@ export type ApiMessageKey =
   | "rateLimited"
   | "notFound"
   | "unreachable"
+  | "tmdbNotFound"
+  | "tmdbNoReleaseDate"
+  | "tmdbRateLimited"
+  | "tmdbNotSetUp"
+  | "tmdbUnreachable"
   | "validEmail"
   | "enterPassword"
   | "displayNameLength"
@@ -31,6 +36,12 @@ const RULES: [RegExp, ApiMessageKey][] = [
   [/2 to 40 characters|>=\s*2\b|<=\s*40\b/i, "displayNameLength"],
   [/2,?000|too long/i, "reviewTooLong"],
   [/pick a score|^score\b/i, "pickScore"],
+  // Adding a Movie from TMDB (SPEC-add-from-tmdb): the API's own sentences, before the generic ones.
+  [/no film with that id/i, "tmdbNotFound"],
+  [/no release date/i, "tmdbNoReleaseDate"],
+  [/too many (searches|films)/i, "tmdbRateLimited"],
+  [/adding from tmdb isn'?t set up/i, "tmdbNotSetUp"],
+  [/tmdb isn'?t answering/i, "tmdbUnreachable"],
   [/too many requests|throttl|rate limit/i, "rateLimited"],
   [/can'?t reach/i, "unreachable"],
   [/not found$/i, "notFound"],

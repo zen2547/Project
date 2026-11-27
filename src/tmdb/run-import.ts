@@ -1,9 +1,9 @@
 import type {
   Prisma,
   PrismaClient,
-} from '../../src/prisma/generated/prisma/client.js';
-import type { Access } from '../../src/prisma/generated/prisma/enums.js';
-import { ImportConfigError } from './import-options.js';
+} from '../prisma/generated/prisma/client.js';
+import type { Access } from '../prisma/generated/prisma/enums.js';
+import { ImportConfigError } from './import-config-error.js';
 import { KNOWN_SEARCH_URLS } from './known-search-urls.js';
 import {
   TmdbNotFoundError,
@@ -19,7 +19,8 @@ import {
   type ImportedProvider,
 } from './tmdb-mappers.js';
 
-// The TMDB Import (SPEC-tmdb-import.md). Uses Prisma directly, like the seed.
+// The TMDB Import (SPEC-tmdb-import.md). Shared by the CLI (`pnpm import:tmdb`)
+// and the API's "add from TMDB" (SPEC-add-from-tmdb.md). Uses Prisma directly.
 //
 // Owned by the Import, replaced on every run: a Movie's fields, Genres,
 // Keywords, Credits, Trailers and Photos.
@@ -54,7 +55,7 @@ export type ImportOptions = (
 
 type Tx = Prisma.TransactionClient;
 
-type MovieResult = {
+export type MovieResult = {
   title: string;
   releaseYear: number;
   created: boolean;
@@ -171,7 +172,7 @@ async function existingTmdbIds(prisma: PrismaClient): Promise<number[]> {
   return rows.flatMap((row) => (row.tmdbId === null ? [] : [row.tmdbId]));
 }
 
-async function importMovie(
+export async function importMovie(
   prisma: PrismaClient,
   client: TmdbClient,
   tmdbId: number,

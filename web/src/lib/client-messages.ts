@@ -19,7 +19,8 @@ export const CLIENT_NAMESPACES = [
   "Library", // LibraryGrid
   "MyServices", // MyServicesCard
   "AuthForm",
-  "Errors", // the API-message mapper, used by the forms
+  "Errors", // the API-message mapper, used by the forms and AddToLuminButton
+  "TmdbSection", // AddToLuminButton
   "Person", // PersonBio
   "Error", // error.tsx
 ] as const;

@@ -4,7 +4,7 @@ import { closeTestApp, createTestApp, TestContext } from './helpers/app.js';
 import { bearer, signUpMember } from './helpers/auth.js';
 import { seedCatalogue } from '../prisma/seed/catalogue.js';
 import { ImportConfigError } from '../prisma/import/import-options.js';
-import { importFromTmdb } from '../prisma/import/run-import.js';
+import { importFromTmdb } from '../src/tmdb/run-import.js';
 import {
   brokenMovie,
   FakeTmdbClient,

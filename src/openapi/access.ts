@@ -87,10 +87,10 @@ export function addAccessAndErrors(document: OpenAPIObject): OpenAPIObject {
       if (access === 'Admin') addError(op, '403', 'Admins only');
       if (path.includes('{')) addError(op, '404', 'Not found');
 
-      // Routes that declared their own 401/409 (login, refresh, conflicts…)
-      // keep their description but get the shared error body.
-      for (const status of ['401', '409']) {
-        if (op.responses[status]) addError(op, status, '');
+      // Routes that declared their own error (401 on login, 409 conflicts,
+      // 429/503 on /tmdb…) keep their description but get the shared body.
+      for (const status of Object.keys(op.responses)) {
+        if (/^[45]/.test(status)) addError(op, status, '');
       }
     }
   }

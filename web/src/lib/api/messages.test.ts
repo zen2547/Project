@@ -21,6 +21,12 @@ describe("apiMessageKey (SPEC-web-i18n → API error messages)", () => {
     ["Enter your password", "enterPassword"],
     ["Use 2 to 40 characters", "displayNameLength"],
     ["Pick a Score", "pickScore"],
+    ["TMDB has no film with that id", "tmdbNotFound"],
+    ["This film has no release date on TMDB yet", "tmdbNoReleaseDate"],
+    ["Too many films added. Try again in a minute", "tmdbRateLimited"],
+    ["Too many searches. Try again in a minute", "tmdbRateLimited"],
+    ["Adding from TMDB isn't set up on this server", "tmdbNotSetUp"],
+    ["TMDB isn't answering right now. Try again in a moment", "tmdbUnreachable"],
   ])("%s → %s", (message, key) => expect(apiMessageKey(message)).toBe(key));
 
   it("falls back to the generic message for anything it doesn't know", () => {
@@ -34,6 +40,7 @@ describe("apiMessageKey (SPEC-web-i18n → API error messages)", () => {
     const keys: ApiMessageKey[] = [
       "generic", "invalidCredentials", "emailTaken", "displayNameTaken", "passwordTooShort", "reviewTooLong",
       "rateLimited", "notFound", "unreachable", "validEmail", "enterPassword", "displayNameLength", "pickScore",
+      "tmdbNotFound", "tmdbNoReleaseDate", "tmdbRateLimited", "tmdbNotSetUp", "tmdbUnreachable",
     ];
     for (const messages of [en, th]) {
       for (const key of keys) expect(messages.Errors[key]).toBeTruthy();

@@ -16,6 +16,7 @@ import { asLocale } from "@/lib/locale";
 import { browseHref, hasFilters, parseMovieQuery, type MovieQuery } from "@/lib/movie-query";
 import { genreName } from "@/lib/movie-text";
 import { BrowseFilters } from "./browse-filters";
+import { TmdbSection, TmdbSectionSkeleton } from "./tmdb-section";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/movies">): Promise<Metadata> {
   const t = await getTranslations({ locale: asLocale((await params).locale), namespace: "Browse" });
@@ -59,6 +60,17 @@ async function Browse({ searchParams }: Pick<PageProps<"/[locale]/movies">, "sea
     ready: t("readyChip"),
   });
   const lastPage = Math.max(1, Math.ceil(result.meta.total / result.meta.limit));
+  // "More from TMDB" answers a title search only: TMDB can't apply the other filters, so with any of
+  // them on (or past page 1) the section stays out.
+  const tmdbQuery =
+    query.q && !query.genreId && !query.keywordId && !query.year && !query.ready && query.page === 1
+      ? { ...query, q: query.q }
+      : null;
+  const noMatch = (
+    <EmptyState title={t("noMatch")} action={{ href: "/movies", label: t("clearFilters") }}>
+      {t("noMatchHint")}
+    </EmptyState>
+  );
 
   return (
     <>
@@ -90,12 +102,14 @@ async function Browse({ searchParams }: Pick<PageProps<"/[locale]/movies">, "sea
             action={{ href: browseHref({ ...query, page: 1 }), label: t("goToFirst") }}
           />
         ) : hasFilters(query) ? (
-          <EmptyState
-            title={t("noMatch")}
-            action={{ href: "/movies", label: t("clearFilters") }}
-          >
-            {t("noMatchHint")}
-          </EmptyState>
+          tmdbQuery ? (
+            // Lumen has nothing for this title: TMDB's matches come first, in the empty state's place.
+            <Suspense fallback={<TmdbSectionSkeleton />}>
+              <TmdbSection query={tmdbQuery} emptyState={noMatch} />
+            </Suspense>
+          ) : (
+            noMatch
+          )
         ) : (
           <EmptyState title={t("emptyCatalogue")}>
             {t.rich("emptyCatalogueHint", { code: (chunks) => <code>{chunks}</code> })}
@@ -126,6 +140,11 @@ async function Browse({ searchParams }: Pick<PageProps<"/[locale]/movies">, "sea
             total={result.meta.total}
             hrefFor={(page) => browseHref({ ...query, page })}
           />
+          {tmdbQuery && (
+            <Suspense fallback={<TmdbSectionSkeleton />}>
+              <TmdbSection query={tmdbQuery} />
+            </Suspense>
+          )}
         </>
       )}
     </>

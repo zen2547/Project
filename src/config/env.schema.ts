@@ -16,6 +16,11 @@ export const envSchema = z.object({
     .int()
     .nonnegative()
     .default(10),
+  // Optional: without it, `/tmdb/*` answers 503 and everything else works
+  // (SPEC-add-from-tmdb.md). A blank value in .env counts as not set.
+  TMDB_ACCESS_TOKEN: z.string().trim().optional(),
+  // Only the Playwright run points this at a local fake TMDB.
+  TMDB_BASE_URL: z.url().optional(),
 });
 
 export type Env = z.infer<typeof envSchema>;
