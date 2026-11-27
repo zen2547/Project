@@ -200,6 +200,7 @@ describe('catalogue: /people (e2e)', () => {
           movie: {
             id: movie.id,
             title: 'Some Movie',
+            titleTh: null,
             releaseYear: 2000,
             posterUrl: null,
           },

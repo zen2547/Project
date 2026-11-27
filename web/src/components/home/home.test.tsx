@@ -27,6 +27,7 @@ vi.mock("@/lib/data/home", async (importOriginal) => ({
 const movie = (id: number): MovieListItem => ({
   id,
   title: `Movie ${id}`,
+  titleTh: null,
   releaseYear: 2000 + id,
   certification: "PG_13",
   runtimeMinutes: 120,
@@ -52,10 +53,10 @@ describe("Home rows (SPEC-web-home.md)", () => {
     vi.mocked(getTopRated).mockResolvedValue(movies);
     vi.mocked(getRecentlyAdded).mockResolvedValue({ movies, catalogueEmpty: false });
     vi.mocked(getGenres).mockResolvedValue([
-      { id: 3, name: "Drama" },
-      { id: 4, name: "Sci-Fi" },
-      { id: 5, name: "Animation" },
-      { id: 6, name: "Action" },
+      { id: 3, name: "Drama", nameTh: null },
+      { id: 4, name: "Sci-Fi", nameTh: null },
+      { id: 5, name: "Animation", nameTh: null },
+      { id: 6, name: "Action", nameTh: null },
     ]);
     vi.mocked(getGenreRow).mockResolvedValue(movies);
 
@@ -110,8 +111,8 @@ describe("Home rows (SPEC-web-home.md)", () => {
 
   it("one failing Genre row doesn't hide the other Genre rows", async () => {
     vi.mocked(getGenres).mockResolvedValue([
-      { id: 3, name: "Drama" },
-      { id: 4, name: "Sci-Fi" },
+      { id: 3, name: "Drama", nameTh: null },
+      { id: 4, name: "Sci-Fi", nameTh: null },
     ]);
     vi.mocked(getGenreRow).mockImplementation(async (id) => {
       if (id === 3) throw apiDown();
@@ -126,7 +127,7 @@ describe("Home rows (SPEC-web-home.md)", () => {
 
   it("a Genre with no Movies is skipped", async () => {
     vi.mocked(getGenreRow).mockResolvedValue([]);
-    expect(await GenreRow({ genre: { id: 3, name: "Drama" } })).toBeNull();
+    expect(await GenreRow({ genre: { id: 3, name: "Drama", nameTh: null } })).toBeNull();
   });
 
   it("an empty catalogue shows one EmptyState instead of the Recently added row", async () => {

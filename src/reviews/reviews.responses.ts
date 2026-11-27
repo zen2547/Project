@@ -1,5 +1,6 @@
 import z from 'zod';
 import { pageOf } from '../common/pagination.js';
+import { titleTh } from '../catalogue/catalogue.responses.js';
 import type { Expect, SameShape } from '../openapi/response-shape.js';
 import type { ReviewsController } from './reviews.controller.js';
 import type { MeReviewsController } from './me-reviews.controller.js';
@@ -40,6 +41,7 @@ export const myReviewsResponse = pageOf(
       movie: z.object({
         id: z.number().int(),
         title: z.string(),
+        titleTh,
         releaseYear: z.number().int(),
         posterUrl: z.url().nullable(),
       }),

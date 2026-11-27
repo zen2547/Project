@@ -1,10 +1,15 @@
-import Link from "next/link";
+import { useLocale } from "next-intl";
+import { Link } from "@/i18n/navigation";
+import { asLocale } from "@/lib/locale";
+import { movieTitle } from "@/lib/movie-text";
 import { Poster } from "./poster";
 import { RatingBadge, type CommunityRating } from "./rating-badge";
 
 export type MovieCardData = {
   id: number;
   title: string;
+  /** Thai title; shown instead of `title` on a Thai page when present. */
+  titleTh?: string | null;
   releaseYear: number;
   posterUrl?: string | null;
   communityRating: CommunityRating;
@@ -17,6 +22,7 @@ export type MovieCardData = {
  * like a projector. The link itself never moves, so the pointer can't slip off the card's edge.
  */
 export function MovieCard({ movie, eager }: { movie: MovieCardData; eager?: boolean }) {
+  const title = movieTitle(movie, asLocale(useLocale()));
   return (
     <Link
       href={`/movies/${movie.id}`}
@@ -25,7 +31,7 @@ export function MovieCard({ movie, eager }: { movie: MovieCardData; eager?: bool
     >
       <div className="relative overflow-hidden rounded-sm shadow-none ring-1 ring-transparent transition-[translate,box-shadow] duration-300 ease-(--ease-out-expo) group-hover:shadow-[0_16px_32px_-12px_rgb(0_0_0/0.65)] group-hover:ring-gold/45 group-focus-visible:ring-gold/45 motion-safe:group-hover:-translate-y-1 motion-safe:group-focus-visible:-translate-y-1">
         <Poster
-          title={movie.title}
+          title={title}
           posterUrl={movie.posterUrl}
           eager={eager}
           hideTitle
@@ -35,7 +41,7 @@ export function MovieCard({ movie, eager }: { movie: MovieCardData; eager?: bool
         <span className="poster-beam" aria-hidden="true" />
       </div>
       <span className="line-clamp-2 text-sm leading-5 font-semibold transition-colors duration-150 group-hover:text-gold-text">
-        {movie.title}
+        {title}
       </span>
       <span className="flex items-center gap-2 text-xs text-muted-foreground">
         {movie.releaseYear}

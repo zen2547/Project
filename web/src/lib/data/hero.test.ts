@@ -17,6 +17,7 @@ vi.mock("@/lib/data/home", () => ({
 const listItem = (id: number): MovieListItem => ({
   id,
   title: `Movie ${id}`,
+  titleTh: null,
   releaseYear: 2000 + id,
   certification: "PG_13",
   runtimeMinutes: 120,
@@ -34,6 +35,7 @@ const moviePage = (id: number, extra: Partial<MoviePage> = {}) =>
   ({
     id,
     title: `Movie ${id}`,
+  titleTh: null,
     releaseYear: 2000 + id,
     posterUrl: `https://image.tmdb.org/t/p/w500/${id}.jpg`,
     photos: [{ id: 1, url: `https://image.tmdb.org/t/p/w1280/${id}-backdrop.jpg`, caption: null }],
@@ -61,6 +63,18 @@ describe("Home hero (SPEC-web-home.md → Hero)", () => {
     expect(hero.source).toBe("watchlist");
     expect(hero.movies.map((m) => m.id)).toEqual([7, 8]);
     expect(getTopRated).not.toHaveBeenCalled();
+  });
+
+  it("gives the Thai title and Genre name on a Thai page, and English otherwise", async () => {
+    vi.mocked(getAccessToken).mockResolvedValue(null);
+    vi.mocked(getMovie).mockImplementation(async (id) =>
+      moviePage(id, { titleTh: "หนัง", genres: [{ id: 3, name: "Drama", nameTh: "ดราม่า" }] }),
+    );
+
+    const th = await getHero("th");
+    expect(th.movies[0]).toMatchObject({ title: "หนัง", genre: "ดราม่า" });
+    const en = await getHero("en");
+    expect(en.movies[0]).toMatchObject({ title: "Movie 1", genre: "Drama" });
   });
 
   it("[criterion 6] a Guest gets the highest rated Movies and the Watchlist is never asked for", async () => {

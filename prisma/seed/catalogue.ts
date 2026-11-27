@@ -1,6 +1,7 @@
 import type { PrismaClient } from '../../src/prisma/generated/prisma/client.js';
 import {
   SEED_MOVIES,
+  SEED_SEARCH_URLS,
   SEED_SERVICES,
   type SeedServiceName,
 } from '../seed-data/movies.js';
@@ -54,7 +55,10 @@ export async function seedCatalogue(
         data: personNames.map((name) => ({ name })),
       });
       await tx.streamingService.createMany({
-        data: serviceNames.map((name) => ({ name })),
+        data: serviceNames.map((name) => ({
+          name,
+          searchUrl: SEED_SEARCH_URLS[name] ?? null,
+        })),
       });
 
       const idsByName = (rows: { id: number; name: string }[]) =>

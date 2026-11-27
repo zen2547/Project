@@ -5,9 +5,29 @@ import {
   mapMovie,
   mapPerson,
   releaseYearOf,
+  streamingUrlOf,
+  thaiTextOf,
   trailersOf,
+  watchOf,
 } from './tmdb-mappers.js';
-import type { TmdbMovie } from './tmdb-types.js';
+import type { TmdbMovie, TmdbProvider } from './tmdb-types.js';
+
+const provider = (id: number, name = `P${id}`): TmdbProvider => ({
+  provider_id: id,
+  provider_name: name,
+  logo_path: `/${id}.jpg`,
+});
+
+const withThai = (data: { title?: string | null; overview?: string | null }) =>
+  ({
+    ...minimal,
+    translations: {
+      translations: [
+        { iso_639_1: 'en', data: { title: 'English', overview: 'English' } },
+        { iso_639_1: 'th', data },
+      ],
+    },
+  }) satisfies TmdbMovie;
 
 const minimal: TmdbMovie = {
   id: 27205,
@@ -66,9 +86,13 @@ describe('TMDB mappers (SPEC-tmdb-import.md field table)', () => {
       expect(movie).toEqual({
         tmdbId: 27205,
         title: 'Inception',
+        titleTh: null,
         releaseYear: 2010,
         runtimeMinutes: null,
         synopsis: null,
+        synopsisTh: null,
+        genreRefs: [],
+        watch: null,
         posterUrl: null,
         certification: 'NOT_RATED',
         genres: [],
@@ -293,6 +317,149 @@ describe('TMDB mappers (SPEC-tmdb-import.md field table)', () => {
         birthDate: null,
         photoUrl: null,
       });
+    });
+  });
+});
+
+describe('V3 mappers: Thai text and where to watch (SPEC-tmdb-import.md)', () => {
+  describe('thaiTextOf', () => {
+    it('takes the Thai translation, whatever its position', () => {
+      expect(
+        thaiTextOf(withThai({ title: ' อินเซ็ปชัน ', overview: ' เรื่องย่อ ' })),
+      ).toEqual({ titleTh: 'อินเซ็ปชัน', synopsisTh: 'เรื่องย่อ' });
+    });
+
+    it.each([
+      ['no translations at all', minimal],
+      ['no Thai entry', { ...minimal, translations: { translations: [] } }],
+      [
+        'an empty Thai title and overview',
+        withThai({ title: '', overview: '  ' }),
+      ],
+      ['null data', withThai({ title: null, overview: null })],
+    ])('%s → both null', (_label, movie) => {
+      expect(thaiTextOf(movie)).toEqual({ titleTh: null, synopsisTh: null });
+    });
+
+    it('a Thai title equal to the English title → null (the overview is kept)', () => {
+      expect(
+        thaiTextOf(withThai({ title: 'Inception', overview: 'ไทย' })),
+      ).toEqual({ titleTh: null, synopsisTh: 'ไทย' });
+    });
+
+    it('mapMovie carries the Thai text and the genre ids', () => {
+      const movie = mapMovie({
+        ...withThai({ title: 'อินเซ็ปชัน', overview: 'ไทย' }),
+        genres: [{ id: 878, name: 'Science Fiction' }],
+      });
+      expect(movie).toMatchObject({
+        titleTh: 'อินเซ็ปชัน',
+        synopsisTh: 'ไทย',
+        genreRefs: [{ tmdbId: 878, name: 'Sci-Fi' }],
+      });
+    });
+  });
+
+  describe('watchOf', () => {
+    const watch = (region: object | undefined, other = {}) => ({
+      ...minimal,
+      'watch/providers': {
+        results: { ...(region ? { TH: region } : {}), ...other },
+      },
+    });
+    const pairs = (movie: TmdbMovie) =>
+      watchOf(movie)?.providers.map((p) => [p.providerTmdbId, p.access]);
+
+    it('maps each TMDB group to its Access and keeps the TMDB link', () => {
+      const link = 'https://www.themoviedb.org/movie/1/watch?locale=TH';
+      const movie = watch({
+        link,
+        flatrate: [provider(1)],
+        free: [provider(2)],
+        rent: [provider(3)],
+        buy: [provider(4)],
+      });
+      expect(watchOf(movie)?.link).toBe(link);
+      expect(pairs(movie)).toEqual([
+        [1, 'INCLUDED'],
+        [2, 'FREE'],
+        [3, 'RENT'],
+        [4, 'BUY'],
+      ]);
+    });
+
+    it('`free` and `ads` both mean Free; the same provider in both gives ONE link', () => {
+      expect(
+        pairs(watch({ free: [provider(7)], ads: [provider(7), provider(8)] })),
+      ).toEqual([
+        [7, 'FREE'],
+        [8, 'FREE'],
+      ]);
+    });
+
+    it('a provider in two groups gives two links', () => {
+      expect(
+        pairs(watch({ flatrate: [provider(8)], rent: [provider(8)] })),
+      ).toEqual([
+        [8, 'INCLUDED'],
+        [8, 'RENT'],
+      ]);
+    });
+
+    it('keeps the name and logo path for creating the service', () => {
+      expect(
+        watchOf(watch({ flatrate: [provider(8, 'Netflix')] }))?.providers,
+      ).toEqual([
+        {
+          providerTmdbId: 8,
+          name: 'Netflix',
+          logoPath: '/8.jpg',
+          access: 'INCLUDED',
+        },
+      ]);
+    });
+
+    it('only Thailand counts: another country or no entry → null', () => {
+      expect(
+        watchOf(watch(undefined, { US: { flatrate: [provider(1)] } })),
+      ).toBeNull();
+      expect(watchOf(minimal)).toBeNull();
+    });
+
+    it('a Thai entry with no providers → an empty list (still "checked")', () => {
+      expect(watchOf(watch({ link: 'https://x.test' }))).toEqual({
+        link: 'https://x.test',
+        providers: [],
+      });
+    });
+  });
+
+  describe('streamingUrlOf', () => {
+    const NETFLIX = 'https://www.netflix.com/search?q={query}';
+
+    it('fills {query} with the URL-encoded title', () => {
+      expect(streamingUrlOf(NETFLIX, 'The Fixture', null)).toBe(
+        'https://www.netflix.com/search?q=The%20Fixture',
+      );
+      expect(streamingUrlOf(NETFLIX, 'Tom & Jerry: 100%?', null)).toBe(
+        'https://www.netflix.com/search?q=Tom%20%26%20Jerry%3A%20100%25%3F',
+      );
+    });
+
+    it('keeps the rest of the template', () => {
+      expect(
+        streamingUrlOf(
+          'https://play.google.com/store/search?q={query}&c=movies',
+          'Up',
+          null,
+        ),
+      ).toBe('https://play.google.com/store/search?q=Up&c=movies');
+    });
+
+    it('without a template, falls back to the TMDB link (null if TMDB gave none)', () => {
+      const tmdb = 'https://www.themoviedb.org/movie/1/watch?locale=TH';
+      expect(streamingUrlOf(null, 'Up', tmdb)).toBe(tmdb);
+      expect(streamingUrlOf(null, 'Up', null)).toBeNull();
     });
   });
 });

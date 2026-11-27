@@ -108,14 +108,14 @@ Access: **G** = Guest (public), **M** = any signed-in Member (an Admin is one to
 |---|---|---|
 | Auth | `POST /auth/register`, `POST /auth/login` | G |
 | | `GET /auth/me` | M |
-| Movies | `GET /movies` (`q, genreId, keywordId, year, sort=rating\|year\|newest, order, page, limit`) | G |
+| Movies | `GET /movies` (`q` matches the Thai title too, `genreId, keywordId, serviceIds` = ready to watch on those services, `year, sort=rating\|year\|newest, order, page, limit`) | G |
 | | `GET /movies/:id` (the full Movie page in one call) | G |
 | | `POST /movies`, `PATCH /movies/:id`, `DELETE /movies/:id` | A |
 | Credits | `GET /movies/:id/credits` | G |
 | | `POST /movies/:id/credits`, `PATCH`/`DELETE /movies/:id/credits/:creditId` | A |
 | Media | `POST /movies/:id/trailers`, `DELETE …/trailers/:trailerId` | A |
 | | `POST /movies/:id/photos`, `DELETE …/photos/:photoId` | A |
-| | `PUT`/`DELETE /movies/:id/streaming-links/:serviceId` | A |
+| | `PUT /movies/:id/streaming-links/:serviceId` (body `url`, optional `access`), `DELETE …?access=` | A |
 | People | `GET /people?q=`, `GET /people/:id` (with filmography) | G |
 | | `POST /people`, `PATCH`/`DELETE /people/:id` | A |
 | Taxonomy | `GET /genres`, `GET /keywords`, `GET /streaming-services` | G |
@@ -126,6 +126,7 @@ Access: **G** = Guest (public), **M** = any signed-in Member (an Admin is one to
 | Library | `GET /me/watchlist`, `PUT`/`DELETE /me/watchlist/:movieId` | M |
 | | `GET /me/watched`, `PUT`/`DELETE /me/watched/:movieId` | M |
 | | `GET /me/movies/:movieId` → `{ inWatchlist, watched, myReview }` | M |
+| | `GET /me/services`, `PUT /me/services` (My Services, body `{ serviceIds }`, replaces the set) | M |
 
 Plus `POST /auth/refresh` and `POST /auth/logout` (G, [SPEC-refresh-tokens.md](../SPEC-refresh-tokens.md)).
 
@@ -161,7 +162,7 @@ Imdb-web/
 │   ├── prisma/      PrismaService, error helpers, generated client (git-ignored)
 │   ├── identity/    auth, guards, decorators, users
 │   ├── catalogue/   movies/ (incl. credits + media), people/, genres/, keywords/, streaming-services/
-│   ├── library/     watchlist, watched, /me/movies
+│   ├── library/     watchlist, watched, /me/movies, /me/services
 │   └── reviews/     reviews, /me/reviews, community-rating maths
 └── test/            helpers/ + one e2e file per feature
 ```

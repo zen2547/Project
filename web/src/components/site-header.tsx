@@ -1,5 +1,6 @@
 import { MenuIcon } from "lucide-react";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import { Suspense, type ReactNode } from "react";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -8,6 +9,7 @@ import { MobileMenu } from "@/components/mobile-menu";
 import { SignInLink } from "@/components/sign-in-link";
 import { ScrollState } from "@/components/scroll-state";
 import { SiteSearch } from "@/components/site-search";
+import { LanguageSwitch } from "@/components/language-switch";
 import { ThemeToggle } from "@/components/theme-toggle";
 
 /**
@@ -15,12 +17,14 @@ import { ThemeToggle } from "@/components/theme-toggle";
  * (Cache Components): the rest of the header is part of the static shell.
  */
 export function SiteHeader({ account }: { account?: ReactNode }) {
+  const t = useTranslations("SiteHeader");
+  const tc = useTranslations("Common");
   // Shown until the account area streams in. It must not read the URL (it sits outside Suspense),
   // so it's a plain Sign in link and an inert menu button of the same size.
   const placeholder = (
     <>
       <Link href="/sign-in" className={cn(buttonVariants({ variant: "secondary" }), "hidden md:inline-flex")}>
-        Sign in
+        {tc("signIn")}
       </Link>
       <span
         className={cn(buttonVariants({ variant: "secondary", size: "icon" }), "opacity-60 md:hidden")}
@@ -41,20 +45,21 @@ export function SiteHeader({ account }: { account?: ReactNode }) {
       <ScrollState />
       <div className="mx-auto flex h-14 w-full max-w-[1280px] items-center gap-3 px-4 md:px-8">
         <Logo />
-        <nav aria-label="Main" className="hidden md:block">
+        <nav aria-label={t("mainNav")} className="hidden md:block">
           <Link href="/movies" className="rounded-md px-2 py-1 text-base hover:bg-secondary">
-            Browse
+            {t("browse")}
           </Link>
         </nav>
         <SiteSearch className="hidden flex-1 md:block" />
         <div className="ml-auto flex items-center gap-2 md:ml-0">
           <Link
             href="/movies"
-            aria-label="Search Movies"
+            aria-label={t("searchMovies")}
             className="inline-flex size-10 items-center justify-center rounded-md border border-input md:hidden"
           >
             <SearchGlyph />
           </Link>
+          <LanguageSwitch />
           <ThemeToggle />
           <Suspense fallback={placeholder}>{account ?? guest}</Suspense>
         </div>

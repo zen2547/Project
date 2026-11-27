@@ -94,10 +94,12 @@ describe('catalogue: /movies (e2e)', () => {
       expect(created.body).toEqual({
         id: expect.any(Number),
         title: 'Inception',
+        titleTh: null,
         releaseYear: 2010,
         certification: 'PG_13',
         runtimeMinutes: 148,
         synopsis: 'A thief who enters dreams takes on one last job.',
+        synopsisTh: null,
         posterUrl: 'https://cdn.example.com/inception.jpg',
         // chips come back sorted by name
         genres: [drama, scifi],
@@ -110,6 +112,7 @@ describe('catalogue: /movies (e2e)', () => {
         photos: [],
         communityRating: null,
         streamingLinks: [],
+        streamingCheckedAt: null,
       });
 
       const page = await getPage(created.body.id).expect(200);
@@ -210,6 +213,7 @@ describe('catalogue: /movies (e2e)', () => {
       const res = await update(id, { runtimeMinutes: 150 }).expect(200);
       expect(res.body).toMatchObject({
         title: 'Inception',
+        titleTh: null,
         runtimeMinutes: 150,
         genres: [drama, scifi],
       });

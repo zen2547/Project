@@ -1,0 +1,302 @@
+{
+  "Layout": {
+    "description": "See how Members rate every Movie, then add your own Score.",
+    "skipToContent": "Skip to content"
+  },
+  "LanguageSwitch": {
+    "label": "ไทย",
+    "ariaLabel": "เปลี่ยนเป็นภาษาไทย"
+  },
+  "Common": {
+    "browseMovies": "Browse Movies",
+    "signIn": "Sign in",
+    "signOut": "Sign out",
+    "movieCount": "{count, plural, one {# Movie} other {# Movies}}",
+    "close": "Close",
+    "loading": "Loading",
+    "tmdbNotice": "This product uses the TMDB API but is not endorsed or certified by TMDB.",
+    "myWatchlist": "My Watchlist",
+    "myWatched": "My Watched",
+    "myReviews": "My Reviews",
+    "signedInAs": "Signed in as {name}"
+  },
+  "Logo": {
+    "homeAriaLabel": "Lumen home"
+  },
+  "SiteHeader": {
+    "mainNav": "Main",
+    "browse": "Browse",
+    "searchMovies": "Search Movies"
+  },
+  "SiteSearch": {
+    "label": "Search Movies by title",
+    "placeholder": "Search Movies by title"
+  },
+  "MobileMenu": {
+    "open": "Open menu",
+    "title": "Menu",
+    "description": "Site navigation",
+    "navLabel": "Mobile",
+    "browse": "Browse",
+    "about": "About"
+  },
+  "ThemeToggle": {
+    "toLight": "Switch to light theme",
+    "toDark": "Switch to dark theme"
+  },
+  "Footer": {
+    "about": "About Lumen"
+  },
+  "Pagination": {
+    "label": "Pagination",
+    "previous": "Previous page",
+    "next": "Next page",
+    "pageOf": "Page {page} of {pages}",
+    "page": "Page {page}"
+  },
+  "NotFound": {
+    "title": "We couldn't find that page",
+    "hint": "The link may be old, or the Movie was removed from the catalogue.",
+    "home": "Go to Home"
+  },
+  "Error": {
+    "title": "Something went wrong loading this page",
+    "hint": "Check that the Lumen API is running, then try again.",
+    "retry": "Try again"
+  },
+  "About": {
+    "metaTitle": "About",
+    "title": "About Lumen",
+    "intro": "Lumen is a catalogue of Movies where Members post Reviews: a Score from 1 to 10 and an optional Comment. The Community Rating on each Movie is the average of those Scores, from Lumen Members only.",
+    "data": "Movie and People data comes from TMDB."
+  },
+  "Home": {
+    "heading": "Lumen home",
+    "topRated": "Top rated",
+    "recentlyAdded": "Recently added",
+    "heroWatchlist": "From your Watchlist",
+    "heroTopRated": "Highest rated",
+    "genres": "Genres",
+    "noMovies": "No Movies yet",
+    "readyTonight": "Ready to watch tonight",
+    "noMoviesHint": "Run <code>pnpm prisma db seed</code> or <code>pnpm import:tmdb</code> in the API to fill the catalogue."
+  },
+  "GenreChips": {
+    "label": "Find by genre",
+    "findBy": "Find by<br></br>genre"
+  },
+  "Hero": {
+    "featured": "Featured Movies",
+    "slide": "{index} of {count}",
+    "showMovie": "Show {title}",
+    "previous": "Previous Movie",
+    "next": "Next Movie",
+    "playTrailer": "Play the trailer: {title}",
+    "loading": "Loading"
+  },
+  "MovieRow": {
+    "scrollBack": "Scroll {title} back",
+    "scrollForward": "Scroll {title} forward",
+    "seeAllLabel": "See all {title}",
+    "seeAll": "See all",
+    "rowLabel": "{title}, scrolls sideways",
+    "loadFailed": "Couldn't load this row",
+    "retry": "Retry"
+  },
+  "RatingBadge": {
+    "none": "No ratings yet",
+    "srSmall": "Community Rating {value} out of 10",
+    "summary": "/ 10 · {count, plural, one {# Review} other {# Reviews}}",
+    "srLarge": "Community Rating {value} out of 10 from {count, plural, one {# Review} other {# Reviews}}"
+  },
+  "ScorePicker": {
+    "label": "Score",
+    "option": "Score {score} of 10"
+  },
+  "MoviePage": {
+    "metaNotFound": "Movie not found",
+    "metaFallback": "Movie",
+    "genres": "Genres",
+    "overview": "Overview",
+    "director": "{count, plural, one {Director} other {Directors}}",
+    "writer": "{count, plural, one {Writer} other {Writers}}",
+    "stars": "Stars",
+    "trailer": "Trailer",
+    "photos": "Photos",
+    "stillFrom": "Still from {title}",
+    "cast": "Cast",
+    "keywords": "Keywords",
+    "reviews": "Reviews",
+    "whereToWatch": "Where to watch",
+    "opensNewTab": "(opens in a new tab)",
+    "noReviews": "No Reviews yet. Be the first.",
+    "edited": "edited",
+    "reviewsPages": "Reviews pages",
+    "loading": "Loading Movie"
+  },
+  "WhereToWatch": {
+    "included": "Included",
+    "free": "Free",
+    "rentBuy": "Rent or buy",
+    "rent": "Rent",
+    "buy": "Buy",
+    "rentAndBuy": "Rent · Buy",
+    "searchOn": "Search for {title} on {service}",
+    "mine": "On your apps",
+    "updated": "Updated {date} · Data from JustWatch"
+  },
+  "MovieMedia": {
+    "watchOnYouTube": "Watch “{title}” on YouTube",
+    "iframeTitle": "{movie}: {trailer}",
+    "playLabel": "Play trailer: {movie}, {trailer}",
+    "play": "Play trailer",
+    "showFewer": "Show fewer",
+    "showAll": "Show all {count}"
+  },
+  "LibraryButtons": {
+    "inWatchlist": "In Watchlist",
+    "watchlist": "Watchlist",
+    "watched": "Watched",
+    "markWatched": "Mark Watched",
+    "watchlistFailed": "Couldn't update your Watchlist. Try again.",
+    "watchedFailed": "Couldn't update your Watched list. Try again."
+  },
+  "ReviewPanel": {
+    "rateThis": "Rate this Movie",
+    "signInToReview": "Sign in to write a Review",
+    "yourReview": "Your Review",
+    "editYourReview": "Edit your Review",
+    "noComment": "No Comment.",
+    "edit": "Edit",
+    "delete": "Delete",
+    "kept": "We kept what you were writing.",
+    "commentLabel": "Comment (optional)",
+    "commentPlaceholder": "What did you think?",
+    "tooLong": "Comment is longer than 2,000 characters",
+    "counter": "{count, number} / 2,000",
+    "save": "Save changes",
+    "post": "Post Review",
+    "cancel": "Cancel",
+    "saved": "Review saved",
+    "deleted": "Review deleted. The Movie stays Watched.",
+    "deleteFailed": "Couldn't delete your Review. Try again.",
+    "deleteTitle": "Delete your Review?",
+    "deleteBody": "Your Score will be removed from the Community Rating. The Movie stays in your Watched list.",
+    "saveFailed": "Couldn't save your Review. Your text is kept; try again.",
+    "saveFailedWith": "Couldn't save your Review: {reason}"
+  },
+  "Browse": {
+    "title": "Browse Movies",
+    "activeFilters": "Active filters",
+    "removeFilter": "Remove filter {label}",
+    "noPage": "There's no page that far",
+    "goToFirst": "Go to page 1",
+    "noMatch": "No Movies match these filters",
+    "noMatchHint": "Try another title or remove a filter.",
+    "clearFilters": "Clear filters",
+    "emptyCatalogue": "The catalogue is empty",
+    "emptyCatalogueHint": "Run <code>pnpm prisma db seed</code> or <code>pnpm import:tmdb</code> to add Movies.",
+    "loading": "Loading Movies",
+    "genreFallback": "Genre",
+    "keywordFallback": "Keyword",
+    "readyChip": "On my apps"
+  },
+  "BrowseFilters": {
+    "filterForm": "Filter Movies",
+    "searchForm": "Search Movies",
+    "title": "Title",
+    "titlePlaceholder": "e.g. dark",
+    "searchLabel": "Search Movies by title",
+    "genre": "Genre",
+    "allGenres": "All Genres",
+    "year": "Year",
+    "yearAny": "Any",
+    "sort": "Sort",
+    "sortNewest": "Newest added",
+    "sortRating": "Top rated",
+    "sortYearDesc": "Release year, newest first",
+    "sortYearAsc": "Release year, oldest first",
+    "apply": "Apply",
+    "filters": "Filters",
+    "filtersOn": "Filters (on)",
+    "filtersDescription": "Narrow the Movies by Genre and year",
+    "readyOnMyApps": "Ready to watch on my apps",
+    "clear": "Clear",
+    "show": "Show Movies"
+  },
+  "Library": {
+    "watchlistTitle": "My Watchlist",
+    "watchlistEmpty": "Your Watchlist is empty",
+    "watchlistHint": "Add Movies with “+ Watchlist” on any Movie page.",
+    "watchedTitle": "My Watched",
+    "watchedEmpty": "Nothing marked Watched yet",
+    "watchedHint": "Mark a Movie Watched, or post a Review, and it shows up here.",
+    "remove": "Remove",
+    "removeLabel": "Remove {title}",
+    "removedWatchlist": "Removed {title} from your Watchlist",
+    "removedWatched": "Removed {title} from your Watched list",
+    "removeFailedWatchlist": "Couldn't remove {title} from your Watchlist. Try again.",
+    "removeFailedWatched": "Couldn't remove {title} from your Watched list. Try again."
+  },
+  "MyReviews": {
+    "title": "My Reviews",
+    "empty": "You haven't written a Review yet",
+    "emptyHint": "Pick a Score on any Movie page to write your first.",
+    "loading": "Loading your Reviews"
+  },
+  "MyServices": {
+    "title": "My apps",
+    "hint": "Tick the streaming apps you have. Lumen uses them to show what you can watch tonight.",
+    "saveFailed": "Couldn't save your apps. Try again.",
+    "signedOut": "Your session ended. Sign in again to save your apps."
+  },
+  "AuthPage": {
+    "signInMeta": "Sign in",
+    "signUpMeta": "Sign up",
+    "signInTitle": "Sign in",
+    "signUpTitle": "Create your account",
+    "comeBack": "You'll come back to where you were.",
+    "created": "Account created. Please sign in."
+  },
+  "AuthForm": {
+    "email": "Email",
+    "password": "Password",
+    "passwordHint": "At least 8 characters",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "displayName": "Display Name",
+    "displayNameHint": "Shown on your Reviews, 2 to 40 characters",
+    "createAccount": "Create account",
+    "signIn": "Sign in",
+    "alreadyMember": "Already a Member?",
+    "newToLumen": "New to Lumen?",
+    "createAnAccount": "Create an account"
+  },
+  "Errors": {
+    "generic": "Something went wrong. Try again.",
+    "invalidCredentials": "Wrong email or password.",
+    "emailTaken": "That email is already in use.",
+    "displayNameTaken": "That Display Name is taken.",
+    "passwordTooShort": "Use at least 8 characters",
+    "reviewTooLong": "Keep the Comment under 2,000 characters",
+    "rateLimited": "Too many tries. Wait a moment, then try again.",
+    "notFound": "We couldn't find that.",
+    "unreachable": "Can't reach Lumen right now. Try again in a moment.",
+    "validEmail": "Enter a valid email address",
+    "enterPassword": "Enter your password",
+    "displayNameLength": "Use 2 to 40 characters",
+    "pickScore": "Pick a Score"
+  },
+  "Person": {
+    "metaFallback": "Person",
+    "born": "Born {date}",
+    "biography": "Biography",
+    "noMovies": "No Movies in the catalogue yet",
+    "readMore": "Read more",
+    "showLess": "Show less",
+    "as": "as {character}",
+    "director": "Director",
+    "writer": "Writer",
+    "cast": "Cast"
+  }
+}

@@ -1,4 +1,5 @@
 import { StarIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 
 export type CommunityRating = { average: number; count: number } | null;
@@ -19,10 +20,11 @@ export function RatingBadge({
   onImage?: boolean;
   className?: string;
 }) {
+  const t = useTranslations("RatingBadge");
   const muted = onImage ? "text-white/75" : "text-muted-foreground";
   if (!rating) {
     return (
-      <span className={cn(muted, size === "sm" ? "text-xs" : "text-sm", className)}>No ratings yet</span>
+      <span className={cn(muted, size === "sm" ? "text-xs" : "text-sm", className)}>{t("none")}</span>
     );
   }
   const value = rating.average.toFixed(1);
@@ -31,11 +33,10 @@ export function RatingBadge({
       <span className={cn("inline-flex items-center gap-1 text-xs font-semibold tabular-nums", className)}>
         <StarIcon className="size-3 fill-gold text-gold" aria-hidden="true" />
         <span aria-hidden="true">{value}</span>
-        <span className="sr-only">Community Rating {value} out of 10</span>
+        <span className="sr-only">{t("srSmall", { value })}</span>
       </span>
     );
   }
-  const reviews = `${rating.count} ${rating.count === 1 ? "Review" : "Reviews"}`;
   return (
     <span className={cn("inline-flex items-center gap-2", className)}>
       <StarIcon className="size-5 fill-gold text-gold" aria-hidden="true" />
@@ -43,10 +44,10 @@ export function RatingBadge({
         {value}
       </span>
       <span className={cn("text-sm", muted)} aria-hidden="true">
-        / 10 · {reviews}
+        {t("summary", { count: rating.count })}
       </span>
       <span className="sr-only">
-        Community Rating {value} out of 10 from {reviews}
+        {t("srLarge", { value, count: rating.count })}
       </span>
     </span>
   );

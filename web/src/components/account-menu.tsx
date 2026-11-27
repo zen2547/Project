@@ -1,7 +1,8 @@
 "use client";
 
 import { ChevronDownIcon } from "lucide-react";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -14,6 +15,7 @@ import {
 
 /** Desktop: the Member's Display Name opens My Watchlist / My Watched / My Reviews / Sign out. */
 export function AccountMenu({ displayName, signOutAction }: { displayName: string; signOutAction: () => Promise<void> }) {
+  const t = useTranslations("Common");
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -23,22 +25,22 @@ export function AccountMenu({ displayName, signOutAction }: { displayName: strin
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-52">
-        <DropdownMenuLabel className="font-normal text-muted-foreground">Signed in as {displayName}</DropdownMenuLabel>
+        <DropdownMenuLabel className="font-normal text-muted-foreground">{t("signedInAs", { name: displayName })}</DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild>
-          <Link href="/me/watchlist">My Watchlist</Link>
+          <Link href="/me/watchlist">{t("myWatchlist")}</Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
-          <Link href="/me/watched">My Watched</Link>
+          <Link href="/me/watched">{t("myWatched")}</Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
-          <Link href="/me/reviews">My Reviews</Link>
+          <Link href="/me/reviews">{t("myReviews")}</Link>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <form action={signOutAction}>
           <DropdownMenuItem asChild>
             <button type="submit" className="w-full">
-              Sign out
+              {t("signOut")}
             </button>
           </DropdownMenuItem>
         </form>

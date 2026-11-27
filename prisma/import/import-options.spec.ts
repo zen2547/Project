@@ -3,6 +3,7 @@ import {
   ImportConfigError,
   parseImportArgs,
   parseImportEnv,
+  USAGE,
 } from './import-options.js';
 
 const DATABASE_URL = 'postgresql://u:p@localhost:5432/imdb_dev';
@@ -56,13 +57,17 @@ describe('Import options', () => {
 
   describe('parseImportArgs', () => {
     it.each([
-      [[], 100],
-      [['--limit', '20'], 20],
-      [['--limit=5'], 5],
-      [['--', '--limit', '500'], 500],
-      [['--limit', '1'], 1],
-    ])('%j → limit %i', (argv, limit) => {
-      expect(parseImportArgs(argv)).toEqual({ source: 'top-rated', limit });
+      [[], 'top-rated', 100],
+      [['--limit', '20'], 'top-rated', 20],
+      [['--limit=5'], 'top-rated', 5],
+      [['--', '--limit', '500'], 'top-rated', 500],
+      [['--limit', '1'], 'top-rated', 1],
+      [['--list', 'top-rated'], 'top-rated', 100],
+      [['--list', 'popular'], 'popular', 100],
+      [['--list=now-playing', '--limit', '30'], 'now-playing', 30],
+      [['--limit', '30', '--list', 'thai'], 'thai', 30],
+    ])('%j → list %s, limit %i', (argv, list, limit) => {
+      expect(parseImportArgs(argv)).toEqual({ source: 'list', list, limit });
     });
 
     it.each([
@@ -70,10 +75,60 @@ describe('Import options', () => {
       [['--limit', '501']],
       [['--limit', '2.5']],
       [['--limit']],
-      [['--list', 'popular']],
+      [['--limit', '--list', 'thai']],
+      [['--list']],
+      [['--list', 'latest']],
+      [['--list=']],
+      [['--nope']],
+      [['popular']],
+      [['--limit', '5', '--limit', '6']],
     ])('%j → ImportConfigError', (argv) => {
       expect(() => parseImportArgs(argv)).toThrow(ImportConfigError);
     });
+
+    it('every error carries the usage line', () => {
+      expect(() => parseImportArgs(['--nope'])).toThrow(USAGE);
+      expect(USAGE).toContain('--list top-rated|popular|now-playing|thai');
+      expect(USAGE).toContain('--id');
+      expect(USAGE).toContain('--search');
+      expect(USAGE).toContain('--existing');
+    });
+  });
+
+  describe('--id and --search', () => {
+    it.each([
+      [['--id', '27205'], 27205],
+      [['--id=27205'], 27205],
+      [['--', '--id', '1'], 1],
+    ])('%j → source id %i', (argv, id) => {
+      expect(parseImportArgs(argv)).toEqual({ source: 'id', id });
+    });
+
+    it.each([
+      [['--id']],
+      [['--id', 'abc']],
+      [['--id', '0']],
+      [['--id', '-3']],
+      [['--id', '12.5']],
+      [['--id', '']],
+    ])('%j → ImportConfigError (id must be a whole number)', (argv) => {
+      expect(() => parseImportArgs(argv)).toThrow(ImportConfigError);
+    });
+
+    it.each([
+      [['--search', 'Inception'], 'Inception'],
+      [['--search=The Dark Knight'], 'The Dark Knight'],
+      [['--search', '  Parasite  '], 'Parasite'],
+    ])('%j → source search %j', (argv, query) => {
+      expect(parseImportArgs(argv)).toEqual({ source: 'search', query });
+    });
+
+    it.each([[['--search']], [['--search', '   ']], [['--search=']]])(
+      '%j → ImportConfigError (needs a title)',
+      (argv) => {
+        expect(() => parseImportArgs(argv)).toThrow(ImportConfigError);
+      },
+    );
   });
 
   describe('--existing (re-import Movies that already have a tmdbId)', () => {
@@ -83,13 +138,36 @@ describe('Import options', () => {
         expect(parseImportArgs(argv)).toEqual({ source: 'existing' });
       },
     );
+  });
 
-    it.each([[['--existing', '--limit', '5']], [['--limit=5', '--existing']]])(
-      '%j → ImportConfigError: --existing and --limit do not mix',
-      (argv) => {
-        expect(() => parseImportArgs(argv)).toThrow(/can't be combined/);
-      },
-    );
+  describe('sources are mutually exclusive; --limit only goes with a list', () => {
+    it.each([
+      [['--existing', '--list', 'popular']],
+      [['--existing', '--id', '5']],
+      [['--existing', '--search', 'x']],
+      [['--id', '5', '--search', 'x']],
+      [['--id', '5', '--list', 'thai']],
+      [['--search', 'x', '--list', 'thai']],
+    ])('%j → "can\'t be combined"', (argv) => {
+      expect(() => parseImportArgs(argv)).toThrow(/can't be combined/);
+    });
+
+    it.each([
+      [['--existing', '--limit', '5']],
+      [['--limit=5', '--existing']],
+      [['--id', '5', '--limit', '5']],
+      [['--search', 'x', '--limit', '5']],
+    ])('%j → "--limit only works with a list"', (argv) => {
+      expect(() => parseImportArgs(argv)).toThrow(/--limit only works/);
+    });
+
+    it('--limit with --list is fine', () => {
+      expect(parseImportArgs(['--list', 'popular', '--limit', '5'])).toEqual({
+        source: 'list',
+        list: 'popular',
+        limit: 5,
+      });
+    });
   });
 
   it('formatSummary matches the spec example', () => {

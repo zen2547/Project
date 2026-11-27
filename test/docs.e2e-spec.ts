@@ -27,6 +27,7 @@ import {
 } from '../src/catalogue/catalogue.responses.js';
 import {
   myMovieStateResponse,
+  myServicesResponse,
   watchedResponse,
   watchlistResponse,
 } from '../src/library/library.responses.js';
@@ -95,6 +96,8 @@ const ROUTES: [string, string, Access][] = [
   ['put', '/me/watched/{movieId}', 'Member'],
   ['delete', '/me/watched/{movieId}', 'Member'],
   ['get', '/me/movies/{movieId}', 'Member'],
+  ['get', '/me/services', 'Member'],
+  ['put', '/me/services', 'Member'],
 ];
 
 const operationsOf = (doc: Document) =>
@@ -127,7 +130,7 @@ describe('OpenAPI document (e2e)', () => {
       .sort();
     const expected = ROUTES.map(([m, p]) => `${m.toUpperCase()} ${p}`).sort();
     expect(listed).toEqual(expected);
-    expect(listed).toHaveLength(48);
+    expect(listed).toHaveLength(50);
   });
 
   it.each(ROUTES)('%s %s is labelled %s', (method, path, access) => {
@@ -330,7 +333,7 @@ describe('OpenAPI response schemas match real responses (e2e)', () => {
         await send(
           'put',
           `/movies/${movie.body.id}/streaming-links/${service.body.id}`,
-          { url: 'https://example.com/watch' },
+          { url: 'https://example.com/watch', access: 'RENT' },
         ).expect(200)
       ).body,
     );
@@ -361,5 +364,20 @@ describe('OpenAPI response schemas match real responses (e2e)', () => {
     matches(watchlistResponse, (await get('/me/watchlist')).body);
     matches(watchedResponse, (await get('/me/watched')).body);
     matches(myMovieStateResponse, (await get(`/me/movies/${movieId}`)).body);
+    matches(myServicesResponse, (await get('/me/services')).body);
+    const services = (await get('/streaming-services')).body as {
+      id: number;
+    }[];
+    matches(
+      myServicesResponse,
+      (
+        await send(
+          'put',
+          '/me/services',
+          { serviceIds: services.map((s) => s.id) },
+          member,
+        ).expect(200)
+      ).body,
+    );
   });
 });

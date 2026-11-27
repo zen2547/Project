@@ -13,6 +13,8 @@ export type MovieQuery = {
   genreId?: number;
   keywordId?: number;
   year?: number;
+  /** "Ready to watch on my apps" (?ready=1). Only a Member with My Services gets it applied (the page decides). */
+  ready?: boolean;
   sort: Sort;
   order: Order;
   page: number;
@@ -32,6 +34,7 @@ export function parseMovieQuery(params: Record<string, string | string[] | undef
     genreId: pick(positiveInt, params.genreId),
     keywordId: pick(positiveInt, params.keywordId),
     year: pick(z.coerce.number().int().min(1888).max(nowYear + 5), params.year),
+    ready: first(params.ready) === "1" ? true : undefined,
     sort: pick(z.enum(SORTS), params.sort) ?? "newest",
     order: pick(z.enum(["asc", "desc"]), params.order) ?? "desc",
     page: pick(positiveInt, params.page) ?? 1,
@@ -45,6 +48,7 @@ export function toSearchString(query: Partial<MovieQuery>): string {
   if (query.genreId) p.set("genreId", String(query.genreId));
   if (query.keywordId) p.set("keywordId", String(query.keywordId));
   if (query.year) p.set("year", String(query.year));
+  if (query.ready) p.set("ready", "1");
   if (query.sort && query.sort !== "newest") p.set("sort", query.sort);
   if (query.order && query.order !== "desc") p.set("order", query.order);
   if (query.page && query.page > 1) p.set("page", String(query.page));
@@ -55,4 +59,4 @@ export function toSearchString(query: Partial<MovieQuery>): string {
 export const browseHref = (query: Partial<MovieQuery>) => `/movies${toSearchString(query)}`;
 
 /** True when any filter (not sort or page) is set. */
-export const hasFilters = (q: MovieQuery) => Boolean(q.q || q.genreId || q.keywordId || q.year);
+export const hasFilters = (q: MovieQuery) => Boolean(q.q || q.genreId || q.keywordId || q.year || q.ready);

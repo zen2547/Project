@@ -1,7 +1,8 @@
-import { signOut } from "@/app/(auth)/actions";
+import { signOut } from "@/app/[locale]/(auth)/actions";
 import { AccountMenu } from "@/components/account-menu";
 import { MobileMenu } from "@/components/mobile-menu";
 import { SignInLink } from "@/components/sign-in-link";
+import { getLocale, getTranslations } from "next-intl/server";
 import { getCurrentMember } from "@/lib/session/server";
 
 /**
@@ -18,15 +19,18 @@ export async function HeaderAccount() {
       </>
     );
   }
+  // Server Actions can't read the [locale] root param: bind it, so Sign out lands on Home in this language.
+  const signOutHere = signOut.bind(null, await getLocale());
+  const t = await getTranslations("Common");
   return (
     <>
-      <AccountMenu displayName={member.displayName} signOutAction={signOut} />
+      <AccountMenu displayName={member.displayName} signOutAction={signOutHere} />
       <MobileMenu
         displayName={member.displayName}
         signOut={
-          <form action={signOut}>
+          <form action={signOutHere}>
             <button type="submit" className="flex min-h-11 w-full items-center rounded-md px-3 text-base text-destructive hover:bg-secondary">
-              Sign out
+              {t("signOut")}
             </button>
           </form>
         }

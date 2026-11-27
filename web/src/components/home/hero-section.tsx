@@ -1,21 +1,23 @@
+import { useTranslations } from "next-intl";
+import { getLocale, getTranslations } from "next-intl/server";
 import { getHero } from "@/lib/data/hero";
+import { asLocale } from "@/lib/locale";
 import { HomeHero } from "./hero";
 
 // Reads the session (the Watchlist), so the page renders it behind its own <Suspense>.
-
-export const HERO_HEADING = { watchlist: "From your Watchlist", "top-rated": "Highest rated" } as const;
-
 export async function HeroSection() {
-  const hero = await getHero();
+  const hero = await getHero(asLocale(await getLocale()));
   if (hero.movies.length === 0) return null;
-  return <HomeHero heading={HERO_HEADING[hero.source]} movies={hero.movies} />;
+  const t = await getTranslations("Home");
+  return <HomeHero heading={hero.source === "watchlist" ? t("heroWatchlist") : t("heroTopRated")} movies={hero.movies} />;
 }
 
 export function HeroSkeleton() {
+  const t = useTranslations("Hero");
   return (
     <div
       aria-busy="true"
-      aria-label="Loading"
+      aria-label={t("loading")}
       className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px] lg:grid-rows-[auto_1fr] lg:gap-x-6"
     >
       <div className="h-7 w-48 rounded-sm bg-secondary motion-safe:animate-pulse lg:col-start-2" />

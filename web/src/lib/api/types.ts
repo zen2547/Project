@@ -30,3 +30,7 @@ export type PublicReview = S["PublicReview"];
 export type MyReview = S["MyReview"];
 export type MyReviews = S["MyReviews"];
 export type MyListedReview = S["MyListedReview"];
+
+export type StreamingLink = S["StreamingLink"];
+export type StreamingServiceRef = S["StreamingServiceRef"];
+export type StreamingService = S["StreamingService"];

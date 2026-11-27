@@ -41,6 +41,12 @@ test("Guest browses, signs up from a Movie, uses the Watchlist, reviews and sign
   await expect(page.getByRole("heading", { name: "Inception", level: 1 })).toBeVisible();
   const moviePath = new URL(page.url()).pathname;
 
+  // Where to watch: each service is a link named for the Movie and the service, opening a new tab.
+  const netflix = page.getByRole("link", { name: "Search for Inception on Netflix" });
+  await expect(netflix).toBeVisible();
+  await expect(netflix).toHaveAttribute("target", "_blank");
+  await expect(netflix).toHaveAttribute("rel", /noopener/);
+
   // Flow B: a Guest presses + Watchlist → Sign in → Create an account → back on the Movie, nothing added
   await page.getByRole("button", { name: "Watchlist", exact: true }).click();
   await expect(page).toHaveURL(new RegExp(`/sign-in\\?returnTo=${encodeURIComponent(moviePath)}`));

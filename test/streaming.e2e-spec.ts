@@ -77,6 +77,7 @@ describe('catalogue: /streaming-services (e2e)', () => {
         id: expect.any(Number),
         name: 'Netflix',
         logoUrl: LOGO,
+        searchUrl: null,
       });
     });
 
@@ -130,7 +131,12 @@ describe('catalogue: /streaming-services (e2e)', () => {
       const { body: row } = await create({ name: 'Max' }).expect(201);
 
       const res = await update(row.id, { logoUrl: LOGO }).expect(200);
-      expect(res.body).toEqual({ id: row.id, name: 'Max', logoUrl: LOGO });
+      expect(res.body).toEqual({
+        id: row.id,
+        name: 'Max',
+        logoUrl: LOGO,
+        searchUrl: null,
+      });
     });
 
     it('200: logoUrl null removes the logo', async () => {

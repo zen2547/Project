@@ -33,7 +33,8 @@ pnpm start:dev                  # http://localhost:3000
 pnpm build                      # also the only full type check (Vitest doesn't type-check)
 pnpm lint                       # oxlint --type-aware
 pnpm test                       # unit: src/**/*.spec.ts
-pnpm test:e2e [-- <file-name>]  # e2e against imdb_test
+pnpm test:e2e                   # e2e against imdb_test (all files)
+pnpm exec vitest run --config vitest.config.e2e.ts test/<file>   # one e2e file (`test:e2e -- <file>` runs them all)
 pnpm prisma migrate dev         # apply pending migrations to imdb_dev (Palm runs this)
 pnpm prisma db seed             # Admin + 12 Movies + 3 Members + 20 Reviews (replaces the catalogue)
 pnpm import:tmdb [--limit N]    # TMDB Top Rated into imdb_dev (needs TMDB_ACCESS_TOKEN; run after the seed)

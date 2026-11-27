@@ -9,5 +9,7 @@ export default defineConfig({
     globals: true,
     include: ["src/**/*.test.{ts,tsx}"],
     setupFiles: ["./vitest.setup.ts"],
+    // next-intl imports `next/navigation` without the .js extension; inline it so Vite resolves it.
+    server: { deps: { inline: ["next-intl"] } },
   },
 });

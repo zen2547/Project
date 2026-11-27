@@ -2,12 +2,21 @@ import type {
   Prisma,
   PrismaClient,
 } from '../../src/prisma/generated/prisma/client.js';
-import type { TmdbClient } from './tmdb-client.js';
+import type { Access } from '../../src/prisma/generated/prisma/enums.js';
+import { ImportConfigError } from './import-options.js';
+import { KNOWN_SEARCH_URLS } from './known-search-urls.js';
+import {
+  TmdbNotFoundError,
+  type ImportList,
+  type TmdbClient,
+} from './tmdb-client.js';
 import {
   mapMovie,
+  streamingUrlOf,
   mapPerson,
   type ImportedMovie,
   type ImportedPerson,
+  type ImportedProvider,
 } from './tmdb-mappers.js';
 
 // The TMDB Import (SPEC-tmdb-import.md). Uses Prisma directly, like the seed.
@@ -15,7 +24,8 @@ import {
 // Owned by the Import, replaced on every run: a Movie's fields, Genres,
 // Keywords, Credits, Trailers and Photos.
 // Never touched: Reviews, ratingAvg / reviewCount (ADR 0001), Watchlist,
-// Watched and Streaming Links.
+// Watched, My Services and Streaming Links an Admin added (imported = false).
+// Streaming Links with imported = true are replaced on every run.
 
 export type ImportSummary = {
   moviesCreated: number;
@@ -31,11 +41,15 @@ export type ImportLog = {
 };
 
 /**
- * Which Movies to import: TMDB's Top Rated (the first `limit`), or every Movie
- * already in our catalogue with a tmdbId (`--existing`), by id.
+ * Which Movies to import: the first `limit` of a TMDB list (default Top
+ * Rated), every Movie already in our catalogue with a tmdbId (`existing`),
+ * one Movie by TMDB id, or the first search result for a title.
  */
 export type ImportOptions = (
-  { source?: 'top-rated'; limit: number } | { source: 'existing' }
+  | { source?: 'list'; list?: ImportList; limit: number }
+  | { source: 'existing' }
+  | { source: 'id'; id: number }
+  | { source: 'search'; query: string }
 ) & { log?: ImportLog };
 
 type Tx = Prisma.TransactionClient;
@@ -72,16 +86,26 @@ export async function importFromTmdb(
   const peopleThisRun = new Map<number, number>();
 
   const log = options.log ?? silent;
-  // Both sources go through the same per-Movie upsert below, so every rule
-  // (replace Import-owned parts, never touch Reviews…) holds for both.
-  const ids =
-    options.source === 'existing'
-      ? await existingTmdbIds(prisma)
-      : await client.topRatedMovieIds(options.limit);
+  // Every source goes through the same per-Movie upsert below, so every rule
+  // (replace Import-owned parts, never touch Reviews…) holds for all of them.
+  const ids = await resolveIds(prisma, client, options);
+  const single = options.source === 'id' || options.source === 'search';
+  // Genre.nameTh: fetched once per run, never cleared. A failure only costs
+  // the Thai names, not the Import.
+  const genreNamesTh = await client.genreNamesTh().catch((error: unknown) => {
+    log.warn(`no Thai Genre names this run: ${messageOf(error)}`);
+    return new Map<number, string>();
+  });
   for (const [index, tmdbId] of ids.entries()) {
     const label = `[${index + 1}/${ids.length}]`;
     try {
-      const result = await importMovie(prisma, client, tmdbId, peopleThisRun);
+      const result = await importMovie(
+        prisma,
+        client,
+        tmdbId,
+        peopleThisRun,
+        genreNamesTh,
+      );
       if (!result) {
         summary.skipped += 1;
         log.warn(`${label} skipped TMDB movie ${tmdbId}: no release date`);
@@ -97,15 +121,44 @@ export async function importFromTmdb(
       summary.peopleCreated += result.peopleCreated;
       summary.peopleUpdated += result.peopleUpdated;
       log.info(
-        `${label} ${result.created ? 'created' : 'updated'} ${result.title} (${result.releaseYear})`,
+        single
+          ? `Imported: ${result.title} (${result.releaseYear}), TMDB ${tmdbId}`
+          : `${label} ${result.created ? 'created' : 'updated'} ${result.title} (${result.releaseYear})`,
       );
     } catch (error) {
+      if (options.source === 'id' && error instanceof TmdbNotFoundError) {
+        throw new ImportConfigError(`No TMDB Movie with id ${tmdbId}`);
+      }
       // Rule 4: this Movie rolled back; carry on with the next one.
       summary.skipped += 1;
       log.warn(`${label} skipped TMDB movie ${tmdbId}: ${messageOf(error)}`);
     }
   }
   return summary;
+}
+
+async function resolveIds(
+  prisma: PrismaClient,
+  client: TmdbClient,
+  options: ImportOptions,
+): Promise<number[]> {
+  switch (options.source) {
+    case 'existing':
+      return existingTmdbIds(prisma);
+    case 'id':
+      return [options.id];
+    case 'search': {
+      const id = await client.searchMovieId(options.query);
+      if (id === null) {
+        throw new ImportConfigError(
+          `No TMDB Movie found for "${options.query}"`,
+        );
+      }
+      return [id];
+    }
+    default:
+      return client.listMovieIds(options.list ?? 'top-rated', options.limit);
+  }
 }
 
 /** Every tmdbId in our catalogue, oldest Movie first. */
@@ -123,6 +176,7 @@ async function importMovie(
   client: TmdbClient,
   tmdbId: number,
   peopleThisRun: ReadonlyMap<number, number>,
+  genreNamesTh: ReadonlyMap<number, string>,
 ): Promise<MovieResult | null> {
   // All TMDB calls happen before the transaction, so it stays short.
   const movie = mapMovie(await client.movie(tmdbId));
@@ -148,7 +202,11 @@ async function importMovie(
         else peopleUpdated += 1;
       }
 
-      const { id: movieId, created } = await upsertMovie(tx, movie);
+      const { id: movieId, created } = await upsertMovie(
+        tx,
+        movie,
+        genreNamesTh,
+      );
 
       const personId = (personTmdbId: number) => {
         const id = written.get(personTmdbId) ?? peopleThisRun.get(personTmdbId);
@@ -172,6 +230,7 @@ async function importMovie(
       await tx.photo.createMany({
         data: movie.photos.map((p) => ({ movieId, url: p.url })),
       });
+      await replaceImportedStreamingLinks(tx, movieId, movie);
 
       return {
         title: movie.title,
@@ -188,20 +247,26 @@ async function importMovie(
 
 // Rule 1 (upsert by tmdbId) and rule 2 (an imported Movie's Genres, Keywords,
 // Credits, Trailers and Photos are replaced). Reviews, the Community Rating,
-// Watchlist, Watched and Streaming Links are left alone.
+// Watchlist, Watched and Admin Streaming Links are left alone.
 async function upsertMovie(
   tx: Tx,
   movie: ImportedMovie,
+  genreNamesTh: ReadonlyMap<number, string>,
 ): Promise<{ id: number; created: boolean }> {
   const genreIds = await idsByName(tx, 'genre', movie.genres);
+  await setGenreNamesTh(tx, movie, genreNamesTh);
   const keywordIds = await idsByName(tx, 'keyword', movie.keywords);
   const fields = {
     title: movie.title,
+    titleTh: movie.titleTh,
     releaseYear: movie.releaseYear,
     runtimeMinutes: movie.runtimeMinutes,
     synopsis: movie.synopsis,
+    synopsisTh: movie.synopsisTh,
     posterUrl: movie.posterUrl,
     certification: movie.certification,
+    // We read TMDB's watch providers for this Movie just now (even if none).
+    streamingCheckedAt: new Date(),
   };
 
   const existing = await tx.movie.findUnique({
@@ -234,6 +299,117 @@ async function upsertMovie(
   await tx.trailer.deleteMany({ where: { movieId } });
   await tx.photo.deleteMany({ where: { movieId } });
   return { id: movieId, created: false };
+}
+
+// Genre.nameTh: set from TMDB's Thai genre list by TMDB genre id; a Genre
+// TMDB has no Thai name for keeps what it has (never cleared).
+async function setGenreNamesTh(
+  tx: Tx,
+  movie: ImportedMovie,
+  genreNamesTh: ReadonlyMap<number, string>,
+): Promise<void> {
+  for (const { tmdbId, name } of movie.genreRefs) {
+    const nameTh = genreNamesTh.get(tmdbId);
+    if (nameTh) await tx.genre.update({ where: { name }, data: { nameTh } });
+  }
+}
+
+// Streaming Links from TMDB (Thailand): delete this Movie's `imported` links
+// and write the current ones. Admin links (imported = false) are never touched,
+// and win if they share the same service and Access (skipDuplicates).
+async function replaceImportedStreamingLinks(
+  tx: Tx,
+  movieId: number,
+  movie: ImportedMovie,
+): Promise<void> {
+  await tx.streamingLink.deleteMany({ where: { movieId, imported: true } });
+
+  const links: {
+    movieId: number;
+    serviceId: number;
+    access: Access;
+    url: string;
+    imported: true;
+  }[] = [];
+  for (const provider of movie.watch?.providers ?? []) {
+    const service = await streamingServiceOf(tx, provider);
+    const url = streamingUrlOf(
+      service.searchUrl,
+      movie.title,
+      movie.watch?.link ?? tmdbWatchPage(movie.tmdbId),
+    );
+    if (url === null) continue;
+    links.push({
+      movieId,
+      serviceId: service.id,
+      access: provider.access,
+      url,
+      imported: true,
+    });
+  }
+  await tx.streamingLink.createMany({ data: links, skipDuplicates: true });
+}
+
+// Last resort when TMDB gave no `link` and the service has no template.
+const tmdbWatchPage = (tmdbId: number) =>
+  `https://www.themoviedb.org/movie/${tmdbId}/watch?locale=TH`;
+
+// Streaming Service: by tmdbProviderId; else claim a seed/Admin service with
+// the exact name and no tmdbProviderId; else create it with TMDB's logo.
+// Existing rows are never renamed or re-logoed. A missing searchUrl is filled
+// from KNOWN_SEARCH_URLS (created, claimed or found); a set one is never
+// overwritten (an Admin may have chosen it).
+async function streamingServiceOf(
+  tx: Tx,
+  provider: ImportedProvider,
+): Promise<{ id: number; searchUrl: string | null }> {
+  const select = { id: true, searchUrl: true } as const;
+  const known = KNOWN_SEARCH_URLS.get(provider.providerTmdbId) ?? null;
+  const fillSearchUrl = async (row: {
+    id: number;
+    searchUrl: string | null;
+  }) => {
+    if (row.searchUrl !== null || known === null) return row;
+    await tx.streamingService.update({
+      where: { id: row.id },
+      data: { searchUrl: known },
+    });
+    return { id: row.id, searchUrl: known };
+  };
+
+  const byProviderId = await tx.streamingService.findUnique({
+    where: { tmdbProviderId: provider.providerTmdbId },
+    select,
+  });
+  if (byProviderId) return fillSearchUrl(byProviderId);
+
+  const byName = await tx.streamingService.findUnique({
+    where: { name: provider.name },
+    select: { ...select, tmdbProviderId: true },
+  });
+  if (byName) {
+    // Claim it only when it isn't another TMDB provider's row already.
+    if (byName.tmdbProviderId === null) {
+      await tx.streamingService.update({
+        where: { id: byName.id },
+        data: { tmdbProviderId: provider.providerTmdbId },
+      });
+      return fillSearchUrl(byName);
+    }
+    return byName;
+  }
+
+  return tx.streamingService.create({
+    data: {
+      name: provider.name,
+      tmdbProviderId: provider.providerTmdbId,
+      logoUrl: provider.logoPath
+        ? `https://image.tmdb.org/t/p/w92${provider.logoPath}`
+        : null,
+      searchUrl: known,
+    },
+    select,
+  });
 }
 
 // Genres and Keywords are matched by exact name and created if missing.

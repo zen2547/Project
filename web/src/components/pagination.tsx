@@ -1,5 +1,6 @@
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -26,19 +27,20 @@ export function pageWindow(page: number, pages: number): (number | null)[] {
 const box = "inline-flex size-10 items-center justify-center rounded-md border border-input text-sm font-semibold";
 
 /** One component for every list (meta { page, limit, total }). Full ≥768px, compact on mobile. */
-export function Pagination({ page, limit, total, hrefFor, label = "Pagination" }: Props) {
+export function Pagination({ page, limit, total, hrefFor, label }: Props) {
+  const t = useTranslations("Pagination");
   const pages = Math.max(1, Math.ceil(total / limit));
   if (pages <= 1) return null;
   const prev = page > 1 ? hrefFor(page - 1) : null;
   const next = page < pages ? hrefFor(page + 1) : null;
 
   return (
-    <nav aria-label={label} className="mt-8 flex items-center justify-center gap-2">
-      <Edge href={prev} label="Previous page">
+    <nav aria-label={label ?? t("label")} className="mt-8 flex items-center justify-center gap-2">
+      <Edge href={prev} label={t("previous")}>
         <ChevronLeftIcon className="size-4" />
       </Edge>
       <span className="px-2 text-sm text-muted-foreground md:hidden">
-        Page {Math.min(page, pages)} of {pages}
+        {t("pageOf", { page: Math.min(page, pages), pages })}
       </span>
       <ul className="hidden items-center gap-2 md:flex">
         {pageWindow(page, pages).map((p, i) =>
@@ -51,7 +53,7 @@ export function Pagination({ page, limit, total, hrefFor, label = "Pagination" }
               <Link
                 href={hrefFor(p)}
                 aria-current={p === page ? "page" : undefined}
-                aria-label={`Page ${p}`}
+                aria-label={t("page", { page: p })}
                 className={cn(box, p === page ? "border-foreground bg-foreground text-background" : "hover:bg-secondary")}
               >
                 {p}
@@ -60,7 +62,7 @@ export function Pagination({ page, limit, total, hrefFor, label = "Pagination" }
           ),
         )}
       </ul>
-      <Edge href={next} label="Next page">
+      <Edge href={next} label={t("next")}>
         <ChevronRightIcon className="size-4" />
       </Edge>
     </nav>

@@ -1,8 +1,9 @@
 "use client";
 
 import { ChevronLeftIcon, ChevronRightIcon, PlayIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Image from "next/image";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { useId, useState, type KeyboardEvent } from "react";
 import { AmbientBackdrop, AmbientImage } from "@/components/ambient-backdrop";
 import { RatingBadge } from "@/components/movie/rating-badge";
@@ -15,6 +16,7 @@ import { heroImage, ON_IMAGE_GLASS } from "./hero-shared";
 // itself, the same Movies as a list beside it, and the page background tinted by the current one.
 
 export function HomeHero({ heading, movies }: { heading: string; movies: HeroMovie[] }) {
+  const t = useTranslations("Hero");
   const [index, setIndex] = useState(0);
   const headingId = useId();
   const carouselId = useId();
@@ -44,7 +46,7 @@ export function HomeHero({ heading, movies }: { heading: string; movies: HeroMov
         id={carouselId}
         role="region"
         aria-roledescription="carousel"
-        aria-label="Featured Movies"
+        aria-label={t("featured")}
         onKeyDown={onKeyDown}
         className="relative aspect-[4/5] overflow-hidden rounded-xl lg:col-start-1 lg:row-span-2 lg:row-start-1 bg-secondary shadow-[0_24px_60px_-24px_rgb(0_0_0/0.7)] sm:aspect-video lg:aspect-auto lg:h-[440px]"
       >
@@ -54,7 +56,7 @@ export function HomeHero({ heading, movies }: { heading: string; movies: HeroMov
             movie={movie}
             active={i === index}
             first={i === 0}
-            label={`${i + 1} of ${count}`}
+            label={t("slide", { index: i + 1, count })}
           />
         ))}
         {count > 1 && (
@@ -64,7 +66,7 @@ export function HomeHero({ heading, movies }: { heading: string; movies: HeroMov
                 <button
                   key={movie.id}
                   type="button"
-                  aria-label={`Show ${movie.title}`}
+                  aria-label={t("showMovie", { title: movie.title })}
                   aria-current={i === index ? "true" : undefined}
                   onClick={() => setIndex(i)}
                   className="group/dot grid size-6 place-items-center rounded-full"
@@ -81,7 +83,7 @@ export function HomeHero({ heading, movies }: { heading: string; movies: HeroMov
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                aria-label="Previous Movie"
+                aria-label={t("previous")}
                 onClick={() => go(index - 1)}
                 className={cn("grid size-9 place-items-center rounded-full", ON_IMAGE_GLASS)}
               >
@@ -89,7 +91,7 @@ export function HomeHero({ heading, movies }: { heading: string; movies: HeroMov
               </button>
               <button
                 type="button"
-                aria-label="Next Movie"
+                aria-label={t("next")}
                 onClick={() => go(index + 1)}
                 className={cn("grid size-9 place-items-center rounded-full", ON_IMAGE_GLASS)}
               >
@@ -115,6 +117,7 @@ function Slide({
   first: boolean;
   label: string;
 }) {
+  const t = useTranslations("Hero");
   const src = heroImage(movie);
   return (
     <div
@@ -164,7 +167,7 @@ function Slide({
         {movie.hasTrailer && (
           <Link
             href={`/movies/${movie.id}#trailer`}
-            aria-label={`Play the trailer: ${movie.title}`}
+            aria-label={t("playTrailer", { title: movie.title })}
             className={cn("grid size-16 shrink-0 place-items-center rounded-full md:size-20", ON_IMAGE_GLASS)}
             prefetch={false}
           >

@@ -1,6 +1,7 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { useRouter } from "@/i18n/navigation";
 import { useId, useTransition } from "react";
 import { MovieCardSkeleton } from "@/components/movie/movie-card";
 import { Button } from "@/components/ui/button";
@@ -29,6 +30,7 @@ export function MovieRowSkeleton({ title }: { title: string }) {
  * failed calls are never cached, so the row's data is fetched again.
  */
 export function RowError({ title }: { title: string }) {
+  const t = useTranslations("MovieRow");
   const headingId = useId();
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -39,14 +41,14 @@ export function RowError({ title }: { title: string }) {
         role="alert"
         className="flex flex-wrap items-center gap-3 rounded-md border border-dashed border-input p-6"
       >
-        <p className="text-muted-foreground">Couldn&apos;t load this row</p>
+        <p className="text-muted-foreground">{t("loadFailed")}</p>
         <Button
           variant="secondary"
           size="sm"
           pending={pending}
           onClick={() => startTransition(() => router.refresh())}
         >
-          Retry
+          {t("retry")}
         </Button>
       </div>
     </section>

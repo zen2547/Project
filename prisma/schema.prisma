@@ -29,6 +29,7 @@ model User {
   watched       WatchedEntry[]
   reviews       Review[]
   refreshTokens RefreshToken[]
+  myServices    MyService[]
 }
 
 // One refresh token (SPEC-refresh-tokens.md). Only its SHA-256 hash is stored.
@@ -61,31 +62,36 @@ enum Certification {
 }
 
 model Movie {
-  id             Int             @id @default(autoincrement())
-  title          String
-  releaseYear    Int
-  certification  Certification   @default(NOT_RATED)
-  runtimeMinutes Int?
-  synopsis       String?
-  posterUrl      String? // https only (checked by the API)
+  id                 Int             @id @default(autoincrement())
+  title              String
+  releaseYear        Int
+  certification      Certification   @default(NOT_RATED)
+  runtimeMinutes     Int?
+  synopsis           String?
+  // Thai text from the Import (SPEC-web-i18n.md). null when TMDB has none.
+  titleTh            String?
+  synopsisTh         String?
+  posterUrl          String? // https only (checked by the API)
   // Community Rating. Owned by the reviews module (Task 17); never written
   // through the catalogue API.
-  ratingAvg      Decimal?        @db.Decimal(3, 1)
-  reviewCount    Int             @default(0)
-  createdAt      DateTime        @default(now())
-  updatedAt      DateTime        @updatedAt
+  ratingAvg          Decimal?        @db.Decimal(3, 1)
+  reviewCount        Int             @default(0)
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
   // TMDB's id (SPEC-tmdb-import.md). null for Movies an Admin added by hand.
   // Unique, so the database guarantees one Movie per TMDB id. Never in API responses.
-  tmdbId         Int?            @unique
-  genres         Genre[]
-  keywords       Keyword[]
-  credits        Credit[]
-  trailers       Trailer[]
-  photos         Photo[]
-  streamingLinks StreamingLink[]
-  watchlistedBy  WatchlistItem[]
-  watchedBy      WatchedEntry[]
-  reviews        Review[]
+  tmdbId             Int?            @unique
+  // When the Import last read TMDB's watch providers (SPEC-where-to-watch.md).
+  streamingCheckedAt DateTime?
+  genres             Genre[]
+  keywords           Keyword[]
+  credits            Credit[]
+  trailers           Trailer[]
+  photos             Photo[]
+  streamingLinks     StreamingLink[]
+  watchlistedBy      WatchlistItem[]
+  watchedBy          WatchedEntry[]
+  reviews            Review[]
 }
 
 // The chips on a Movie page. Many-to-many with Movie: deleting a Genre or
@@ -94,6 +100,7 @@ model Movie {
 model Genre {
   id     Int     @id @default(autoincrement())
   name   String  @unique
+  nameTh String? // Thai name from the Import (SPEC-web-i18n.md)
   movies Movie[]
 }
 
@@ -105,10 +112,23 @@ model Keyword {
 
 // Where to watch (Netflix, Disney+ …).
 model StreamingService {
-  id      Int             @id @default(autoincrement())
-  name    String          @unique
-  logoUrl String? // https only (checked by the API)
-  links   StreamingLink[]
+  id             Int             @id @default(autoincrement())
+  name           String          @unique
+  logoUrl        String? // https only (checked by the API)
+  // TMDB's watch-provider id; null for services an Admin added. Never in API responses.
+  tmdbProviderId Int?            @unique
+  // https template with {query}: where a Streaming Link sends you to search for the Movie.
+  searchUrl      String?
+  links          StreamingLink[]
+  members        MyService[]
+}
+
+// How a Streaming Link lets you watch (GLOSSARY: Access).
+enum Access {
+  INCLUDED // part of the subscription (TMDB "flatrate")
+  FREE // free, maybe with ads (TMDB "free" + "ads")
+  RENT
+  BUY
 }
 
 // ─── people & credits ───
@@ -173,15 +193,28 @@ model Photo {
   @@index([movieId])
 }
 
-// "Watch on Netflix": at most one link per Movie per Streaming Service.
+// "Included on Netflix": at most one link per Movie, Streaming Service and Access.
 model StreamingLink {
   movieId   Int
   serviceId Int
+  access    Access           @default(INCLUDED)
   url       String // https only (checked by the API)
+  // Written by the Import and replaced on every Import; Admin links are false.
+  imported  Boolean          @default(false)
   movie     Movie            @relation(fields: [movieId], references: [id], onDelete: Cascade)
   service   StreamingService @relation(fields: [serviceId], references: [id], onDelete: Cascade)
 
-  @@id([movieId, serviceId])
+  @@id([movieId, serviceId, access])
+}
+
+// "My Services": the Streaming Services a Member has (SPEC-where-to-watch.md).
+model MyService {
+  userId    Int
+  serviceId Int
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  service   StreamingService @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+
+  @@id([userId, serviceId])
 }
 
 // ─── library (SPEC-library.md) ───

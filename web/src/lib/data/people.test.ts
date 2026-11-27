@@ -27,7 +27,7 @@ const entry = (
   creditId,
   role,
   character,
-  movie: { id: creditId * 10, title, releaseYear, posterUrl: null },
+  movie: { id: creditId * 10, title, titleTh: null, releaseYear, posterUrl: null },
 });
 
 describe("parsePersonId (rule 1)", () => {
@@ -65,9 +65,9 @@ describe("groupFilmography", () => {
       entry(1, "DIRECTOR", "Inception", 2010),
       entry(2, "WRITER", "Inception", 2010),
     ]);
-    expect(sections.map((s) => [s.heading, s.entries.map((e) => e.movie.title)])).toEqual([
-      ["Director", ["Inception"]],
-      ["Writer", ["Inception"]],
+    expect(sections.map((s) => [s.role, s.entries.map((e) => e.movie.title)])).toEqual([
+      ["DIRECTOR", ["Inception"]],
+      ["WRITER", ["Inception"]],
     ]);
   });
 

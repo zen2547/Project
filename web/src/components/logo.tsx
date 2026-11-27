@@ -1,4 +1,5 @@
-import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 
 /**
@@ -21,10 +22,11 @@ export function LogoMark({ className }: { className?: string }) {
 
 /** Mark + "lumen" wordmark (Archivo 700, lowercase). On hover the lens turns and the glint moves. */
 export function Logo({ className }: { className?: string }) {
+  const t = useTranslations("Logo");
   return (
     <Link
       href="/"
-      aria-label="Lumen home"
+      aria-label={t("homeAriaLabel")}
       className={cn(
         "group inline-flex items-center gap-2 rounded-sm font-heading text-[22px] leading-none font-bold tracking-[-0.03em]",
         className,

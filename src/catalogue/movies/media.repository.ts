@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import type {
+  Access,
   Photo,
   Prisma,
   Trailer,
@@ -40,25 +41,30 @@ export class MediaRepository {
   }
 
   // Create or replace: PUT twice → still one row, with the newest URL.
+  // `imported: false` on both paths: a link an Admin writes is theirs, so an
+  // Import never replaces it (even if it overwrote an imported one).
   upsertStreamingLink(
     movieId: number,
     serviceId: number,
+    access: Access,
     url: string,
   ): Promise<StreamingLinkWithService> {
     return this.prisma.streamingLink.upsert({
-      where: { movieId_serviceId: { movieId, serviceId } },
-      create: { movieId, serviceId, url },
-      update: { url },
+      where: { movieId_serviceId_access: { movieId, serviceId, access } },
+      create: { movieId, serviceId, access, url, imported: false },
+      update: { url, imported: false },
       include: { service: true },
     });
   }
 
+  /** `access` left out → every link of that service on the Movie. */
   async deleteStreamingLink(
     movieId: number,
     serviceId: number,
+    access?: Access,
   ): Promise<boolean> {
     const { count } = await this.prisma.streamingLink.deleteMany({
-      where: { movieId, serviceId },
+      where: { movieId, serviceId, ...(access && { access }) },
     });
     return count > 0;
   }

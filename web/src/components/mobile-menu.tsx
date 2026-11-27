@@ -1,8 +1,9 @@
 "use client";
 
 import { MenuIcon } from "lucide-react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
+import { usePathname } from "@/i18n/navigation";
 import { useState, type ReactNode } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
@@ -20,6 +21,8 @@ const itemClass = "flex min-h-11 items-center rounded-md px-3 text-base hover:bg
 
 // Mobile only (<768px). Closes itself after a link is followed.
 export function MobileMenu({ displayName, signOut }: Props) {
+  const t = useTranslations("MobileMenu");
+  const tc = useTranslations("Common");
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const close = () => setOpen(false);
@@ -27,33 +30,33 @@ export function MobileMenu({ displayName, signOut }: Props) {
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
-        <Button variant="secondary" size="icon" aria-label="Open menu" className="md:hidden">
+        <Button variant="secondary" size="icon" aria-label={t("open")} className="md:hidden">
           <MenuIcon />
         </Button>
       </SheetTrigger>
       <SheetContent side="right" className="gap-2 p-4">
         <SheetHeader className="p-0">
-          <SheetTitle>Menu</SheetTitle>
-          <SheetDescription className="sr-only">Site navigation</SheetDescription>
+          <SheetTitle>{t("title")}</SheetTitle>
+          <SheetDescription className="sr-only">{t("description")}</SheetDescription>
         </SheetHeader>
-        <nav aria-label="Mobile" className="flex flex-col gap-1">
+        <nav aria-label={t("navLabel")} className="flex flex-col gap-1">
           <Link href="/movies" className={itemClass} onClick={close}>
-            Browse
+            {t("browse")}
           </Link>
           <Link href="/about" className={itemClass} onClick={close}>
-            About
+            {t("about")}
           </Link>
           {displayName ? (
             <>
-              <p className="mt-3 px-3 text-sm text-muted-foreground">Signed in as {displayName}</p>
+              <p className="mt-3 px-3 text-sm text-muted-foreground">{tc("signedInAs", { name: displayName })}</p>
               <Link href="/me/watchlist" className={itemClass} onClick={close}>
-                My Watchlist
+                {tc("myWatchlist")}
               </Link>
               <Link href="/me/watched" className={itemClass} onClick={close}>
-                My Watched
+                {tc("myWatched")}
               </Link>
               <Link href="/me/reviews" className={itemClass} onClick={close}>
-                My Reviews
+                {tc("myReviews")}
               </Link>
               {signOut}
             </>
@@ -63,7 +66,7 @@ export function MobileMenu({ displayName, signOut }: Props) {
               className={cn(buttonVariants(), "mt-3")}
               onClick={close}
             >
-              Sign in
+              {tc("signIn")}
             </Link>
           )}
         </nav>

@@ -28,6 +28,8 @@ describe.each([
   });
 
   const asAdmin = () => bearer(admin.token);
+  // Only Genres have a Thai name (nameTh, SPEC-web-i18n.md).
+  const thaiName = path === '/genres' ? { nameTh: null } : {};
   const create = (name: string) =>
     request(ctx.http).post(path).set(asAdmin()).send({ name });
 
@@ -60,7 +62,11 @@ describe.each([
   describe('create', () => {
     it('201: Admin creates one, name trimmed', async () => {
       const res = await create(`  ${a}  `).expect(201);
-      expect(res.body).toEqual({ id: expect.any(Number), name: a });
+      expect(res.body).toEqual({
+        id: expect.any(Number),
+        name: a,
+        ...thaiName,
+      });
     });
 
     it('409: the same name twice', async () => {
@@ -97,7 +103,7 @@ describe.each([
         .set(asAdmin())
         .send({ name: `${a} new` })
         .expect(200);
-      expect(res.body).toEqual({ id: row.id, name: `${a} new` });
+      expect(res.body).toEqual({ id: row.id, name: `${a} new`, ...thaiName });
     });
 
     it('409: renaming to a name that is taken', async () => {

@@ -1,6 +1,11 @@
 import z from 'zod';
 import { pageOf } from '../common/pagination.js';
-import { communityRatingResponse } from '../catalogue/catalogue.responses.js';
+import {
+  communityRatingResponse,
+  streamingServiceRefResponse,
+  titleTh,
+} from '../catalogue/catalogue.responses.js';
+import type { MyServicesController } from './my-services.controller.js';
 import type { Expect, SameShape } from '../openapi/response-shape.js';
 import type { WatchlistController } from './watchlist.controller.js';
 import type { WatchedController } from './watched.controller.js';
@@ -13,6 +18,7 @@ export const movieCardResponse = z
   .object({
     id: z.number().int(),
     title: z.string(),
+    titleTh,
     releaseYear: z.number().int(),
     posterUrl: z.url().nullable(),
     communityRating: communityRatingResponse,
@@ -43,7 +49,16 @@ export const myMovieStateResponse = z
   })
   .meta({ id: 'MyMovieState' });
 
+export const myServicesResponse = z
+  .object({ data: z.array(streamingServiceRefResponse) })
+  .meta({
+    id: 'MyServices',
+    description: "The Member's own Streaming Services, sorted by name",
+  });
+
 export type LibraryResponseChecks = [
+  Expect<SameShape<typeof myServicesResponse, MyServicesController['list']>>,
+  Expect<SameShape<typeof myServicesResponse, MyServicesController['replace']>>,
   Expect<SameShape<typeof watchlistResponse, WatchlistController['list']>>,
   Expect<SameShape<typeof watchedResponse, WatchedController['list']>>,
   Expect<SameShape<typeof myMovieStateResponse, MeMovieController['state']>>,
