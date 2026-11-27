@@ -1,7 +1,7 @@
 "use client";
 
 import { SlidersHorizontalIcon } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
@@ -13,10 +13,18 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import { asLocale } from "@/lib/locale";
 import { browseHref, type MovieQuery, type Order, type Sort } from "@/lib/movie-query";
+import { genreName } from "@/lib/movie-text";
+import { cn } from "@/lib/utils";
 
-type Genre = { id: number; name: string };
-type Props = { query: MovieQuery; genres: Genre[] };
+type Genre = { id: number; name: string; nameTh?: string | null };
+type Props = {
+  query: MovieQuery;
+  genres: Genre[];
+  /** A signed-in Member with at least one My Service: the "Ready to watch on my apps" switch shows. */
+  canBeReady?: boolean;
+};
 
 const SORT_OPTIONS = [
   { value: "newest:desc", label: "sortNewest", sort: "newest", order: "desc" },
@@ -32,8 +40,9 @@ const control =
  * SPEC-web-browse: every change writes the URL (one Back step each) and resets the page to 1.
  * Without JavaScript the form still works as a plain GET to /movies.
  */
-export function BrowseFilters({ query, genres }: Props) {
+export function BrowseFilters({ query, genres, canBeReady = false }: Props) {
   const t = useTranslations("BrowseFilters");
+  const locale = asLocale(useLocale());
   const router = useRouter();
   const [sheetOpen, setSheetOpen] = useState(false);
   const go = (next: Partial<MovieQuery>) =>
@@ -82,6 +91,33 @@ export function BrowseFilters({ query, genres }: Props) {
     </div>
   );
 
+  // A switch next to the Genre filter: one click, one URL change (?ready=1), page back to 1.
+  const readySwitch = (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={Boolean(query.ready)}
+      onClick={() => go({ ready: query.ready ? undefined : true })}
+      className="flex min-h-6 items-center gap-2 self-start rounded-sm text-left text-sm outline-offset-2"
+    >
+      <span
+        aria-hidden="true"
+        className={cn(
+          "relative h-5 w-9 shrink-0 rounded-full border transition-colors duration-200",
+          query.ready ? "border-gold bg-gold" : "border-input bg-secondary",
+        )}
+      >
+        <span
+          className={cn(
+            "absolute top-0.5 left-0.5 size-3.5 rounded-full bg-foreground transition-transform duration-200",
+            query.ready && "translate-x-4 bg-background",
+          )}
+        />
+      </span>
+      {t("readyOnMyApps")}
+    </button>
+  );
+
   const fields = (prefix: string) => (
     <>
       <div className="flex flex-col gap-1">
@@ -100,7 +136,7 @@ export function BrowseFilters({ query, genres }: Props) {
           <option value="">{t("allGenres")}</option>
           {genres.map((g) => (
             <option key={g.id} value={g.id}>
-              {g.name}
+              {genreName(g, locale)}
             </option>
           ))}
         </select>
@@ -132,6 +168,7 @@ export function BrowseFilters({ query, genres }: Props) {
         className="hidden items-end gap-3 md:grid md:grid-cols-[2fr_1fr_110px_1.2fr_auto]"
         aria-label={t("filterForm")}
       >
+        {query.ready && <input type="hidden" name="ready" value="1" />}
         <div className="flex flex-col gap-1">
           <label htmlFor="bar-q" className="text-xs text-muted-foreground">
             {t("title")}
@@ -151,6 +188,8 @@ export function BrowseFilters({ query, genres }: Props) {
         <Button type="submit" variant="secondary">
           {t("apply")}
         </Button>
+        {/* Second grid row, right under the Genre filter. */}
+        {canBeReady && <div className="md:col-start-2 md:col-span-2">{readySwitch}</div>}
       </form>
 
       {/* Mobile: search + Filters sheet + sort */}
@@ -219,6 +258,7 @@ export function BrowseFilters({ query, genres }: Props) {
           </Sheet>
           {sortSelect("m-sort", true)}
         </div>
+        {canBeReady && readySwitch}
       </div>
     </div>
   );

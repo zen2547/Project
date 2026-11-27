@@ -54,3 +54,13 @@ describe("hasFilters", () => {
     expect(hasFilters(parseMovieQuery({ year: "1999" }, 2026))).toBe(true);
   });
 });
+
+describe("ready (Ready to watch on my apps)", () => {
+  it("is on only for ?ready=1 and lives in the URL", () => {
+    expect(parseMovieQuery({ ready: "1" }, 2026).ready).toBe(true);
+    expect(parseMovieQuery({ ready: "true" }, 2026).ready).toBeUndefined();
+    expect(parseMovieQuery({}, 2026).ready).toBeUndefined();
+    expect(toSearchString({ genreId: 3, ready: true, page: 2 })).toBe("?genreId=3&ready=1&page=2");
+    expect(hasFilters(parseMovieQuery({ ready: "1" }, 2026))).toBe(true);
+  });
+});

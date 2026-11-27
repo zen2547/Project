@@ -17,6 +17,7 @@ export const CLIENT_NAMESPACES = [
   "ReviewPanel",
   "BrowseFilters",
   "Library", // LibraryGrid
+  "MyServices", // MyServicesCard
   "AuthForm",
   "Errors", // the API-message mapper, used by the forms
   "Person", // PersonBio

@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { vi } from "vitest";
 import { Pagination, pageWindow } from "@/components/pagination";
 import { parseMovieQuery } from "@/lib/movie-query";
+import { intlWrapper } from "@/test/intl";
 import { BrowseFilters } from "./browse-filters";
 
 const push = vi.fn<(href: string, opts?: unknown) => void>();
@@ -35,6 +36,36 @@ describe("BrowseFilters", () => {
     render(<BrowseFilters query={parseMovieQuery({}, 2026)} genres={genres} />);
     await userEvent.type(screen.getByLabelText("Title"), "matrix{Enter}");
     expect(push).toHaveBeenCalledWith("/movies?q=matrix", { scroll: false });
+  });
+});
+
+describe("BrowseFilters: Ready to watch on my apps", () => {
+  const switches = () => screen.queryAllByRole("switch", { name: "Ready to watch on my apps" });
+
+  it("is not shown to a Guest or a Member without My Services", () => {
+    render(<BrowseFilters query={parseMovieQuery({}, 2026)} genres={genres} />);
+    expect(switches()).toHaveLength(0);
+  });
+
+  it("turns on as ?ready=1, keeps the other filters and resets the page", async () => {
+    render(<BrowseFilters query={parseMovieQuery({ genreId: "3", page: "4" }, 2026)} genres={genres} canBeReady />);
+    expect(switches()[0]).toHaveAttribute("aria-checked", "false");
+    await userEvent.click(switches()[0]);
+    expect(push).toHaveBeenCalledWith("/movies?genreId=3&ready=1", { scroll: false });
+  });
+
+  it("turns off by dropping ready from the URL", async () => {
+    render(<BrowseFilters query={parseMovieQuery({ ready: "1" }, 2026)} genres={genres} canBeReady />);
+    expect(switches()[0]).toHaveAttribute("aria-checked", "true");
+    await userEvent.click(switches()[0]);
+    expect(push).toHaveBeenCalledWith("/movies", { scroll: false });
+  });
+
+  it("shows Genre options in Thai on a Thai page", () => {
+    render(<BrowseFilters query={parseMovieQuery({}, 2026)} genres={[{ id: 3, name: "Sci-Fi", nameTh: "ไซไฟ" }]} />, {
+      wrapper: intlWrapper("th"),
+    });
+    expect(screen.getAllByRole("option", { name: "ไซไฟ" }).length).toBeGreaterThan(0);
   });
 });
 

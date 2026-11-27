@@ -1,7 +1,7 @@
 import { XIcon } from "lucide-react";
 import type { Metadata } from "next";
 import { useTranslations } from "next-intl";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -9,9 +9,12 @@ import { EmptyState } from "@/components/empty-state";
 import { MovieCard, MovieCardSkeleton } from "@/components/movie/movie-card";
 import { Pagination } from "@/components/pagination";
 import { currentYear } from "@/lib/current-year";
+import { getMyServiceIds } from "@/lib/data/me";
 import { listGenres, listKeywords, listMovies } from "@/lib/data/movies";
+import type { Locale } from "@/i18n/routing";
 import { asLocale } from "@/lib/locale";
 import { browseHref, hasFilters, parseMovieQuery, type MovieQuery } from "@/lib/movie-query";
+import { genreName } from "@/lib/movie-text";
 import { BrowseFilters } from "./browse-filters";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/movies">): Promise<Metadata> {
@@ -38,18 +41,28 @@ async function Browse({ searchParams }: Pick<PageProps<"/[locale]/movies">, "sea
   await connection();
   const t = await getTranslations("Browse");
   const tc = await getTranslations("Common");
-  const query = parseMovieQuery(await searchParams, await currentYear());
+  const locale = asLocale(await getLocale());
+  const parsed = parseMovieQuery(await searchParams, await currentYear());
+  // "Ready to watch on my apps" needs a Member with at least one My Service; for anyone else
+  // ?ready=1 is ignored (and the switch is not shown).
+  const myServiceIds = await getMyServiceIds();
+  const canBeReady = myServiceIds.length > 0;
+  const query: MovieQuery = { ...parsed, ready: parsed.ready && canBeReady ? true : undefined };
   const [genres, keywords, result] = await Promise.all([
     listGenres().catch(() => []),
     query.keywordId ? listKeywords().catch(() => []) : Promise.resolve([]),
-    listMovies(query),
+    listMovies(query, undefined, query.ready ? myServiceIds : []),
   ]);
-  const chips = activeFilterChips(query, genres, keywords, { genre: t("genreFallback"), keyword: t("keywordFallback") });
+  const chips = activeFilterChips(query, genres, keywords, locale, {
+    genre: t("genreFallback"),
+    keyword: t("keywordFallback"),
+    ready: t("readyChip"),
+  });
   const lastPage = Math.max(1, Math.ceil(result.meta.total / result.meta.limit));
 
   return (
     <>
-      <BrowseFilters query={query} genres={genres} />
+      <BrowseFilters query={query} genres={genres} canBeReady={canBeReady} />
       {chips.length > 0 && (
         <ul className="flex flex-wrap gap-2" aria-label={t("activeFilters")}>
           {chips.map((chip) => (
@@ -123,15 +136,17 @@ type Chip = { label: string; removeHref: string };
 
 function activeFilterChips(
   query: MovieQuery,
-  genres: { id: number; name: string }[],
+  genres: { id: number; name: string; nameTh?: string | null }[],
   keywords: { id: number; name: string }[],
-  fallback: { genre: string; keyword: string },
+  locale: Locale,
+  fallback: { genre: string; keyword: string; ready: string },
 ): Chip[] {
   const without = (patch: Partial<MovieQuery>) => browseHref({ ...query, ...patch, page: 1 });
   const chips: Chip[] = [];
   if (query.q) chips.push({ label: `“${query.q}”`, removeHref: without({ q: undefined }) });
   if (query.genreId) {
-    const name = genres.find((g) => g.id === query.genreId)?.name ?? fallback.genre;
+    const genre = genres.find((g) => g.id === query.genreId);
+    const name = genre ? genreName(genre, locale) : fallback.genre;
     chips.push({ label: name, removeHref: without({ genreId: undefined }) });
   }
   if (query.keywordId) {
@@ -139,6 +154,7 @@ function activeFilterChips(
     chips.push({ label: name, removeHref: without({ keywordId: undefined }) });
   }
   if (query.year) chips.push({ label: String(query.year), removeHref: without({ year: undefined }) });
+  if (query.ready) chips.push({ label: fallback.ready, removeHref: without({ ready: undefined }) });
   return chips;
 }
 

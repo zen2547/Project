@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -8,6 +8,8 @@ import { MovieCard } from "@/components/movie/movie-card";
 import { Button } from "@/components/ui/button";
 import { setInWatchlist, setWatched } from "@/app/[locale]/movies/[id]/actions";
 import type { MovieCardData } from "@/lib/api/types";
+import { asLocale } from "@/lib/locale";
+import { movieTitle } from "@/lib/movie-text";
 
 type Props = {
   list: "watchlist" | "watched";
@@ -21,6 +23,7 @@ type Props = {
  */
 export function LibraryGrid({ list, movies, page }: Props) {
   const t = useTranslations("Library");
+  const locale = asLocale(useLocale());
   const router = useRouter();
   const [removed, setRemoved] = useState<Set<number>>(new Set());
   const [, startTransition] = useTransition();
@@ -28,6 +31,7 @@ export function LibraryGrid({ list, movies, page }: Props) {
   const shown = movies.filter((m) => !removed.has(m.id));
 
   const remove = (movie: MovieCardData) => {
+    const title = movieTitle(movie, locale);
     setRemoved((s) => new Set(s).add(movie.id));
     startTransition(async () => {
       const result = await action(movie.id, false);
@@ -38,11 +42,11 @@ export function LibraryGrid({ list, movies, page }: Props) {
           return next;
         });
         toast.error(
-          t(list === "watchlist" ? "removeFailedWatchlist" : "removeFailedWatched", { title: movie.title }),
+          t(list === "watchlist" ? "removeFailedWatchlist" : "removeFailedWatched", { title }),
         );
         return;
       }
-      toast.success(t(list === "watchlist" ? "removedWatchlist" : "removedWatched", { title: movie.title }));
+      toast.success(t(list === "watchlist" ? "removedWatchlist" : "removedWatched", { title }));
       if (shown.length === 1 && page > 1) router.push(`/me/${list}?page=${page - 1}`);
       else router.refresh();
     });
@@ -53,7 +57,7 @@ export function LibraryGrid({ list, movies, page }: Props) {
       {shown.map((movie) => (
         <li key={movie.id} className="flex flex-col gap-2">
           <MovieCard movie={movie} />
-          <Button variant="ghost" size="sm" className="w-fit" aria-label={t("removeLabel", { title: movie.title })} onClick={() => remove(movie)}>
+          <Button variant="ghost" size="sm" className="w-fit" aria-label={t("removeLabel", { title: movieTitle(movie, locale) })} onClick={() => remove(movie)}>
             {t("remove")}
           </Button>
         </li>

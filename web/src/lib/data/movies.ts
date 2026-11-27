@@ -11,14 +11,36 @@ import { BROWSE_LIMIT } from "@/lib/movie-query";
 export const movieTag = (id: number) => `movie:${id}`;
 export const MOVIES_TAG = "movies";
 
-export async function listMovies(query: MovieQuery, limit = BROWSE_LIMIT) {
+/** `serviceIds`: only Movies with an Included or Free link on one of these Streaming Services. */
+export async function listMovies(query: MovieQuery, limit = BROWSE_LIMIT, serviceIds: number[] = []) {
   "use cache";
   cacheLife("minutes");
   cacheTag(MOVIES_TAG);
   const { page, sort, order, q, genreId, keywordId, year } = query;
   return unwrap(
-    publicApi.GET("/movies", { params: { query: { page, limit, sort, order, q, genreId, keywordId, year } } }),
+    publicApi.GET("/movies", { params: {
+        query: {
+          page,
+          limit,
+          sort,
+          order,
+          q,
+          genreId,
+          keywordId,
+          year,
+          serviceIds: serviceIds.length > 0 ? serviceIds.join(",") : undefined,
+        },
+      },
+    }),
   );
+}
+
+/** Every Streaming Service (logo + name): the My apps chips. */
+export async function getStreamingServices() {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("streaming-services");
+  return unwrap(publicApi.GET("/streaming-services"));
 }
 
 export async function listGenres() {

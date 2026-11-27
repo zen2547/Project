@@ -78,6 +78,7 @@
     "heroTopRated": "หนังคะแนนสูงสุด",
     "genres": "แนวหนัง",
     "noMovies": "ยังไม่มีหนัง",
+    "readyTonight": "พร้อมดูคืนนี้",
     "noMoviesHint": "รัน <code>pnpm prisma db seed</code> หรือ <code>pnpm import:tmdb</code> ใน API เพื่อเพิ่มหนังลงในคลัง"
   },
   "GenreChips": {
@@ -133,6 +134,17 @@
     "reviewsPages": "หน้ารีวิว",
     "loading": "กำลังโหลดหนัง"
   },
+  "WhereToWatch": {
+    "included": "รวมในแพ็กเกจ",
+    "free": "ดูฟรี",
+    "rentBuy": "เช่าหรือซื้อ",
+    "rent": "เช่า",
+    "buy": "ซื้อ",
+    "rentAndBuy": "เช่า · ซื้อ",
+    "searchOn": "ค้นหา {title} บน {service}",
+    "mine": "อยู่ในแอปของคุณ",
+    "updated": "อัปเดตเมื่อ {date} · ข้อมูลจาก JustWatch"
+  },
   "MovieMedia": {
     "watchOnYouTube": "ดู “{title}” บน YouTube",
     "iframeTitle": "{movie}: {trailer}",
@@ -186,7 +198,8 @@
     "emptyCatalogueHint": "รัน <code>pnpm prisma db seed</code> หรือ <code>pnpm import:tmdb</code> เพื่อเพิ่มหนัง",
     "loading": "กำลังโหลดหนัง",
     "genreFallback": "แนวหนัง",
-    "keywordFallback": "คีย์เวิร์ด"
+    "keywordFallback": "คีย์เวิร์ด",
+    "readyChip": "ในแอปของฉัน"
   },
   "BrowseFilters": {
     "filterForm": "กรองหนัง",
@@ -207,6 +220,7 @@
     "filters": "ตัวกรอง",
     "filtersOn": "ตัวกรอง (เปิดอยู่)",
     "filtersDescription": "คัดหนังตามแนวและปี",
+    "readyOnMyApps": "พร้อมดูในแอปของฉัน",
     "clear": "ล้าง",
     "show": "ดูหนัง"
   },
@@ -229,6 +243,12 @@
     "empty": "คุณยังไม่ได้เขียนรีวิว",
     "emptyHint": "เลือกคะแนนในหน้าหนังเรื่องไหนก็ได้ เพื่อเขียนรีวิวแรกของคุณ",
     "loading": "กำลังโหลดรีวิวของคุณ"
+  },
+  "MyServices": {
+    "title": "แอปของฉัน",
+    "hint": "เลือกแอปสตรีมมิงที่คุณมี Lumen จะใช้บอกว่าคืนนี้ดูเรื่องไหนได้เลย",
+    "saveFailed": "บันทึกแอปของคุณไม่สำเร็จ ลองอีกครั้ง",
+    "signedOut": "เซสชันหมดอายุ เข้าสู่ระบบอีกครั้งเพื่อบันทึกแอปของคุณ"
   },
   "AuthPage": {
     "signInMeta": "เข้าสู่ระบบ",

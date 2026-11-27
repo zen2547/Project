@@ -4,6 +4,8 @@ import type { CommunityRating } from "@/components/movie/rating-badge";
 import { getRecentlyAdded, getTopRated } from "@/lib/data/home";
 import { getMyWatchlist } from "@/lib/data/me";
 import { getMovie } from "@/lib/data/movies";
+import type { Locale } from "@/i18n/routing";
+import { genreName, movieTitle } from "@/lib/movie-text";
 import { getAccessToken } from "@/lib/session/server";
 
 // The Home hero (docs/web/SPEC-web-home.md → Hero). It reads the session cookie, so it is called
@@ -13,6 +15,7 @@ export const HERO_SIZE = 5;
 
 export type HeroMovie = {
   id: number;
+  /** Already in the page's language (the Thai title when there is one). */
   title: string;
   releaseYear: number;
   posterUrl: string | null;
@@ -52,16 +55,16 @@ async function publicMovies(): Promise<Basic[]> {
 }
 
 /** One Movie's hero details; a Movie whose page can't be loaded is left out. */
-async function toHeroMovie({ id }: Basic): Promise<HeroMovie | null> {
+async function toHeroMovie({ id }: Basic, locale: Locale): Promise<HeroMovie | null> {
   const movie = await attempt(() => getMovie(id));
   if (!movie) return null;
   return {
     id: movie.id,
-    title: movie.title,
+    title: movieTitle(movie, locale),
     releaseYear: movie.releaseYear,
     posterUrl: movie.posterUrl,
     backdropUrl: movie.photos[0]?.url ?? null,
-    genre: movie.genres[0]?.name ?? null,
+    genre: movie.genres[0] ? genreName(movie.genres[0], locale) : null,
     communityRating: movie.communityRating,
     hasTrailer: movie.trailers.length > 0,
   };
@@ -71,10 +74,10 @@ async function toHeroMovie({ id }: Basic): Promise<HeroMovie | null> {
  * A Member's newest Watchlist Movies; otherwise (Guest, empty Watchlist, or the call fails) the
  * Top rated ones, or Recently added when nothing is rated yet. Empty when the catalogue is.
  */
-export async function getHero(): Promise<Hero> {
+export async function getHero(locale: Locale = "en"): Promise<Hero> {
   const mine = await watchlistMovies();
   const source = mine.length > 0 ? "watchlist" : "top-rated";
   const picked = source === "watchlist" ? mine : await publicMovies();
-  const movies = (await Promise.all(picked.map(toHeroMovie))).filter((m) => m !== null);
+  const movies = (await Promise.all(picked.map((m) => toHeroMovie(m, locale)))).filter((m) => m !== null);
   return { source, movies };
 }

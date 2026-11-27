@@ -1,4 +1,4 @@
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { unstable_rethrow } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -12,6 +12,9 @@ import {
   pickHomeGenres,
   seeAll,
 } from "@/lib/data/home";
+import { asLocale } from "@/lib/locale";
+import { genreName } from "@/lib/movie-text";
+import { getReadyTonight } from "@/lib/data/ready-tonight";
 import { MovieRow } from "./movie-row";
 import { MovieRowSkeleton, RowError } from "./row-states";
 
@@ -30,6 +33,20 @@ async function load<T>(call: () => Promise<T>): Promise<Loaded<T>> {
     unstable_rethrow(error);
     return { ok: false };
   }
+}
+
+/**
+ * "Ready to watch tonight": the Member's Watchlist Movies that are Included or Free on their My
+ * Services. Reads the session, so it has its own <Suspense> (no skeleton: most visitors are Guests).
+ * Hidden for a Guest, with no My Services, or when nothing qualifies; a failed call shows an error.
+ */
+export async function ReadyTonightRow() {
+  await connection();
+  const t = await getTranslations("Home");
+  const result = await load(getReadyTonight);
+  if (!result.ok) return <RowError title={t("readyTonight")} />;
+  if (result.data.length === 0) return null;
+  return <MovieRow title={t("readyTonight")} seeAllHref="/me/watchlist" movies={result.data} />;
 }
 
 export async function TopRatedRow() {
@@ -61,19 +78,21 @@ export async function GenreRows() {
   await connection();
   const result = await load(getGenres);
   const t = await getTranslations("Home");
+  const locale = asLocale(await getLocale());
   // The Genre lookup failed: one error in place of the Genre rows; the other rows are unaffected.
   if (!result.ok) return <RowError title={t("genres")} />;
   return pickHomeGenres(result.data).map((genre) => (
-    <Suspense key={genre.id} fallback={<MovieRowSkeleton title={genre.name} />}>
+    <Suspense key={genre.id} fallback={<MovieRowSkeleton title={genreName(genre, locale)} />}>
       <GenreRow genre={genre} />
     </Suspense>
   ));
 }
 
 export async function GenreRow({ genre }: { genre: Genre }) {
+  const title = genreName(genre, asLocale(await getLocale()));
   const result = await load(() => getGenreRow(genre.id));
-  if (!result.ok) return <RowError title={genre.name} />;
+  if (!result.ok) return <RowError title={title} />;
   // A Genre with no Movies is skipped.
   if (result.data.length === 0) return null;
-  return <MovieRow title={genre.name} seeAllHref={seeAll.genre(genre.id)} movies={result.data} />;
+  return <MovieRow title={title} seeAllHref={seeAll.genre(genre.id)} movies={result.data} />;
 }

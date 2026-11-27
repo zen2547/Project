@@ -1,26 +1,28 @@
-import { ExternalLinkIcon } from "lucide-react";
 import type { Metadata } from "next";
 import { useTranslations } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import { notFound } from "next/navigation";
-import { Suspense, type ReactNode } from "react";
+import { Suspense, type ComponentProps, type ReactNode } from "react";
 import { AmbientBackdrop, AmbientImage } from "@/components/ambient-backdrop";
 import { Poster } from "@/components/movie/poster";
 import { RatingBadge } from "@/components/movie/rating-badge";
 import { Pagination } from "@/components/pagination";
 import { isApiError } from "@/lib/api/errors";
 import type { MoviePage } from "@/lib/api/types";
-import { getMyMovieState } from "@/lib/data/me";
+import { getMyMovieState, getMyServiceIds } from "@/lib/data/me";
 import { getCredits, getMovie, getMovieReviews } from "@/lib/data/movies";
 import { asLocale } from "@/lib/locale";
 import { certificationLabel, formatDate, formatRuntime } from "@/lib/format";
 import { browseHref } from "@/lib/movie-query";
+import { genreName, movieSynopsis, movieTitle } from "@/lib/movie-text";
 import { signInHref } from "@/lib/return-to";
+import { MovieHeading } from "./movie-heading";
 import { LibraryButtons, LibraryButtonsPlaceholder } from "./library-buttons";
 import { CastList, TrailerPlayer } from "./media";
 import { ReviewPanel } from "./review-panel";
+import { WhereToWatch } from "./where-to-watch";
 
 type Params = PageProps<"/[locale]/movies/[id]">["params"];
 type Search = PageProps<"/[locale]/movies/[id]">["searchParams"];
@@ -29,12 +31,16 @@ const parseId = (raw: string) => (/^[1-9][0-9]{0,9}$/.test(raw) ? Number(raw) : 
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/movies/[id]">): Promise<Metadata> {
   const { id: rawId, locale } = await params;
-  const t = await getTranslations({ locale: asLocale(locale), namespace: "MoviePage" });
+  const loc = asLocale(locale);
+  const t = await getTranslations({ locale: loc, namespace: "MoviePage" });
   const id = parseId(rawId);
   if (!id) return { title: t("metaNotFound") };
   try {
     const movie = await getMovie(id);
-    return { title: `${movie.title} (${movie.releaseYear})`, description: movie.synopsis ?? undefined };
+    return {
+      title: `${movieTitle(movie, loc)} (${movie.releaseYear})`,
+      description: movieSynopsis(movie, loc) ?? undefined,
+    };
   } catch {
     return { title: t("metaFallback") };
   }
@@ -71,9 +77,12 @@ async function Movie({ params, searchParams }: { params: Params; searchParams: S
   ]
     .filter(Boolean)
     .join(" · ");
-  const firstGenre = movie.genres[0]?.name;
+  const title = movieTitle(movie, locale);
+  const synopsis = movieSynopsis(movie, locale);
+  const firstGenre = movie.genres[0] ? genreName(movie.genres[0], locale) : undefined;
 
   const tint = movie.photos[0]?.url ?? movie.posterUrl;
+  const watch = { title, links: movie.streamingLinks, checkedAt: movie.streamingCheckedAt };
 
   return (
     <article className="mx-auto w-full max-w-[1280px] px-4 md:px-8">
@@ -88,11 +97,9 @@ async function Movie({ params, searchParams }: { params: Params; searchParams: S
       )}
       {/* Hero */}
       <header className="grid grid-cols-[110px_minmax(0,1fr)] gap-4 py-6 md:grid-cols-[220px_minmax(0,1fr)] md:gap-8 md:py-8">
-        <Poster title={movie.title} posterUrl={movie.posterUrl} genre={firstGenre} size="lg" preload />
+        <Poster title={title} posterUrl={movie.posterUrl} genre={firstGenre} size="lg" preload />
         <div className="flex min-w-0 flex-col gap-3">
-          <h1 className="text-[26px] leading-tight font-bold md:text-[56px] md:leading-[60px]">
-            {movie.title}
-          </h1>
+          <MovieHeading movie={movie} />
           {meta && <p className="text-sm text-muted-foreground">{meta}</p>}
           {movie.genres.length > 0 && (
             <ul className="flex flex-wrap gap-2" aria-label={t("genres")}>
@@ -102,7 +109,7 @@ async function Movie({ params, searchParams }: { params: Params; searchParams: S
                     href={browseHref({ genreId: g.id })}
                     className="rounded-sm border border-border bg-secondary px-2.5 py-1 text-sm hover:border-input"
                   >
-                    {g.name}
+                    {genreName(g, locale)}
                   </Link>
                 </li>
               ))}
@@ -118,7 +125,7 @@ async function Movie({ params, searchParams }: { params: Params; searchParams: S
       <div className="grid gap-x-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div className="min-w-0">
           <Section id="overview" title={t("overview")} hideTitle>
-            {movie.synopsis && <p className="max-w-[65ch] leading-7">{movie.synopsis}</p>}
+            {synopsis && <p className="max-w-[65ch] leading-7">{synopsis}</p>}
             <dl className="mt-4 grid gap-2 text-sm">
               <PeopleRow
                 label={t("director", { count: movie.directors.length })}
@@ -131,7 +138,7 @@ async function Movie({ params, searchParams }: { params: Params; searchParams: S
 
           {movie.trailers.length > 0 && (
             <Section id="trailer" title={t("trailer")}>
-              <TrailerPlayer trailer={movie.trailers[0]} movieTitle={movie.title} />
+              <TrailerPlayer trailer={movie.trailers[0]} movieTitle={title} />
               {movie.trailers.length > 1 && (
                 <ul className="mt-3 flex flex-col gap-1 text-sm">
                   {movie.trailers.slice(1).map((t) => (
@@ -158,7 +165,7 @@ async function Movie({ params, searchParams }: { params: Params; searchParams: S
                   <li key={p.id} className="relative aspect-video overflow-hidden rounded-md bg-secondary">
                     <Image
                       src={p.url}
-                      alt={p.caption ?? t("stillFrom", { title: movie.title })}
+                      alt={p.caption ?? t("stillFrom", { title })}
                       fill
                       sizes="(min-width: 768px) 25vw, 70vw"
                       className="object-cover"
@@ -207,28 +214,22 @@ async function Movie({ params, searchParams }: { params: Params; searchParams: S
         {movie.streamingLinks.length > 0 && (
           <aside className="min-w-0">
             <Section id="where-to-watch" title={t("whereToWatch")}>
-              <ul className="flex flex-wrap gap-2">
-                {movie.streamingLinks.map((s) => (
-                  <li key={s.service.id}>
-                    <a
-                      href={s.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-sm border border-border bg-secondary px-3 py-2 text-sm hover:border-input"
-                    >
-                      {s.service.name}
-                      <ExternalLinkIcon className="size-3.5" aria-hidden="true" />
-                      <span className="sr-only">{t("opensNewTab")}</span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
+              {/* The plain rows show at once; the Member's apps get their gold ring once the session is read. */}
+              <Suspense fallback={<WhereToWatch {...watch} />}>
+                <MyWhereToWatch {...watch} />
+              </Suspense>
             </Section>
           </aside>
         )}
       </div>
     </article>
   );
+}
+
+/** Where to watch with the Member's My Services ringed (reads the session, so it streams in). */
+async function MyWhereToWatch(props: ComponentProps<typeof WhereToWatch>) {
+  const mineIds = await getMyServiceIds();
+  return <WhereToWatch {...props} mineIds={mineIds} />;
 }
 
 /** Personal state: one GET /me/movies/:id per page view, shared by the buttons and "Your Review". */
