@@ -36,23 +36,32 @@ export function parseImportEnv(env: NodeJS.ProcessEnv): ImportEnv {
 export const DEFAULT_LIMIT = 100;
 const MAX_LIMIT = 500;
 
-// `pnpm import:tmdb`, `--limit 20` or `--limit=20` (1–500).
-export function parseImportArgs(argv: string[]): { limit: number } {
+export type ImportArgs =
+  { source: 'top-rated'; limit: number } | { source: 'existing' };
+
+const USAGE = `Usage: pnpm import:tmdb [--limit 1-${MAX_LIMIT}] | pnpm import:tmdb --existing`;
+
+// `pnpm import:tmdb`, `--limit 20` or `--limit=20` (1–500): TMDB Top Rated.
+// `--existing`: re-import every Movie that already has a tmdbId (e.g. the
+// seed's 12, which aren't in Top Rated's first pages). The two don't mix.
+export function parseImportArgs(argv: string[]): ImportArgs {
   const args = argv.filter((arg) => arg !== '--');
-  let limit = DEFAULT_LIMIT;
+  let limit: number | undefined;
+  let existing = false;
 
   for (let i = 0; i < args.length; i += 1) {
     const arg = args[i];
     let value: string | undefined;
-    if (arg === '--limit') {
+    if (arg === '--existing') {
+      existing = true;
+      continue;
+    } else if (arg === '--limit') {
       value = args[i + 1];
       i += 1;
     } else if (arg?.startsWith('--limit=')) {
       value = arg.slice('--limit='.length);
     } else {
-      throw new ImportConfigError(
-        `Unknown argument "${arg}". Usage: pnpm import:tmdb [--limit 1-${MAX_LIMIT}]`,
-      );
+      throw new ImportConfigError(`Unknown argument "${arg}". ${USAGE}`);
     }
 
     const parsed = Number(value);
@@ -63,7 +72,15 @@ export function parseImportArgs(argv: string[]): { limit: number } {
     }
     limit = parsed;
   }
-  return { limit };
+
+  if (existing && limit !== undefined) {
+    throw new ImportConfigError(
+      `--existing re-imports every Movie with a tmdbId; it can't be combined with --limit. ${USAGE}`,
+    );
+  }
+  return existing
+    ? { source: 'existing' }
+    : { source: 'top-rated', limit: limit ?? DEFAULT_LIMIT };
 }
 
 // 1204 → "1 204", as in the spec's example summary.
