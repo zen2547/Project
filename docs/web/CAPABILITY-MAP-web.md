@@ -1,8 +1,8 @@
-# Capability Map: ReelRate Web — V2
+# Capability Map: Lumen Web — V2
 
 Status: approved (T2, 2026-11-26)
 
-The web app for the ReelRate API. A **Guest** browses **Movies**, **People** and **Reviews**. A **Member** signs in, keeps a **Watchlist** and **Watched** list, and writes **Reviews**. Words in bold come from [GLOSSARY.md](../../GLOSSARY.md); the UI uses them as written (**Sign in**, never "Login").
+The web app for the Lumen API. A **Guest** browses **Movies**, **People** and **Reviews**. A **Member** signs in, keeps a **Watchlist** and **Watched** list, and writes **Reviews**. Words in bold come from [GLOSSARY.md](../../GLOSSARY.md); the UI uses them as written (**Sign in**, never "Login").
 
 Runs only on this machine for now. Lives in `web/` inside this repo, as a pnpm workspace package next to the API (which stays at the root). One commit can change both, and the web app reads the API's `openapi.json` by path. Plan: [tasks/web-plan.md](../../tasks/web-plan.md).
 
@@ -16,7 +16,7 @@ Runs only on this machine for now. Lives in `web/` inside this repo, as a pnpm w
 | people | `/people/[id]` | [SPEC-web-people.md](./SPEC-web-people.md) |
 | home | `/` | [SPEC-web-home.md](./SPEC-web-home.md) |
 
-Plus `/about`: a static page with what ReelRate is and the full TMDB notice. Every page also gets the shared layout from the app shell (T15): Header, Footer, 404 and error pages.
+Plus `/about`: a static page with what Lumen is and the full TMDB notice. Every page also gets the shared layout from the app shell (T15): Header, Footer, 404 and error pages.
 
 Build order: session → browse → movie → library, reviews → people, home (see the task list).
 

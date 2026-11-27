@@ -11,7 +11,7 @@ const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 const archivo = Archivo({ variable: "--font-archivo", subsets: ["latin"], weight: ["600", "700"] });
 
 export const metadata: Metadata = {
-  title: { default: "ReelRate", template: "%s · ReelRate" },
+  title: { default: "Lumen", template: "%s · Lumen" },
   description: "See how Members rate every Movie, then add your own Score.",
 };
 

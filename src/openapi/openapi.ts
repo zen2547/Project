@@ -15,7 +15,7 @@ export const DOCS_JSON_PATH = 'docs-json';
 
 export function createOpenApiDocument(app: INestApplication): OpenAPIObject {
   const config = new DocumentBuilder()
-    .setTitle('ReelRate API')
+    .setTitle('Lumen API')
     .setDescription(
       [
         'Movie catalogue and reviews. Tokens travel in JSON bodies; send the access token as `Authorization: Bearer …` (the **Authorize** button).',
@@ -39,6 +39,6 @@ export function setupOpenApi(app: INestApplication): void {
     jsonDocumentUrl: DOCS_JSON_PATH,
     yamlDocumentUrl: undefined,
     raw: ['json'],
-    customSiteTitle: 'ReelRate API docs',
+    customSiteTitle: 'Lumen API docs',
   });
 }

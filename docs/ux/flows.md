@@ -1,4 +1,4 @@
-# UX flows: ReelRate Web
+# UX flows: Lumen Web
 
 T3 of [tasks/web-todo.md](../../tasks/web-todo.md). The input for Figma wireframes (T5). The rules behind each step are in the [web specs](../web/CAPABILITY-MAP-web.md); this doc shows how a person moves through them. Words come from [GLOSSARY.md](../../GLOSSARY.md).
 

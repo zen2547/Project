@@ -99,7 +99,7 @@ export function AuthForm({ mode, action, returnTo, notice }: Props) {
       </Button>
 
       <p className="text-sm text-muted-foreground">
-        {signUp ? "Already a Member? " : "New to ReelRate? "}
+        {signUp ? "Already a Member? " : "New to Lumen? "}
         <Link href={otherHref} className="text-gold-text underline underline-offset-2">
           {signUp ? "Sign in" : "Create an account"}
         </Link>

@@ -1,7 +1,7 @@
 {
   "name": "reelrate-api",
   "version": "0.1.0",
-  "description": "ReelRate — movie catalogue & review REST API (NestJS, Prisma, PostgreSQL)",
+  "description": "Lumen — movie catalogue & review REST API (NestJS, Prisma, PostgreSQL)",
   "private": true,
   "license": "UNLICENSED",
   "type": "module",

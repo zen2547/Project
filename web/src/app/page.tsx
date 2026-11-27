@@ -1,9 +1,13 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { GenreChips, GenreChipsSkeleton } from "@/components/home/genre-chips";
 import { HeroSection, HeroSkeleton } from "@/components/home/hero-section";
 import { GenreRows, RecentlyAddedRow, TopRatedRow } from "@/components/home/home-rows";
 import { MovieRowSkeleton } from "@/components/home/row-states";
+import { SLOGAN } from "@/components/logo";
 import { HOME_GENRES } from "@/lib/data/home";
+
+export const metadata: Metadata = { title: { absolute: `Lumen · ${SLOGAN}` } };
 
 // Home (docs/web/SPEC-web-home.md): the hero (the Member's Watchlist, or the highest rated Movies),
 // Genre chips, then rows. Every part streams in behind its own <Suspense>. Only the hero reads the
@@ -11,7 +15,7 @@ import { HOME_GENRES } from "@/lib/data/home";
 export default function HomePage() {
   return (
     <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-8 px-4 py-6 md:gap-10 md:px-6 md:py-8 xl:px-8">
-      <h1 className="sr-only">ReelRate home</h1>
+      <h1 className="sr-only">Lumen home</h1>
       <Suspense fallback={<HeroSkeleton />}>
         <HeroSection />
       </Suspense>

@@ -8,7 +8,7 @@ import { signInSchema, signUpSchema, zodFieldErrors, type AuthField, type AuthFo
 import { clearSession, getRefreshToken, setSession } from "@/lib/session/server";
 
 const AUTH_FIELDS: readonly AuthField[] = ["email", "password", "displayName"];
-const UNREACHABLE = "Can't reach ReelRate right now. Try again in a moment.";
+const UNREACHABLE = "Can't reach Lumen right now. Try again in a moment.";
 
 /** Sign in: email + password → both cookies → back to returnTo (SPEC-web-session rules 2–3). */
 export async function signIn(_prev: AuthFormState, formData: FormData): Promise<AuthFormState> {

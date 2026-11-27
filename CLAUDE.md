@@ -1,12 +1,12 @@
-# CLAUDE.md — ReelRate
+# CLAUDE.md — Lumen
 
 Read this first in every new session.
 
 ## What this is
 
-**ReelRate** (`reelrate`): a movie catalogue and review app inspired by IMDb movie pages. The NestJS REST API lives at the repo root; the Next.js web app lives in `web/` (a pnpm workspace package). Palm's portfolio project for AI Engineer / Senior Dev job applications, so code quality, naming and commit history matter.
+**Lumen** ("Lights. Camera. Your take."; called ReelRate until 2026-11-27, so the package is still `reelrate` and cookies/tokens use `rr`): a movie catalogue and review app inspired by IMDb movie pages. The NestJS REST API lives at the repo root; the Next.js web app lives in `web/` (a pnpm workspace package). Palm's portfolio project for AI Engineer / Senior Dev job applications, so code quality, naming and commit history matter.
 
-- **Status:** V1 and V2 done ([tasks/web-plan.md](tasks/web-plan.md), [tasks/web-todo.md](tasks/web-todo.md), all 28 tasks). API: unit 154 + e2e 328. Web: 166 unit/component tests + Playwright main flow with axe (desktop + mobile). Decisions made while Palm was away: [tasks/autopilot-log.md](tasks/autopilot-log.md). Figma: [ReelRate Design System](https://www.figma.com/design/fnBLu7mw050suDWUI1YiJo). Next ideas: deploy, CI, Docker (Phase 4 in the roadmap).
+- **Status:** V1 and V2 done ([tasks/web-plan.md](tasks/web-plan.md), [tasks/web-todo.md](tasks/web-todo.md), all 28 tasks). API: unit 154 + e2e 328. Web: 178 unit/component tests + Playwright main flow with axe (desktop + mobile). Decisions made while Palm was away: [tasks/autopilot-log.md](tasks/autopilot-log.md). Figma: [Lumen Design System](https://www.figma.com/design/fnBLu7mw050suDWUI1YiJo). Next ideas: deploy, CI, Docker (Phase 4 in the roadmap).
 - **Remote:** https://github.com/zen2547/Project (may be renamed `reelrate`), branch `main`.
 
 ## Read in this order

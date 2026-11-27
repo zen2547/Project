@@ -41,7 +41,7 @@ export function messagesFrom(body: unknown, status: number): string[] {
     if (typeof message === "string") return [message];
     if (Array.isArray(message) && message.every((m) => typeof m === "string")) return message;
   }
-  return [status >= 500 ? "The ReelRate API had a problem. Try again." : `Request failed (${status}).`];
+  return [status >= 500 ? "The Lumen API had a problem. Try again." : `Request failed (${status}).`];
 }
 
 export function isApiError(error: unknown, kind?: ApiErrorKind): error is ApiError {

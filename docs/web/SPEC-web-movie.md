@@ -28,7 +28,7 @@ One page tells you everything about a **Movie**: what it is, who made it, how th
 1. `[id]` that isn't a positive integer → `notFound()` without calling the API. An API 404 → `notFound()`.
 2. The page never reads cookies (it stays cacheable). Personal parts are Client Components that fetch `/api/me/movies/[id]` after the page loads.
 3. Runtime is formatted as `2h 28m`; a missing runtime, synopsis or Certification `NOT_RATED` is simply left out (no "N/A" text).
-4. `<title>`: `Inception (2010) · ReelRate`.
+4. `<title>`: `Inception (2010) · Lumen`.
 5. The YouTube iframe is never loaded before the visitor clicks play (privacy + speed).
 
 ## States

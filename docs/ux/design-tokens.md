@@ -1,4 +1,4 @@
-# Design tokens + component inventory: ReelRate Web
+# Design tokens + component inventory: Lumen Web
 
 T4 of [tasks/web-todo.md](../../tasks/web-todo.md). This is a **starting point** for Palm's Figma design system (T6): change anything, but re-check contrast if you change a colour. Once T6 is final, Figma is the source of truth, and T13 copies its values into CSS variables (the names below map 1:1 to Figma variables and shadcn's CSS variables).
 

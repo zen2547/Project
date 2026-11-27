@@ -26,7 +26,7 @@ export async function unwrap<T>(call: Promise<FetchResult<T>>): Promise<T> {
   try {
     result = await call;
   } catch {
-    throw new ApiError(0, ["Can't reach the ReelRate API. Is it running?"], "network");
+    throw new ApiError(0, ["Can't reach the Lumen API. Is it running?"], "network");
   }
   if (!result.response.ok) {
     throw new ApiError(result.response.status, messagesFrom(result.error, result.response.status));

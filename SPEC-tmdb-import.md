@@ -42,7 +42,7 @@ pnpm import:tmdb --limit 20    # 1–500
 
 One `GET /movie/{id}?append_to_response=credits,keywords,videos,images,release_dates` per Movie, plus one `GET /person/{id}` per new Person.
 
-| ReelRate | From TMDB | Rule |
+| Lumen | From TMDB | Rule |
 |---|---|---|
 | `Movie.title` | `title` | as-is |
 | `Movie.releaseYear` | `release_date` | year part; a Movie with no date is **skipped** |

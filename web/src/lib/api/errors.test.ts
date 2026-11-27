@@ -30,7 +30,7 @@ describe("messagesFrom", () => {
   });
 
   it("falls back for unknown bodies", () => {
-    expect(messagesFrom("oops", 502)).toEqual(["The ReelRate API had a problem. Try again."]);
+    expect(messagesFrom("oops", 502)).toEqual(["The Lumen API had a problem. Try again."]);
     expect(messagesFrom(null, 418)).toEqual(["Request failed (418)."]);
   });
 });

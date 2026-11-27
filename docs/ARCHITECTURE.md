@@ -1,4 +1,4 @@
-# Architecture — ReelRate API (V1)
+# Architecture — Lumen API (V1)
 
 How the code is put together and why. **What** each module does lives in [CAPABILITY-MAP.md](../CAPABILITY-MAP.md) and the `SPEC-*.md` files; the words used are defined in [GLOSSARY.md](../GLOSSARY.md); decisions that are hard to reverse are in [docs/adr/](./adr/).
 

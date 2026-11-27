@@ -3848,7 +3848,7 @@
     }
   },
   "info": {
-    "title": "ReelRate API",
+    "title": "Lumen API",
     "description": "Movie catalogue and reviews. Tokens travel in JSON bodies; send the access token as `Authorization: Bearer …` (the **Authorize** button).\n\nEach operation states its access level: **Public** (no token), **Member** (any signed-in Member; an Admin is one too) or **Admin**.\n\nEvery error body is `{ \"message\": string | string[] }`.",
     "version": "2.0",
     "contact": {}

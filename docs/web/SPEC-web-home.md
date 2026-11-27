@@ -35,7 +35,7 @@ Each hero Movie is completed with `GET /movies/{id}` (cached): its first Photo i
 
 ## Layout
 
-- **Hero:** see above. The page `<h1>` ("ReelRate home") is visually hidden; search lives in the header.
+- **Hero:** see above. The page `<h1>` ("Lumen home") is visually hidden; search lives in the header. The tab title is `Lumen · Lights. Camera. Your take.` (the slogan).
 - **Rows:** heading + "See all" + a horizontal row of MovieCards. Scroll snap; swipe on touch; on desktop, arrow buttons and keyboard focus scroll it. Each row is a `<section>` with its heading as its accessible name.
 
 ## Rules

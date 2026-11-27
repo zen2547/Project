@@ -1,6 +1,8 @@
-# ReelRate
+# Lumen
 
-A movie catalogue and review app, inspired by IMDb movie pages. Guests browse Movies, People and Reviews; Members sign up, keep a Watchlist and a Watched list, and post Reviews (a 1–10 Score plus an optional Comment). The Community Rating on each Movie comes from ReelRate Members only. Catalogue data is imported from TMDB.
+**Lights. Camera. Your take.**
+
+A movie catalogue and review app, inspired by IMDb movie pages. Guests browse Movies, People and Reviews; Members sign up, keep a Watchlist and a Watched list, and post Reviews (a 1–10 Score plus an optional Comment). The Community Rating on each Movie comes from Lumen Members only. Catalogue data is imported from TMDB.
 
 Two parts in one repo:
 

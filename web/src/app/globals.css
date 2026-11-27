@@ -3,15 +3,15 @@
 @import "shadcn/tailwind.css";
 
 /*
- * ReelRate tokens: docs/ux/design-tokens.md (Figma: Color Dark / Color Light).
+ * Lumen tokens (the rr- prefix is from the earlier name, ReelRate): docs/ux/design-tokens.md (Figma: Color Dark / Color Light).
  * Light values live on :root, dark values on .dark (next-themes puts the class on <html>,
  * dark is the default). shadcn's names (primary, muted, …) are mapped onto ours so its
- * primitives pick up the ReelRate look.
+ * primitives pick up the Lumen look.
  */
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  /* ReelRate semantic tokens: light */
+  /* Lumen semantic tokens: light */
   --rr-bg: #faf8f4;
   --rr-surface: #ffffff;
   --rr-raised: #f1eee7;
@@ -54,7 +54,7 @@
   color-scheme: dark;
 }
 
-/* shadcn variables, mapped onto the ReelRate tokens (one set for both themes) */
+/* shadcn variables, mapped onto the Lumen tokens (one set for both themes) */
 :root,
 .dark {
   --background: var(--rr-bg);
@@ -97,7 +97,7 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
 
-  /* ReelRate names, for classes like bg-surface or text-gold */
+  /* Lumen names, for classes like bg-surface or text-gold */
   --color-surface: var(--rr-surface);
   --color-raised: var(--rr-raised);
   --color-gold: var(--rr-accent);

@@ -1,4 +1,4 @@
-// Starts the ReelRate API for the Playwright run, on its own database and port:
+// Starts the Lumen API for the Playwright run, on its own database and port:
 //   1. derive imdb_web_test from TEST_DATABASE_URL in the repo's .env (never the dev DB)
 //   2. build the API, `prisma migrate deploy` (adds pending migrations, deletes nothing), then the
 //      project's seed, which replaces the catalogue in that test DB (like the API e2e suite does)

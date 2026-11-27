@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 export type CommunityRating = { average: number; count: number } | null;
 
 /**
- * The Community Rating: ReelRate Members' Scores only. "No ratings yet" when there are none,
+ * The Community Rating: Lumen Members' Scores only. "No ratings yet" when there are none,
  * never 0. The star is decorative; screen readers hear "8.7 out of 10".
  */
 export function RatingBadge({

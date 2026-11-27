@@ -1,6 +1,6 @@
-# ReelRate web
+# Lumen web
 
-The Next.js front end for the ReelRate API. Specs live in [../docs/web](../docs/web/CAPABILITY-MAP-web.md), the plan in [../tasks/web-todo.md](../tasks/web-todo.md).
+The Next.js front end for the Lumen API. Specs live in [../docs/web](../docs/web/CAPABILITY-MAP-web.md), the plan in [../tasks/web-todo.md](../tasks/web-todo.md).
 
 ```bash
 cp .env.example .env.local      # API_URL=http://localhost:3000

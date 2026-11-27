@@ -34,7 +34,7 @@ const movie = (id: number): MovieListItem => ({
   communityRating: { average: 8, count: 2 },
 });
 const movies = [1, 2, 3].map(movie);
-const apiDown = () => new ApiError(0, ["Can't reach the ReelRate API. Is it running?"], "network");
+const apiDown = () => new ApiError(0, ["Can't reach the Lumen API. Is it running?"], "network");
 
 /** Renders what an async Server Component returns (an element, a list, or null). */
 const renderRow = (node: ReactNode) => render(<>{node}</>);

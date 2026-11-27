@@ -21,7 +21,7 @@ From any name on a Movie page, anyone can open that **Person**'s page and see wh
 1. `[id]` that isn't a positive integer, or an API 404 → `notFound()`.
 2. Someone with Credits in several roles on one Movie (directed **and** wrote) appears in **each** of those sections.
 3. Dates are formatted in English (`11 November 1974`); no age is calculated (no "today" in a cached page).
-4. `<title>`: `Christopher Nolan · ReelRate`.
+4. `<title>`: `Christopher Nolan · Lumen`.
 
 ## States
 
