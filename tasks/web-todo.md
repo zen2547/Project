@@ -83,9 +83,9 @@ Ownership changed on 2026-11-26: Claude builds T5–T7 with the design skills an
 **Dependencies:** T6 · **Scope:** M
 
 ### Checkpoint A
-- [ ] T1–T4 approved
-- [ ] Design system and key screens reviewed
-- [ ] Review with Palm before Phase C (Phase B can start as soon as T1 is approved)
+- [x] T1–T4 approved
+- [x] Design system and key screens reviewed
+- [x] Review with Palm before Phase C (Phase B can start as soon as T1 is approved)
 
 ---
 
@@ -268,16 +268,16 @@ From here on, file paths in web tasks are relative to `web/`.
 ### T25: Person page ✅
 **Description:** `/people/[id]`: photo or placeholder, name, bio, birth date, and the filmography grouped by role (Director / Writer / Cast with characters).
 **Acceptance criteria:**
-- [ ] Someone who both directed and acted in a Movie shows under both roles
-- [ ] An unknown id → 404
+- [x] Someone who both directed and acted in a Movie shows under both roles
+- [x] An unknown id → 404
 **Verification:** `pnpm test`; manual check
 **Dependencies:** T20 · **Files:** `src/app/people/[id]/page.tsx`, `src/components/filmography.tsx`, tests · **Scope:** S
 
 ### T26: Home page ✅
 **Description:** `/`: rows for Top rated (`sort=rating`), Recently added (`sort=newest`) and 3 Genre rows, fetched in parallel, each with a "See all" link to the matching Browse URL.
 **Acceptance criteria:**
-- [ ] One row failing doesn't break the page (that row shows an error state)
-- [ ] Rows scroll horizontally by touch on mobile and by keyboard
+- [x] One row failing doesn't break the page (that row shows an error state)
+- [x] Rows scroll horizontally by touch on mobile and by keyboard
 **Verification:** `pnpm test`; manual check
 **Dependencies:** T18 · **Files:** `src/app/page.tsx`, `src/components/movie-row.tsx`, tests · **Scope:** S
 
