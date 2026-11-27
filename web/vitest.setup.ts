@@ -4,6 +4,21 @@ import { afterEach, vi } from "vitest";
 
 afterEach(() => cleanup());
 
+// jsdom has no matchMedia. GSAP's ScrollTrigger needs one when it registers; by default nothing
+// matches, so the motion layer stays still in tests (a test that needs a match replaces this).
+if (typeof window !== "undefined" && typeof window.matchMedia !== "function") {
+  window.matchMedia = ((query: string) => ({
+    matches: false,
+    media: query,
+    onchange: null,
+    addEventListener: () => {},
+    removeEventListener: () => {},
+    addListener: () => {},
+    removeListener: () => {},
+    dispatchEvent: () => false,
+  })) as unknown as typeof window.matchMedia;
+}
+
 // `server-only` throws when imported outside a React Server environment; tests run server modules directly.
 vi.mock("server-only", () => ({}));
 

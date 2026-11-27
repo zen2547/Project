@@ -1,5 +1,5 @@
 import { useLocale } from "next-intl";
-import { Link } from "@/i18n/navigation";
+import { CardTransitionLink } from "@/components/motion/card-transition-link";
 import { asLocale } from "@/lib/locale";
 import { movieTitle } from "@/lib/movie-text";
 import { Poster } from "./poster";
@@ -24,7 +24,8 @@ export type MovieCardData = {
 export function MovieCard({ movie, eager }: { movie: MovieCardData; eager?: boolean }) {
   const title = movieTitle(movie, asLocale(useLocale()));
   return (
-    <Link
+    <CardTransitionLink
+      movieId={movie.id}
       href={`/movies/${movie.id}`}
       className="group relative flex min-w-0 flex-col gap-2 rounded-sm outline-offset-4"
       prefetch={false}
@@ -40,14 +41,17 @@ export function MovieCard({ movie, eager }: { movie: MovieCardData; eager?: bool
         />
         <span className="poster-beam" aria-hidden="true" />
       </div>
-      <span className="line-clamp-2 text-sm leading-5 font-semibold transition-colors duration-150 group-hover:text-gold-text">
+      <span
+        data-vt-title=""
+        className="line-clamp-2 text-sm leading-5 font-semibold transition-colors duration-150 group-hover:text-gold-text"
+      >
         {title}
       </span>
       <span className="flex items-center gap-2 text-xs text-muted-foreground">
         {movie.releaseYear}
         <RatingBadge rating={movie.communityRating} />
       </span>
-    </Link>
+    </CardTransitionLink>
   );
 }
 

@@ -1,6 +1,6 @@
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
-import { Link } from "@/i18n/navigation";
+import { CardTransitionLink } from "@/components/motion/card-transition-link";
 import { Poster } from "@/components/movie/poster";
 import type { FilmographyEntry, PersonPage } from "@/lib/api/types";
 import { formatLongDate } from "@/lib/format";
@@ -25,7 +25,9 @@ export function PersonView({ person }: { person: PersonPage }) {
         <div className="flex min-w-0 flex-col gap-1">
           <h1 className="text-[28px] leading-8 font-bold md:text-[40px] md:leading-[44px]">{person.name}</h1>
           {person.birthDate && (
-            <p className="text-sm text-muted-foreground">{t("born", { date: formatLongDate(person.birthDate, locale) })}</p>
+            <p className="text-sm text-muted-foreground">
+              {t("born", { date: formatLongDate(person.birthDate, locale) })}
+            </p>
           )}
         </div>
       </header>
@@ -103,7 +105,8 @@ function FilmographyItem({ entry }: { entry: FilmographyEntry }) {
   const title = movieTitle(movie, asLocale(useLocale()));
   return (
     <li className="border-b border-border last:border-b-0">
-      <Link
+      <CardTransitionLink
+        movieId={movie.id}
         href={`/movies/${movie.id}`}
         prefetch={false}
         className="group flex min-h-11 items-center gap-3 rounded-sm py-2 hover:bg-secondary/60"
@@ -112,13 +115,15 @@ function FilmographyItem({ entry }: { entry: FilmographyEntry }) {
           <Poster title={title} posterUrl={movie.posterUrl} size="sm" />
         </div>
         <div className="flex min-w-0 flex-col">
-          <span className="font-semibold group-hover:text-gold-text">{title}</span>
+          <span data-vt-title="" className="font-semibold group-hover:text-gold-text">
+            {title}
+          </span>
           <span className="text-sm text-muted-foreground">
             {movie.releaseYear}
             {entry.role === "CAST" && entry.character && <> · {t("as", { character: entry.character })}</>}
           </span>
         </div>
-      </Link>
+      </CardTransitionLink>
     </li>
   );
 }

@@ -3,7 +3,10 @@ import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations } from "next-intl/server";
 import { Archivo, IBM_Plex_Sans_Thai, Inter } from "next/font/google";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { HeaderAccount } from "@/components/header-account";
+import { BackCrossfade } from "@/components/motion/back-crossfade";
+import { SmoothScroll } from "@/components/motion/smooth-scroll";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { ThemeProvider } from "@/components/theme-provider";
@@ -27,7 +30,10 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Promise<Metadata> {
   const { locale } = await params;
-  const t = await getTranslations({ locale: hasLocale(routing.locales, locale) ? locale : "en", namespace: "Layout" });
+  const t = await getTranslations({
+    locale: hasLocale(routing.locales, locale) ? locale : "en",
+    namespace: "Layout",
+  });
   return {
     title: { default: "Lumen", template: "%s · Lumen" },
     description: t("description"),
@@ -55,6 +61,11 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
             >
               {t("skipToContent")}
             </a>
+            {/* Reads the pathname (a route change scrolls to the top), so it sits behind Suspense. */}
+            <Suspense>
+              <SmoothScroll />
+              <BackCrossfade />
+            </Suspense>
             <SiteHeader account={<HeaderAccount />} />
             <main id="main" className="flex-1">
               {children}
