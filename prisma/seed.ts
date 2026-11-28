@@ -1,5 +1,7 @@
 // Entry point for `pnpm prisma db seed` (wired in prisma.config.ts).
 // Admin → catalogue (12 Movies) → 3 Members with 20 Reviews.
+// `pnpm seed:admin` (--admin-only) creates or updates the Admin and nothing else: for a real
+// deployment, where the catalogue comes from `pnpm import:tmdb` and nobody wants demo Members.
 // ⚠️ Re-running REPLACES the catalogue (Movies, People, Genres…) in the
 // database DATABASE_URL points at, and with it every Review, Watchlist and
 // Watched entry. User accounts are kept.
@@ -23,6 +25,7 @@ async function main() {
   try {
     const admin = await seedAdmin(prisma, adminEnv);
     console.log(`✔ Admin ready: ${admin.email} (id ${admin.id})`);
+    if (process.argv.includes('--admin-only')) return;
 
     const catalogue = await seedCatalogue(prisma);
     console.log(
