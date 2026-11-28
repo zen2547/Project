@@ -2,6 +2,7 @@ import {
   retryAfterMs,
   TmdbHttpClient,
   TmdbNotFoundError,
+  TmdbRequestError,
 } from './tmdb-client.js';
 
 const TOKEN = 'test-token-not-real';
@@ -173,6 +174,48 @@ describe('TmdbHttpClient (fake fetch, never the real TMDB)', () => {
       });
       await expect(client.searchMovieId('zzzz')).resolves.toBeNull();
     });
+  });
+
+  describe('searchMovies (the API)', () => {
+    it('asks for one page with include_adult=false', async () => {
+      const body = {
+        page: 2,
+        total_pages: 5,
+        results: [{ id: 1, title: 'A' }],
+      };
+      const fetchFn = vi.fn(async (_url: string) => json(body));
+      const client = new TmdbHttpClient(TOKEN, {
+        fetch: fetchFn as unknown as typeof fetch,
+      });
+
+      await expect(client.searchMovies('Tom & Jerry', 2)).resolves.toEqual(
+        body,
+      );
+      expect(fetchFn.mock.calls[0]?.[0]).toBe(
+        'https://api.themoviedb.org/3/search/movie?query=Tom%20%26%20Jerry&include_adult=false&page=2',
+      );
+    });
+  });
+
+  it('baseUrl points the client at another server (the Playwright fake)', async () => {
+    const fetchFn = vi.fn(async (_url: string) => json({ id: 1, name: 'Ok' }));
+    const client = new TmdbHttpClient(TOKEN, {
+      fetch: fetchFn as unknown as typeof fetch,
+      baseUrl: 'http://127.0.0.1:3199/3',
+    });
+    await client.person(1);
+    expect(fetchFn.mock.calls[0]?.[0]).toBe('http://127.0.0.1:3199/3/person/1');
+  });
+
+  it('wraps a network failure in TmdbRequestError, without the token', async () => {
+    const client = new TmdbHttpClient(TOKEN, {
+      fetch: async () => {
+        throw new TypeError('fetch failed');
+      },
+    });
+    const error = (await client.person(3).catch((e: unknown) => e)) as Error;
+    expect(error).toBeInstanceOf(TmdbRequestError);
+    expect(error.message).toBe('TMDB unreachable on /person/3');
   });
 
   it('genreNamesTh asks for the Thai list and returns id → name', async () => {

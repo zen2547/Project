@@ -38,7 +38,7 @@ pnpm import:tmdb --id 27205     # V3: one Movie by its TMDB id
 pnpm import:tmdb --search "Inception"   # V3: the best match for a title
 ```
 
-- Script: `prisma/import/import-tmdb.ts`, run with the same runner as the seed.
+- Script: `prisma/import/import-tmdb.ts`, run with the same runner as the seed. The client, mappers and per-Movie import live in `src/tmdb/` (shared with the API's add-from-TMDB, [SPEC-add-from-tmdb.md](./SPEC-add-from-tmdb.md)).
 - Reads `TMDB_ACCESS_TOKEN` (TMDB's "API Read Access Token", sent as a Bearer token) and `DATABASE_URL`, and validates them itself. The API's env schema does **not** require the token, so the server starts without it.
 - Prints progress and a summary at the end: `Movies: 87 created, 13 updated · People: 1 204 created, 96 updated · 2 skipped`.
 
@@ -158,7 +158,7 @@ From the same details request, `watch/providers.results.TH` (Thailand only):
 
 ## Testing
 
-- **Unit** (`prisma/import/*.spec.ts`): the pure mapping functions (TMDB JSON → our rows): Certification mapping, `Science Fiction` → `Sci-Fi`, writer de-duplication, cast cut-off, trailer choice, missing fields → `null`, no release date → skipped.
+- **Unit** (`src/tmdb/*.spec.ts`, `prisma/import/*.spec.ts`): the pure mapping functions (TMDB JSON → our rows): Certification mapping, `Science Fiction` → `Sci-Fi`, writer de-duplication, cast cut-off, trailer choice, missing fields → `null`, no release date → skipped.
 - **E2E** (`test/import-tmdb.e2e-spec.ts`): run the Import against `imdb_test` with a **fake TMDB client** (fixture JSON for 3 Movies). The real TMDB is never called in tests, and no token is needed.
 
 ## Success Criteria

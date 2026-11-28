@@ -4,7 +4,7 @@ import { ExternalLinkIcon, PlayIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { youtubeId } from "@/lib/format";
 
@@ -18,6 +18,20 @@ type Trailer = { id: number; title: string; youtubeUrl: string };
 export function TrailerPlayer({ trailer, movieTitle }: { trailer: Trailer; movieTitle: string }) {
   const t = useTranslations("MovieMedia");
   const [playing, setPlaying] = useState(false);
+  const frame = useRef<HTMLIFrameElement>(null);
+
+  // Next keeps a page you left alive but hidden (React Activity), so a playing YouTube frame would
+  // keep sounding behind the next page. Hiding a page runs its effects' cleanups: blank the frame
+  // right there (stops the sound at once) and show the cover again if you come back.
+  useEffect(() => {
+    if (!playing) return;
+    const node = frame.current;
+    return () => {
+      if (node) node.src = "about:blank";
+      setPlaying(false);
+    };
+  }, [playing]);
+
   // maxresdefault (1280×720) is sharp but missing for some videos; then fall back to hqdefault
   // (480×360, always there).
   const [cover, setCover] = useState<"maxresdefault" | "hqdefault">("maxresdefault");
@@ -38,6 +52,7 @@ export function TrailerPlayer({ trailer, movieTitle }: { trailer: Trailer; movie
   if (playing) {
     return (
       <iframe
+        ref={frame}
         src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1`}
         title={t("iframeTitle", { movie: movieTitle, trailer: trailer.title })}
         allow="autoplay; encrypted-media; picture-in-picture"

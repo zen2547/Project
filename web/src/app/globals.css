@@ -156,6 +156,8 @@
   }
   html {
     scrollbar-color: var(--rr-border-input) var(--rr-bg);
+    /* #links (native, Next's and Lenis' scrollTo all honour it) land below the 56px sticky header. */
+    scroll-padding-top: 3.5rem;
   }
 
   /*
@@ -210,8 +212,10 @@
  */
 @utility glass-bar {
   background-color: color-mix(in oklab, var(--background) 50%, transparent);
-  backdrop-filter: blur(20px) saturate(1.5);
+  /* Prefixed first: lightningcss merges the pair and keeps the last one, and Chromium ignores the
+     -webkit- form, so in the other order the header lost its blur in Chrome and Edge. */
   -webkit-backdrop-filter: blur(20px) saturate(1.5);
+  backdrop-filter: blur(20px) saturate(1.5);
   border-bottom: 1px solid color-mix(in oklab, var(--foreground) 6%, transparent);
   transition:
     background-color 300ms var(--ease-out-expo),
@@ -356,5 +360,147 @@
 @layer base {
   :lang(th) body {
     line-height: 1.65;
+  }
+}
+
+/*
+ * Smooth scrolling (components/motion/smooth-scroll.tsx). Only the parts of Lenis' own stylesheet
+ * we want: its `.lenis-smooth iframe { pointer-events: none }` rule would make the trailer
+ * unclickable, so the file is not imported whole.
+ */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+/*
+ * Movie page view transitions (docs/web/SPEC-web-motion.md, 5), started by CardTransitionLink
+ * (opening a Movie, type "movie-open") and BackCrossfade (going back, no type: the browser's plain
+ * crossfade). A clicked card lends its poster and title the names poster-<id> / title-<id>; the
+ * Movie page's poster and h1 carry the same names, so the browser flies one into the other.
+ *   vt-morph     the poster and title in flight: 750ms, a long soft landing
+ *   vt-backdrop  the backdrop band opens from a 1.12 zoom and a 10px blur
+ *   root         while opening a Movie, the rest of the page fades up 24px
+ * The sticky header is named so it stays put through all of it.
+ * Reduced motion: nothing here runs (the JS does not start a transition; this is the backstop).
+ */
+[data-vt-morph] {
+  view-transition-class: vt-morph;
+}
+[data-site-header] {
+  view-transition-name: site-header;
+}
+[data-vt-backdrop] {
+  view-transition-name: movie-backdrop;
+  view-transition-class: vt-backdrop;
+  /* The band melts into the page (and its ambient tint) instead of ending in a hard edge. */
+  -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 45%, transparent 100%);
+}
+::view-transition {
+  /* Clicks reach the live page during the transition (nothing waits for an animation). */
+  pointer-events: none;
+}
+::view-transition-group(site-header) {
+  animation: none;
+  z-index: 100;
+}
+::view-transition-old(site-header) {
+  display: none;
+}
+::view-transition-new(site-header) {
+  animation: none;
+}
+::view-transition-group(.vt-morph) {
+  animation-duration: 750ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+::view-transition-image-pair(.vt-morph) {
+  isolation: isolate;
+}
+::view-transition-new(.vt-backdrop) {
+  animation: vt-backdrop-in 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+:root:active-view-transition-type(movie-open)::view-transition-new(root) {
+  animation: vt-rise-in 650ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
+}
+@keyframes vt-backdrop-in {
+  from {
+    opacity: 0;
+    scale: 1.12;
+    filter: blur(10px);
+  }
+}
+@keyframes vt-rise-in {
+  from {
+    opacity: 0;
+    translate: 0 24px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}
+
+
+/*
+ * Theme switch (components/theme-toggle.tsx).
+ * Icon: on dark it is a sun (offering light); on light a moon. The rays turn away and shrink while
+ * a "bite" slides over the growing core. Springy 550ms; no movement with reduced motion.
+ */
+.sun-moon :is(.sun-moon-core, .sun-moon-bite, .sun-moon-rays) {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    transform 550ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    opacity 300ms ease;
+}
+.sun-moon-bite {
+  transform: translate(9px, -9px);
+}
+.sun-moon[data-state="moon"] .sun-moon-core {
+  transform: scale(1.7);
+}
+.sun-moon[data-state="moon"] .sun-moon-bite {
+  transform: translate(0, 0);
+}
+.sun-moon[data-state="moon"] .sun-moon-rays {
+  transform: rotate(-90deg) scale(0.4);
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sun-moon :is(.sun-moon-core, .sun-moon-bite, .sun-moon-rays) {
+    transition: none;
+  }
+}
+
+/*
+ * Theme switch: a lens opening. The new theme appears as a circle growing from the toggle to the far
+ * corner (--vt-lens-x/y/r set by the toggle), 700ms with a soft landing. While it runs the page
+ * takes part as one picture (html.vt-theme drops the other view-transition names), so the circle
+ * has a single origin.
+ */
+html.vt-theme * {
+  view-transition-name: none !important;
+}
+:root:active-view-transition-type(theme)::view-transition-old(root) {
+  animation: none;
+}
+:root:active-view-transition-type(theme)::view-transition-new(root) {
+  animation: vt-lens-open 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes vt-lens-open {
+  from {
+    clip-path: circle(0 at var(--vt-lens-x, 50%) var(--vt-lens-y, 0));
+  }
+  to {
+    clip-path: circle(var(--vt-lens-r, 150%) at var(--vt-lens-x, 50%) var(--vt-lens-y, 0));
   }
 }

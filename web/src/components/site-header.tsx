@@ -41,7 +41,7 @@ export function SiteHeader({ account }: { account?: ReactNode }) {
     </>
   );
   return (
-    <header className="glass-bar sticky top-0 z-40">
+    <header data-site-header="" className="glass-bar sticky top-0 z-40">
       <ScrollState />
       <div className="mx-auto flex h-14 w-full max-w-[1280px] items-center gap-3 px-4 md:px-8">
         <Logo />

@@ -51,6 +51,7 @@ Guards run before validation, so a caller without access gets 401/403 and never 
 
 - Arrows point one way; there are no cycles. `reviews` calls `LibraryService.markWatched(userId, movieId, tx)` inside its own transaction. `library` never imports `reviews`; for `GET /me/movies/:id` it reads the `Review` table directly instead.
 - `CatalogueModule` exports `MoviesRepository` so other modules can check that a Movie exists.
+- `TmdbModule` stands apart (it only needs Prisma): the two Member-only `/tmdb/*` endpoints call TMDB during a request ([ADR 0005](./adr/0005-members-add-movies-from-tmdb.md)). It owns the TMDB client, mappers and per-Movie import that the CLI (`prisma/import/`) also uses. The client is injected through the `TMDB_CLIENT` token (null without `TMDB_ACCESS_TOKEN`), so tests pass a fake. Limits (30 searches and 10 adds a minute per Member) and caches live in memory.
 
 ## 4. Inside a feature folder
 
@@ -127,6 +128,8 @@ Access: **G** = Guest (public), **M** = any signed-in Member (an Admin is one to
 | | `GET /me/watched`, `PUT`/`DELETE /me/watched/:movieId` | M |
 | | `GET /me/movies/:movieId` → `{ inWatchlist, watched, myReview }` | M |
 | | `GET /me/services`, `PUT /me/services` (My Services, body `{ serviceIds }`, replaces the set) | M |
+| TMDB | `GET /tmdb/search?q=&page=` (TMDB matches, each with `movieId` when already in Lumen) | M |
+| | `POST /tmdb/movies/:tmdbId` (imports that one Movie: 201 `{ movieId }`, 200 when it already existed; 404, 422, 429, 503) | M |
 
 Plus `POST /auth/refresh` and `POST /auth/logout` (G, [SPEC-refresh-tokens.md](../SPEC-refresh-tokens.md)).
 
@@ -163,6 +166,7 @@ Imdb-web/
 │   ├── identity/    auth, guards, decorators, users
 │   ├── catalogue/   movies/ (incl. credits + media), people/, genres/, keywords/, streaming-services/
 │   ├── library/     watchlist, watched, /me/movies, /me/services
+│   ├── tmdb/        TMDB client, mappers and per-Movie import (shared with `pnpm import:tmdb`), /tmdb/* (ADR 0005)
 │   └── reviews/     reviews, /me/reviews, community-rating maths
 └── test/            helpers/ + one e2e file per feature
 ```

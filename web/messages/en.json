@@ -285,7 +285,12 @@
     "validEmail": "Enter a valid email address",
     "enterPassword": "Enter your password",
     "displayNameLength": "Use 2 to 40 characters",
-    "pickScore": "Pick a Score"
+    "pickScore": "Pick a Score",
+    "tmdbNotFound": "TMDB doesn't have that film any more.",
+    "tmdbNoReleaseDate": "This film has no release date on TMDB yet, so it can't be added.",
+    "tmdbRateLimited": "You've added a lot of films. Wait a minute, then try again.",
+    "tmdbNotSetUp": "Adding from TMDB isn't set up on this server.",
+    "tmdbUnreachable": "TMDB isn't answering right now. Try again in a moment."
   },
   "Person": {
     "metaFallback": "Person",
@@ -298,5 +303,32 @@
     "director": "Director",
     "writer": "Writer",
     "cast": "Cast"
+  },
+  "TmdbSection": {
+    "title": "More from TMDB",
+    "notInLumen": "Not in Lumen yet. Here's what TMDB has:",
+    "add": "Add to Lumen",
+    "adding": "Adding…",
+    "inLumen": "In Lumen",
+    "signInPrompt": "Sign in to add films from TMDB",
+    "loading": "Loading films from TMDB",
+    "list": "Films from TMDB",
+    "added": "Added",
+    "addedToast": "Added {title} to Lumen"
+  },
+  "MoviePeek": {
+    "label": "Quick look: {title}",
+    "genres": "Genres",
+    "watchlist": "Watchlist",
+    "inWatchlist": "In Watchlist",
+    "signInToAdd": "Sign in to add {title} to your Watchlist",
+    "open": "Open",
+    "openLabel": "Open {title}",
+    "readyOn": "Ready on {service} · {access}",
+    "availableOn": "On {service} · {access}",
+    "notOnMine": "Not on your apps",
+    "included": "Included",
+    "free": "Free",
+    "watchlistFailed": "Couldn't update your Watchlist. Try again."
   }
 }

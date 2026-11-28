@@ -29,6 +29,7 @@ Parsing is one Zod schema in `lib/movie-query.ts` (unit-tested). Invalid values 
 - **Result count:** "128 Movies" (`meta.total`).
 - **Grid of MovieCards:** poster (or PosterPlaceholder), title, year, Certification, CommunityRatingBadge. The whole card links to `/movies/[id]`.
 - **Pagination** at the bottom: previous / next plus page numbers, with `aria-current` on the current page.
+- **More from TMDB** (title search on page 1, no other filter; [SPEC-add-from-tmdb.md](../../SPEC-add-from-tmdb.md)): under the grid, in its own `<Suspense>`. A Member sees up to 10 TMDB matches, each a link into Lumen or an "Add to Lumen" button (Server Action, then the Movie page, errors as toasts); a Guest sees "Sign in to add films from TMDB" and a Sign in link that returns to the search. When Lumen found nothing, the section replaces the empty state ("Not in Lumen yet. Here's what TMDB has:"). Hidden when TMDB has nothing or the API answers 503.
 
 ## Rules
 

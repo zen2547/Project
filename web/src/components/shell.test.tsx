@@ -25,6 +25,44 @@ describe("ThemeToggle", () => {
     render(<ThemeToggle />);
     expect(screen.getByRole("button", { name: "Switch to dark theme" })).toBeInTheDocument();
   });
+
+  it("draws a sun on dark and a moon on light (one drawing, so it can morph)", () => {
+    resolvedTheme = "dark";
+    const { container, unmount } = render(<ThemeToggle />);
+    expect(container.querySelector("svg.sun-moon")).toHaveAttribute("data-state", "sun");
+    unmount();
+    resolvedTheme = "light";
+    const light = render(<ThemeToggle />);
+    expect(light.container.querySelector("svg.sun-moon")).toHaveAttribute("data-state", "moon");
+  });
+
+  it("opens the new theme as a lens from the button when View Transitions exist", async () => {
+    resolvedTheme = "dark";
+    setTheme.mockClear();
+    const root = document.documentElement;
+    root.classList.add("dark");
+    let finish: () => void = () => {};
+    const start = vi.fn<(options: { types: string[]; update: () => void }) => { finished: Promise<void> }>((options) => {
+      options.update();
+      return { finished: new Promise<void>((resolve) => (finish = resolve)) };
+    });
+    Object.assign(document, { startViewTransition: start });
+    try {
+      render(<ThemeToggle />);
+      await userEvent.click(screen.getByRole("button", { name: "Switch to light theme" }));
+      expect(start).toHaveBeenCalledWith(expect.objectContaining({ types: ["theme"] }));
+      expect(root.classList.contains("light")).toBe(true);
+      expect(root.classList.contains("dark")).toBe(false);
+      expect(root.classList.contains("vt-theme")).toBe(true);
+      expect(root.style.getPropertyValue("--vt-lens-r")).toMatch(/px$/);
+      expect(setTheme).toHaveBeenCalledWith("light");
+      finish();
+      await vi.waitFor(() => expect(root.classList.contains("vt-theme")).toBe(false));
+    } finally {
+      Reflect.deleteProperty(document, "startViewTransition");
+      root.classList.remove("light", "dark");
+    }
+  });
 });
 
 describe("MobileMenu", () => {

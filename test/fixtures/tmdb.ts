@@ -2,13 +2,14 @@ import {
   TmdbNotFoundError,
   type ImportList,
   type TmdbClient,
-} from '../../prisma/import/tmdb-client.js';
+} from '../../src/tmdb/tmdb-client.js';
 import type {
   TmdbCast,
   TmdbMovie,
   TmdbPerson,
   TmdbProvider,
-} from '../../prisma/import/tmdb-types.js';
+  TmdbSearchPage,
+} from '../../src/tmdb/tmdb-types.js';
 
 // Hand-written TMDB-shaped JSON for the Import's e2e tests. The real TMDB is
 // never called in tests, and no token is needed.
@@ -261,6 +262,8 @@ export function personFixture(p: { id: number; name: string }): TmdbPerson {
 export class FakeTmdbClient implements TmdbClient {
   readonly personCalls: number[] = [];
   readonly listCalls: { list: ImportList; limit: number }[] = [];
+  readonly searchCalls: { query: string; page: number }[] = [];
+  readonly movieCalls: number[] = [];
   genreCalls = 0;
   private readonly people = new Map(
     Object.values(PEOPLE).map((p) => [p.id, personFixture(p)]),
@@ -283,12 +286,31 @@ export class FakeTmdbClient implements TmdbClient {
     );
   }
 
+  async searchMovies(query: string, page: number): Promise<TmdbSearchPage> {
+    this.searchCalls.push({ query, page });
+    const wanted = query.trim().toLowerCase();
+    const hits = this.movies.filter((m) =>
+      m.title.toLowerCase().includes(wanted),
+    );
+    return {
+      page,
+      total_pages: Math.max(1, Math.ceil(hits.length / 20)),
+      results: hits.slice((page - 1) * 20, page * 20).map((m) => ({
+        id: m.id,
+        title: m.title,
+        release_date: m.release_date,
+        poster_path: m.poster_path,
+      })),
+    };
+  }
+
   async genreNamesTh(): Promise<Map<number, string>> {
     this.genreCalls += 1;
     return new Map(this.genreNames);
   }
 
   async movie(id: number): Promise<TmdbMovie> {
+    this.movieCalls.push(id);
     const movie = this.movies.find((m) => m.id === id);
     if (!movie) throw new TmdbNotFoundError(`TMDB 404 on /movie/${id}`);
     return structuredClone(movie);

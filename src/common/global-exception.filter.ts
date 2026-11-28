@@ -7,6 +7,7 @@ import {
   Logger,
 } from '@nestjs/common';
 import { Response } from 'express';
+import { TooManyRequestsException } from './too-many-requests.exception.js';
 
 // Every error leaves the API as `{ message: string | string[] }`
 // (see "API conventions" in CAPABILITY-MAP.md).
@@ -23,6 +24,9 @@ export class GlobalExceptionFilter implements ExceptionFilter {
         typeof body === 'object' && body !== null && 'message' in body
           ? body.message
           : body;
+      if (exception instanceof TooManyRequestsException) {
+        res.setHeader('Retry-After', String(exception.retryAfterSeconds));
+      }
       res.status(exception.getStatus()).json({ message });
       return;
     }

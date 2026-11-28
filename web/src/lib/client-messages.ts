@@ -9,6 +9,7 @@ export const CLIENT_NAMESPACES = [
   "MobileMenu",
   "ThemeToggle",
   "MovieRow", // also RowError
+  "MoviePeek", // the Home row hover peek
   "Hero",
   "RatingBadge", // shared by the Hero and Movie cards
   "ScorePicker",
@@ -19,7 +20,8 @@ export const CLIENT_NAMESPACES = [
   "Library", // LibraryGrid
   "MyServices", // MyServicesCard
   "AuthForm",
-  "Errors", // the API-message mapper, used by the forms
+  "Errors", // the API-message mapper, used by the forms and AddToLuminButton
+  "TmdbSection", // AddToLuminButton
   "Person", // PersonBio
   "Error", // error.tsx
 ] as const;

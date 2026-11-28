@@ -1,6 +1,9 @@
 import z from 'zod';
-import type { ImportSummary } from './run-import.js';
-import { IMPORT_LISTS, type ImportList } from './tmdb-client.js';
+import { ImportConfigError } from '../../src/tmdb/import-config-error.js';
+import type { ImportSummary } from '../../src/tmdb/run-import.js';
+import { IMPORT_LISTS, type ImportList } from '../../src/tmdb/tmdb-client.js';
+
+export { ImportConfigError };
 
 // The Import validates its own env: the API's env schema does NOT require
 // TMDB_ACCESS_TOKEN, so `pnpm start:dev` works without it.
@@ -16,9 +19,6 @@ const importEnvSchema = z.object({
 });
 
 export type ImportEnv = z.infer<typeof importEnvSchema>;
-
-/** A problem the person running the script can fix: printed without a stack. */
-export class ImportConfigError extends Error {}
 
 // Messages name the variable but never echo its value (the token is secret).
 export function parseImportEnv(env: NodeJS.ProcessEnv): ImportEnv {

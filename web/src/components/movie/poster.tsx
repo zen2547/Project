@@ -66,7 +66,7 @@ export function Poster({
   const frame = cn("relative aspect-[2/3] w-full overflow-hidden rounded-sm", className);
   if (posterUrl) {
     return (
-      <div className={cn(frame, "bg-secondary")}>
+      <div data-vt-poster="" className={cn(frame, "bg-secondary")}>
         <PosterImage
           src={posterUrl}
           sizes={SIZES[size]}
@@ -79,6 +79,7 @@ export function Poster({
   }
   return (
     <div
+      data-vt-poster=""
       className={cn(frame, BG[posterColor(genre ?? title)], "flex flex-col justify-end p-3")}
       aria-hidden="true"
     >
