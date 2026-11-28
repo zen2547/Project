@@ -9,6 +9,7 @@ export const CLIENT_NAMESPACES = [
   "MobileMenu",
   "ThemeToggle",
   "MovieRow", // also RowError
+  "MoviePeek", // the Home row hover peek
   "Hero",
   "RatingBadge", // shared by the Hero and Movie cards
   "ScorePicker",

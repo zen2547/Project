@@ -315,5 +315,20 @@
     "list": "Films from TMDB",
     "added": "Added",
     "addedToast": "Added {title} to Lumen"
+  },
+  "MoviePeek": {
+    "label": "Quick look: {title}",
+    "genres": "Genres",
+    "watchlist": "Watchlist",
+    "inWatchlist": "In Watchlist",
+    "signInToAdd": "Sign in to add {title} to your Watchlist",
+    "open": "Open",
+    "openLabel": "Open {title}",
+    "readyOn": "Ready on {service} · {access}",
+    "availableOn": "On {service} · {access}",
+    "notOnMine": "Not on your apps",
+    "included": "Included",
+    "free": "Free",
+    "watchlistFailed": "Couldn't update your Watchlist. Try again."
   }
 }
