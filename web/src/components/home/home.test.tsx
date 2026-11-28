@@ -165,6 +165,8 @@ describe("[criterion 4] MovieRow scrolls by touch and by keyboard", () => {
     await userEvent.tab(); // "See all"
     for (const card of cards) {
       await userEvent.tab();
+      // A focused card opens its peek, and Tab goes through the peek (its Open link) before the next card.
+      if (document.activeElement !== card) await userEvent.tab();
       expect(card).toHaveFocus();
     }
   });

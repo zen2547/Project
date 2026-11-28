@@ -315,5 +315,20 @@
     "list": "หนังจาก TMDB",
     "added": "เพิ่มแล้ว",
     "addedToast": "เพิ่ม {title} เข้า Lumen แล้ว"
+  },
+  "MoviePeek": {
+    "label": "ดูย่อ: {title}",
+    "genres": "แนวหนัง",
+    "watchlist": "อยากดู",
+    "inWatchlist": "อยู่ในอยากดู",
+    "signInToAdd": "เข้าสู่ระบบเพื่อเพิ่ม {title} ลงอยากดู",
+    "open": "เปิด",
+    "openLabel": "เปิด {title}",
+    "readyOn": "พร้อมดูบน {service} · {access}",
+    "availableOn": "มีบน {service} · {access}",
+    "notOnMine": "ไม่อยู่ในแอปของคุณ",
+    "included": "รวมในแพ็กเกจ",
+    "free": "ดูฟรี",
+    "watchlistFailed": "อัปเดตรายการอยากดูไม่สำเร็จ ลองใหม่อีกครั้ง"
   }
 }
