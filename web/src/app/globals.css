@@ -212,9 +212,12 @@
  */
 @utility glass-bar {
   background-color: color-mix(in oklab, var(--background) 50%, transparent);
-  backdrop-filter: blur(20px) saturate(1.5);
+  /* Prefixed first: lightningcss merges the pair and keeps the last one, and Chromium ignores the
+     -webkit- form, so in the other order the header lost its blur in Chrome and Edge. */
   -webkit-backdrop-filter: blur(20px) saturate(1.5);
-  border-bottom: 1px solid color-mix(in oklab, var(--foreground) 6%, transparent);  transition:
+  backdrop-filter: blur(20px) saturate(1.5);
+  border-bottom: 1px solid color-mix(in oklab, var(--foreground) 6%, transparent);
+  transition:
     background-color 300ms var(--ease-out-expo),
     border-color 300ms var(--ease-out-expo);
 
