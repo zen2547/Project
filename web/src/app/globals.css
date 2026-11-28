@@ -449,3 +449,58 @@ html.lenis body {
   }
 }
 
+
+/*
+ * Theme switch (components/theme-toggle.tsx).
+ * Icon: on dark it is a sun (offering light); on light a moon. The rays turn away and shrink while
+ * a "bite" slides over the growing core. Springy 550ms; no movement with reduced motion.
+ */
+.sun-moon :is(.sun-moon-core, .sun-moon-bite, .sun-moon-rays) {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    transform 550ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    opacity 300ms ease;
+}
+.sun-moon-bite {
+  transform: translate(9px, -9px);
+}
+.sun-moon[data-state="moon"] .sun-moon-core {
+  transform: scale(1.7);
+}
+.sun-moon[data-state="moon"] .sun-moon-bite {
+  transform: translate(0, 0);
+}
+.sun-moon[data-state="moon"] .sun-moon-rays {
+  transform: rotate(-90deg) scale(0.4);
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sun-moon :is(.sun-moon-core, .sun-moon-bite, .sun-moon-rays) {
+    transition: none;
+  }
+}
+
+/*
+ * Theme switch: a lens opening. The new theme appears as a circle growing from the toggle to the far
+ * corner (--vt-lens-x/y/r set by the toggle), 700ms with a soft landing. While it runs the page
+ * takes part as one picture (html.vt-theme drops the other view-transition names), so the circle
+ * has a single origin.
+ */
+html.vt-theme * {
+  view-transition-name: none !important;
+}
+:root:active-view-transition-type(theme)::view-transition-old(root) {
+  animation: none;
+}
+:root:active-view-transition-type(theme)::view-transition-new(root) {
+  animation: vt-lens-open 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes vt-lens-open {
+  from {
+    clip-path: circle(0 at var(--vt-lens-x, 50%) var(--vt-lens-y, 0));
+  }
+  to {
+    clip-path: circle(var(--vt-lens-r, 150%) at var(--vt-lens-x, 50%) var(--vt-lens-y, 0));
+  }
+}

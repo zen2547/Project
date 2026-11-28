@@ -52,6 +52,12 @@ On Home's Movie rows (Top rated, Recently added, Genre rows, Ready to watch toni
 - Touch devices: no peek; a tap opens the Movie page as today.
 - All text through next-intl (EN + TH).
 
+## 7. Theme switch (added 2026-11-28)
+
+- The toggle's icon is one drawing that morphs: a sun on dark (offering light), a moon on light. The rays turn away and shrink while a "bite" slides over the growing core (~550 ms, slight overshoot).
+- The new theme opens like a lens: a circle grows from the toggle to the farthest corner (View Transitions, type `theme`, ~700 ms). The page takes part as one picture during it, so the circle has a single origin.
+- Without View Transitions, or with reduced motion, the theme switches at once and the icon swaps without moving.
+
 ## Rules
 
 1. Motion never blocks input: links and buttons work during every animation; nothing waits for an animation to finish before navigating.
