@@ -39,6 +39,19 @@ Opening a film should feel like walking into it: the poster you clicked flies in
 - Back to the previous page is a plain crossfade (the card that was clicked may no longer be on screen).
 - Browsers without View Transitions, and reduced motion, navigate normally with no animation.
 
+## 6. Hover peek on Home rows (added 2026-11-28, from the approved preview)
+
+On Home's Movie rows (Top rated, Recently added, Genre rows, Ready to watch tonight), a card opens a larger **peek** over the row.
+
+- **Opens** after the pointer rests 400 ms on a card (fine pointer only); moving to a neighbour while a peek is open switches after 120 ms; sweeping across the row never opens one. Keyboard focus on a card opens it at once; Tab continues into the peek's buttons; Escape closes it and returns focus to the card without reopening.
+- **Placement:** floats over the row (portal/absolute, `z-index` above the row), never moves neighbours; ~1.75× the card width (280–340 px), centred on the card and clamped inside the row so first and last cards open inward. Not clipped by the row's horizontal scroll container.
+- **Content:** the backdrop (`photos[0]`, else the poster) as a 16:9 header with the title over it; ★ Community Rating · year · Certification · runtime; up to 3 Genres; the Member's best "ready" line ("Ready on Netflix · Included" in gold when a My Services link is Included or Free, otherwise "Not on your apps"; Guests see the first Included or Free service, or nothing); **+ Watchlist** toggle (Members; Guests get it as a Sign in link) and **Open**.
+- **Data:** the row's list item has only title, year and rating, so the peek loads the rest on open from one cached read (a route handler or server function over the existing cached `getMovie`, plus the Member's My Services / Watchlist state, `private, no-store` when personal). While it loads, the peek is already open with its header and a short skeleton; data fills in.
+- **Motion:** opens from the card's size (scale from card/peek width) with `expo.out` ~0.55 s; its rows fade up in a 0.04 s stagger; closes in 0.18 s. Reduced motion: appears and disappears with no animation.
+- **Open / click anywhere on the peek** (not a button) navigates to the Movie page, and the peek's header image is the element that morphs into the Movie page poster (section 5).
+- Touch devices: no peek; a tap opens the Movie page as today.
+- All text through next-intl (EN + TH).
+
 ## Rules
 
 1. Motion never blocks input: links and buttons work during every animation; nothing waits for an animation to finish before navigating.
