@@ -1,0 +1,21 @@
+# Render Blueprint for the Lumen API (docs/DEPLOY.md). Free plan: sleeps after 15 idle minutes.
+# The web app runs on Vercel and the database on Neon; both are set up in their own dashboards.
+services:
+  - type: web
+    name: lumen-api
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm exec prisma generate && pnpm build
+    # Applies pending migrations (never deletes data), then starts the API.
+    startCommand: pnpm exec prisma migrate deploy && node dist/main.js
+    healthCheckPath: /genres
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: DATABASE_URL # Neon's direct (non-pooled) connection string, with ?sslmode=require
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: TMDB_ACCESS_TOKEN # optional: enables "Add from TMDB" while searching
+        sync: false
