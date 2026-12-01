@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "description": "Lumen — movie catalogue & review REST API (NestJS, Prisma, PostgreSQL)",
   "private": true,
+  "packageManager": "pnpm@12.8.1",
   "license": "UNLICENSED",
   "type": "module",
   "scripts": {
