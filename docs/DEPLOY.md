@@ -10,6 +10,8 @@ Three free plans, all in Singapore so pages feel quick from Thailand:
 
 Plans change; check each pricing page before relying on a number here.
 
+**Staying at $0:** none of the three needs a payment card for these plans. Without a card on file, hitting a free limit pauses that part (the site slows or stops until the next month) instead of billing you. Never add a card or pick a paid plan, and skip any "upgrade" or "add payment method" prompt.
+
 ## Images
 
 The web app loads TMDB pictures straight from TMDB's CDN at a fitting width (`web/src/lib/image-loader.ts`), so they never count against Vercel's small image-optimisation quota. YouTube trailer covers go through our own route `web/src/app/api/trailer-cover/[id]/[name]/route.ts`, so the browser still never calls YouTube before play.
@@ -53,6 +55,7 @@ The web app loads TMDB pictures straight from TMDB's CDN at a fitting width (`we
 3. **Environment variables:**
    - `API_URL` = the Render URL from step 2 (no trailing slash)
    - `COOKIE_SECURE` = `true` (Vercel serves https)
+   - `ENABLE_EXPERIMENTAL_COREPACK` = `1` (so Vercel installs with the pnpm pinned in `packageManager`, 12.8.1; its default pnpm can't read this lockfile)
 4. **Settings → Functions → Region:** Singapore (`sin1`), next to the API and the database.
 5. Deploy and open the `*.vercel.app` URL.
 
